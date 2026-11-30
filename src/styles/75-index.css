@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+:root {
+  /* Nur palette */
+  --bg: #f7f1e7;
+  --card: #fcf8f0;
+  --gold: #c79a4b;
+  --gold-dark: #a97c30;
+  --brown: #4c3423;
+  --text: #3a2a1d;
+  --muted: #675642;
+  --line: #e6d8c2;
+  --shadow-card: 0 6px 18px rgba(76, 52, 35, 0.09);
+  --radius-card: 18px;
+  /* extra tokens read from the design-system sheet; the prompt's tokens above are unchanged */
+  --green: #1f6b4a;
+  --sand: #e9dcc9;
+  --beige: #e9dcc9;
+  /* spacing scale from the sheet: small gap 8, content gap 12, section 16, page padding 24 */
+  --sp-gap: 8px;
+  --sp-content: 12px;
+  --sp-section: 16px;
+  --sp-page: 24px;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-gold: var(--gold);
+  --color-gold-dark: var(--gold-dark);
+  --color-brown: var(--brown);
+  --color-line: var(--line);
+  --color-ink: var(--text);
+  --color-green: var(--green);
+  --color-sand: var(--sand);
+  --color-beige: var(--beige);
+  --color-muted: var(--muted);
+  --font-ui: "Cairo", system-ui, sans-serif;
+  --font-quran: "Amiri Quran", serif;
+  --radius-card: var(--radius-card);
+  --shadow-card: var(--shadow-card);
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: #e9dcc9;
+  color: var(--text);
+  font-family: var(--font-ui);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* phone frame, 430px max, centered on desktop */
+.app-shell {
+  position: relative;
+  max-width: 430px;
+  min-height: 100%;
+  margin-inline: auto;
+  background-color: var(--bg);
+  box-shadow: 0 0 40px rgba(76, 52, 35, 0.15);
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.quran-text { font-family: var(--font-quran); }
+
+/* Bismillah frame: double gold rule with small diamond corners, drawn in CSS only. */
+.bis-frame { position: relative; border: 1.5px solid var(--gold); border-radius: 18px; box-shadow: 0 0 0 4px var(--card), 0 0 0 5.5px color-mix(in srgb, var(--gold) 55%, transparent), var(--shadow-card, 0 2px 10px rgba(138,100,32,.12)); margin-inline: 22px !important; }
+.bis-frame::before, .bis-frame::after { content: ""; position: absolute; top: 50%; width: 9px; height: 9px; background: var(--gold); transform: translateY(-50%) rotate(45deg); }
+.bis-frame::before { inset-inline-start: -17px; }
+.bis-frame::after { inset-inline-end: -17px; }
+
+/* ---- Nur look: lattice pattern, arch hero, kufi names (same values as the first Nur) ---- */
+@font-face { font-family: "NurKufi"; font-weight: 800; font-display: swap; src: url("../assets/fonts/nur-kufi-800.woff2") format("woff2"); }
+:root { --lat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%23c79a4b' stroke-width='1.1'%3E%3Cpath d='M22 0 44 22 22 44 0 22Z'/%3E%3Ccircle cx='22' cy='22' r='7'/%3E%3Cpath d='M0 0 22 22 44 0M0 44 22 22 44 44'/%3E%3C/g%3E%3C/svg%3E"); }
+.app-shell::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 340px; background: var(--lat); opacity: .2; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); pointer-events: none; }
+.app-shell > main { position: relative; }
+.kufi { font-family: "NurKufi", "Cairo", sans-serif; }
+/* One title style for every screen (surah names keep the Quran font). */
+.page-title { font-family: "NurKufi", "Cairo", sans-serif; font-weight: 800; font-size: 26px; line-height: 1.5; color: var(--brown); }
+.counter-num { font-family: "NurKufi", "Cairo", sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.hero { position: relative; margin: 22px 16px 0; padding: 46px 24px 26px; text-align: center; overflow: hidden; color: #f7ead2; background: var(--brown);
+  border-radius: 180px 180px 26px 26px; box-shadow: 0 14px 30px rgba(76, 52, 35, .28); display: block; }
+.hero::before { content: ""; position: absolute; inset: 0; background: var(--lat); opacity: .13; pointer-events: none; }
+.hero::after { content: ""; position: absolute; inset: 9px; border: 1.5px solid var(--gold); border-radius: 172px 172px 18px 18px; opacity: .75; pointer-events: none; }
+.hero > * { position: relative; z-index: 1; }
+.hero .h-label { font-size: 14px; color: #dcc596; }
+.hero .h-name { font-family: "NurKufi", "Cairo", sans-serif; font-weight: 800; font-size: 46px; line-height: 1.3; color: #f0c874; }
+.hero .h-time { font-size: 24px; }
+.hero .h-cd { display: inline-block; margin-top: 10px; padding: 4px 16px; border: 1px solid rgba(240, 200, 116, .5); border-radius: 999px; font-size: 15px; color: #f0c874; }
+.hero .h-prog { height: 4px; margin-top: 18px; background: rgba(247, 234, 210, .18); border-radius: 2px; overflow: hidden; }
+.hero .h-prog > span { display: block; height: 100%; background: #f0c874; }
+.pat-brown { position: relative; background-color: var(--brown); }
+.pat-brown::before { content: ""; position: absolute; inset: 0; background: var(--lat); opacity: .13; pointer-events: none; }
+.pat-brown > * { position: relative; }
+.sec-h { display: flex; align-items: center; gap: 10px; }
+.sec-h::after { content: ""; flex: 1; height: 1px; background: linear-gradient(to left, var(--gold), transparent); }
+.pat-card { position: relative; overflow: hidden; background-color: var(--brown); color: #f7ead2; box-shadow: 0 10px 24px rgba(76, 52, 35, .25); }
+.pat-card::before { content: ""; position: absolute; inset: 0; background: var(--lat); opacity: .13; pointer-events: none; }
+.pat-card::after { content: ""; position: absolute; inset: 6px; border: 1.5px solid var(--gold); border-radius: calc(var(--radius-card) - 6px); opacity: .75; pointer-events: none; }
+.pat-card > * { position: relative; z-index: 1; }
+
+/* round header buttons: back arrow, reader settings */
+.hbtn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; color: var(--brown); background: var(--card); border: 1.5px solid var(--gold); box-shadow: 0 2px 6px rgba(76, 52, 35, .12); cursor: pointer; transition: background-color .15s, transform .1s, box-shadow .15s; }
+.hbtn:hover { background: var(--sand); }
+.hbtn:active { transform: scale(.92); background: var(--sand); box-shadow: none; }
+.hbtn:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 2px; }
+button, a { cursor: pointer; }
