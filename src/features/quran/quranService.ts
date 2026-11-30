@@ -95,7 +95,7 @@ export const qiblaService = {
   },
   async city(lat: number, lon: number, lang: string): Promise<string | null> {
     try {
-      const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=${lang}`);
+      const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat.toFixed(2)}&longitude=${lon.toFixed(2)}&localityLanguage=${lang}`);
       const j = await res.json();
       return [j.city || j.locality, j.countryName].filter(Boolean).join("، ") || null;
     } catch { return null; }
