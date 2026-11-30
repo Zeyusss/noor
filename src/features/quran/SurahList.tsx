@@ -10,6 +10,7 @@ import { useI18n } from "../../shared/i18n/index";
 import EmptyState from "../../shared/components/EmptyState";
 import { favorites, useFavorites } from "./favorites";
 import { IconBookmarkFill } from "../../shared/components/Icons";
+import JuzHizbList from "./JuzHizbList";
 
 type Tab = "surah" | "juz" | "hizb";
 
@@ -58,7 +59,7 @@ export default function SurahList() {
       </div>
 
       {tab !== "surah" ? (
-        <div className="card mx-4 mt-4 p-8 text-center text-muted">{t("comingSoon")}</div>
+        <JuzHizbList kind={tab} />
       ) : (
         <AsyncView state={state} retry={retry}>
           {(all) => {
