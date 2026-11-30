@@ -22,7 +22,7 @@ None of this is stored in the repository. The app asks for it when you read.
 
 - The text comes from **Hisn al-Muslim**, taken from the public API at
   [hisnmuslim.com](https://hisnmuslim.com). A script downloaded it once and the
-  result is bundled in `src/data/hisn.json` (in `noor-src.zip`). Nothing was
+  result is bundled in `src/data/hisn.json`. Nothing was
   typed or changed by hand. I did not find a license statement for that data,
   so check the site's terms before you reuse it.
 
