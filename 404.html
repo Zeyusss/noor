@@ -16,11 +16,13 @@
       (function () {
         var K = "qk.heal";
         function heal() {
-          try { if (sessionStorage.getItem(K)) return showMsg(); sessionStorage.setItem(K, "1"); } catch (e) {}
+          // Up to 3 tries, a little further apart each time, so a deploy that is still reaching every server has time to finish.
+          var n = 0;
+          try { n = Number(sessionStorage.getItem(K)) || 0; if (n >= 3) return showMsg(); sessionStorage.setItem(K, String(n + 1)); } catch (e) {}
           var jobs = [];
           if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }));
           if (window.caches) jobs.push(caches.keys().then(function (k) { return Promise.all(k.filter(function (n) { return n.indexOf("quran-") !== 0 || n.indexOf("precache") > -1; }).map(function (n) { return caches.delete(n); })); }));
-          Promise.all(jobs).catch(function () {}).then(function () { location.reload(); });
+          Promise.all(jobs).catch(function () {}).then(function () { setTimeout(function () { location.reload(); }, n * 2000); });
         }
         function showMsg() {
           var r = document.getElementById("root");
