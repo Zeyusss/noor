@@ -9,12 +9,14 @@ import { offline } from "../downloads/offline";
 import CityPicker from "../prayer/CityPicker";
 import { hadj } from "./lib/hijri";
 import { field, btn } from "./ui";
+import { themeMode, setTheme, type ThemeMode } from "../../shared/lib/theme";
 
 export function MoreSettings() {
   const { L, lang, nf } = useL();
   const ps = usePrayerStore();
   const [pickCity, setPickCity] = useState(false);
   const adj = hadj.use();
+  const mode = themeMode.use();
   const [dl, setDl] = useState<{ i: number; fail: number; run: boolean } | null>(null);
   async function downloadAll() {
     setDl({ i: 0, fail: 0, run: true });
@@ -31,6 +33,15 @@ export function MoreSettings() {
   return (
     <SubPage title={L("الإعدادات", "Settings")} sub={L("المدينة وطريقة الحساب", "Location and calculation method")}>
       <div className="mx-4 space-y-4">
+        <div className="card p-4">
+          <p className="text-sm font-semibold text-ink">{L("المظهر", "Appearance")}</p>
+          <div className="mt-3 grid grid-cols-3 gap-2" role="radiogroup" aria-label={L("المظهر", "Appearance")}>
+            {([["auto", "تلقائي", "Auto"], ["light", "فاتح", "Light"], ["dark", "داكن", "Dark"]] as [ThemeMode, string, string][]).map(([m, ar, en]) => (
+              <button key={m} role="radio" aria-checked={mode === m} onClick={() => setTheme(m)}
+                className={`min-h-11 rounded-xl border text-sm font-semibold ${mode === m ? "border-brown bg-brown text-white" : "border-gold/30 text-brown"}`}>{L(ar, en)}</button>
+            ))}
+          </div>
+        </div>
         <div className="card p-4">
           <p className="text-sm font-semibold text-ink">{L("المدينة", "Location")}</p>
           <p className="text-sm text-muted">{ps.loc ? (ps.loc.city ?? `${ps.loc.lat.toFixed(2)}, ${ps.loc.lon.toFixed(2)}`) : L("لسه ماتحددتش", "Not set yet")}</p>
