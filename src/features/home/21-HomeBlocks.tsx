@@ -1,0 +1,194 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import AsyncView from "../../shared/components/AsyncView";
+import OrnamentNumber from "../../shared/components/OrnamentNumber";
+import { useL } from "../../shared/components/SubPage";
+import { useAsync } from "../../shared/hooks/useAsync";
+import { ayahService, quranService } from "../quran/quranService";
+import { FIVE, dateKey, prayerLog, togglePrayed, type Five } from "../prayer/log";
+import { hadj, hijri } from "../more/lib/hijri";
+import { duaOfToday } from "../more/lib/duas";
+import { khatma, planToday, portion } from "../more/lib/khatma";
+import CityPicker from "../prayer/CityPicker";
+import { dayKey, ddmmyyyy, ensureDays, fmtClock, fmtTime, secondsNow, toMinutes, usePrayerStore, type Day } from "../prayer/prayer";
+
+const NAMES: Record<Five, [string, string]> = { Fajr: ["الفجر", "Fajr"], Dhuhr: ["الظهر", "Dhuhr"], Asr: ["العصر", "Asr"], Maghrib: ["المغرب", "Maghrib"], Isha: ["العشاء", "Isha"] };
+
+/** Next prayer, its time and a live countdown. Reads only the times saved by the prayer screen: Home never asks for location. */
+export function NextPrayerHero() {
+  const { L, lang } = useL();
+  const s = usePrayerStore();
+  const [, tick] = useState(0);
+  useEffect(() => { const id = setInterval(() => tick((n) => n + 1), 1000); return () => clearInterval(id); }, []);
+  const today: Day | undefined = s.loc ? s.days[dayKey(s.loc, s.method, ddmmyyyy(0))] : undefined;
+  const tomorrow: Day | undefined = s.loc ? s.days[dayKey(s.loc, s.method, ddmmyyyy(1))] : undefined;
+  const need = s.loc ? `${s.loc.lat},${s.loc.lon},${s.method},${s.school},${s.adj},${ddmmyyyy(0)}` : "";
+  const [net, setNet] = useState<"ok" | "failed">("ok");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!s.loc || today) return;
+    const ctl = new AbortController(); setNet("ok");
+    ensureDays(ctl.signal).catch((e) => { if (e?.name !== "AbortError") setNet("failed"); });
+    return () => ctl.abort();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [need, attempt]);
+  if (!s.loc) {
+    return (
+      <section className="hero" aria-label={L("مواقيت الصلاة", "Prayer times")}>
+        <span className="block text-center text-xs opacity-80">{L("مواقيت الصلاة", "Prayer times")}</span>
+        <span className="mb-3 mt-1 block text-center text-lg font-bold">{L("اختار مدينتك لعرض المواقيت", "Pick your city to see prayer times")}</span>
+        <CityPicker tone="dark" />
+      </section>
+    );
+  }
+  if (!today) {
+    return (
+      <div className="hero" role="status">
+        <span className="block text-xs opacity-80">{L("الصلاة القادمة", "Next prayer")} · {s.loc.city}</span>
+        {net === "failed"
+          ? (<><span className="mt-1 block text-base font-bold">{L("تعذّر تحميل المواقيت. محتاج إنترنت أول مرة.", "Could not load prayer times. Internet is needed the first time.")}</span>
+              <button onClick={() => setAttempt((n) => n + 1)} className="mt-3 min-h-11 rounded-full bg-white/15 px-5 py-1.5 text-sm">{L("إعادة المحاولة", "Retry")}</button></>)
+          : <span className="mt-1 block text-base">{L("جارٍ تحميل المواقيت...", "Loading prayer times...")}</span>}
+      </div>
+    );
+  }
+  const now = secondsNow(today.tz);
+  const list = FIVE.map((p) => ({ p, at: toMinutes(today.timings[p]) * 60 }));
+  const hit = list.find((x) => x.at > now);
+  const nextP: Five = hit ? hit.p : "Fajr";
+  const nextTime = hit ? today.timings[hit.p] : (tomorrow?.timings.Fajr ?? today.timings.Fajr);
+  const left = hit ? hit.at - now : 86400 - now + toMinutes(nextTime) * 60;
+  const before = [...list].reverse().find((x) => x.at <= now);
+  const prevAt = before ? before.at : toMinutes(today.timings.Isha) * 60 - 86400;
+  const nextAt = now + left;
+  const pct = Math.min(100, Math.max(0, ((now - prevAt) / (nextAt - prevAt)) * 100));
+  return (
+    <Link to="/prayer" className="hero" aria-label={L("الصلاة القادمة", "Next prayer")}>
+      <span className="h-label block">{L("الصلاة القادمة", "Next prayer")}{!hit ? L(" · بكرة", " · tomorrow") : ""}{s.loc?.city ? ` · ${s.loc.city}` : ""}</span>
+      <span className="h-name block">{L(...NAMES[nextP])}</span>
+      <span className="h-time block">{fmtTime(nextTime, lang)}</span>
+      <span className="h-cd" role="timer">{L("باقي", "in")} <span dir="ltr" className="tabular-nums" style={{ unicodeBidi: "isolate" }}>{fmtClock(left, lang)}</span></span>
+      <span className="h-prog block"><span style={{ width: `${pct}%` }} /></span>
+    </Link>
+  );
+}
+
+/** Today's five check-ins and the last seven days. */
+export function WeekCard() {
+  const { L, lang, nf } = useL();
+  const log = prayerLog.use();
+  const todayDone = log[dateKey()] ?? [];
+  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return d; });
+  return (
+    <section className="card mx-4 mt-3 p-4" aria-label={L("صلواتك آخر ٧ أيام", "Your prayers, last 7 days")}>
+      <h2 className="sec-h mb-3 text-sm font-bold text-ink">{L("صلواتك آخر ٧ أيام", "Your prayers, last 7 days")}</h2>
+      <div className="mb-3 grid grid-cols-5 gap-1.5">
+        {FIVE.map((p) => {
+          const on = todayDone.includes(p);
+          return (
+            <button key={p} onClick={() => { togglePrayed(p); navigator.vibrate?.(15); }} aria-pressed={on}
+              className={`min-h-11 rounded-xl border py-2 text-xs font-semibold ${on ? "border-green bg-green text-white" : "border-line bg-bg text-ink"}`}>{L(...NAMES[p])}</button>
+          );
+        })}
+      </div>
+      <div className="grid grid-cols-7 gap-1.5 text-center">
+        {days.map((d) => {
+          const c = (log[dateKey(d)] ?? []).length;
+          return (
+            <div key={dateKey(d)} className="text-[11px] text-muted">
+              {d.toLocaleDateString(lang === "ar" ? "ar-EG" : "en", { weekday: "short" })}
+              <span className={`mx-auto mt-1 grid size-8 place-items-center rounded-full border text-sm font-bold ${c === 5 ? "border-green bg-green text-white" : c ? "border-gold bg-gold/15 text-brown" : "border-line text-muted"}`}>{nf(c)}</span>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/** One supplication from the Quran a day. Only the reference is chosen here, the text comes from the API. */
+export function DuaCard() {
+  const { L, nf } = useL();
+  const [s, a] = duaOfToday();
+  const [state, retry] = useAsync(() => ayahService.getAyahRef(s, a), []);
+  return (
+    <section className="card mx-4 mt-3 p-4 text-center" style={{ borderColor: "color-mix(in srgb, var(--gold) 60%, transparent)" }}>
+      <h2 className="mb-2 text-sm font-bold text-brown">{L("دعاء اليوم", "Dua of the day")}</h2>
+      <AsyncView state={state} retry={retry}>
+        {(x) => (
+          <>
+            <p lang="ar" dir="rtl" className="quran-text text-[22px] leading-[2.1] text-ink">{x.text}</p>
+            <p className="mt-1 text-xs text-muted">{L("من القرآن", "From the Quran")} · {x.surah.name} · {nf(x.numberInSurah)}</p>
+            <Link to="/more/duas" className="mt-1 inline-flex min-h-11 items-center px-2 text-xs font-semibold text-brown underline">{L("كل الأدعية", "All supplications")}</Link>
+          </>
+        )}
+      </AsyncView>
+    </section>
+  );
+}
+
+/** Today's khatma portion, only when a plan was started in More. */
+export function KhatmaCard() {
+  const { L, nf } = useL();
+  const plan = khatma.use();
+  const [state] = useAsync(() => (plan ? quranService.listSurahs() : Promise.resolve(null)), [!!plan]);
+  if (!plan || state.status !== "ready" || !state.data) return null;
+  const counts = state.data.map((x) => x.numberOfAyahs);
+  const di = planToday(plan), pt = portion(counts, plan.days, di);
+  const name = (n: number) => state.data![n - 1].name;
+  return (
+    <Link to="/more/khatma" className="card mx-4 mt-3 block p-4">
+      <span className="text-xs text-muted">{L(`ورد اليوم · يوم ${nf(di + 1)} من ${nf(plan.days)}`, `Today's reading · day ${di + 1} of ${plan.days}`)}</span>
+      <span className="mt-0.5 block font-bold text-ink">{name(pt.from.surah)} {nf(pt.from.ayah)} ← {name(pt.to.surah)} {nf(pt.to.ayah)}</span>
+      <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-beige"><span className="block h-full bg-gold" style={{ width: `${(plan.done.length / plan.days) * 100}%` }} /></span>
+    </Link>
+  );
+}
+
+/** A surah picked by date (same one all day). Name and details come from the API. */
+export function SurahOfDay() {
+  const { L, lang, nf } = useL();
+  const [state, retry] = useAsync(() => quranService.listSurahs(), []);
+  return (
+    <section className="mx-4 mt-3" aria-label={L("سورة اليوم", "Surah of the day")}>
+      <h2 className="mb-2 text-sm font-bold text-ink">{L("سورة اليوم", "Surah of the day")}</h2>
+      <AsyncView state={state} retry={retry}>
+        {(all) => {
+          const s = all[Math.floor(Date.now() / 864e5) % all.length];
+          return (
+            <Link to={`/surah/${s.number}`} className="card flex items-center gap-3 p-3">
+              <OrnamentNumber n={s.number} size={44} />
+              <span className="min-w-0 flex-1">
+                <span className="quran-text block text-2xl leading-[1.9] text-ink">{s.name}</span>
+                <span className="block text-xs text-muted">{lang === "ar" ? `${s.englishName} · ` : ""}{L(`${nf(s.numberOfAyahs)} آية · ${s.revelationType === "Meccan" ? "مكية" : "مدنية"}`, `${s.englishName} · ${s.numberOfAyahs} ayahs · ${s.revelationType}`)}</span>
+              </span>
+              <span className="text-sm font-semibold text-brown">{L("اقرأ", "Read")}</span>
+            </Link>
+          );
+        }}
+      </AsyncView>
+    </section>
+  );
+}
+
+/** Today's six times with a check for each of the five prayers. The current prayer is highlighted. */
+// Each note shows only on its own day (device local day). Several can apply at once, so they stack. Hidden otherwise.
+export function DayNote() {
+  const { L } = useL();
+  const now = new Date(), h = hijri(now, hadj.use()), w = now.getDay();
+  const notes: [string, string, string, string][] = [];
+  if (h.m === 9) notes.push(["شهر رمضان", "Ramadan", "صيام وقيام وختمة. اقرأ وردك قبل الفجر.", "Fasting, night prayer and a khatma. Read your portion before Fajr."]);
+  if (w === 5) notes.push(["يوم الجمعة", "Friday", "اقرأ سورة الكهف، وأكثر من الصلاة على النبي، وفيه ساعة إجابة.", "Read Surat al-Kahf, send many blessings on the Prophet, and there is an hour of answered prayer."]);
+  if ([13, 14, 15].includes(h.d)) notes.push(["من الأيام البيض", "The white days", "يُستحب صيام اليوم الثالث عشر والرابع عشر والخامس عشر من كل شهر هجري.", "Fasting the 13th, 14th and 15th of each Hijri month is recommended."]);
+  if (w === 1 || w === 4) notes.push(["الاثنين والخميس", "Monday and Thursday", "يُستحب صيامهما، وفيهما تُعرض الأعمال على الله.", "Fasting them is recommended; deeds are presented to Allah on these days."]);
+  return (
+    <>
+      {notes.map(([ta, te, ba, be]) => (
+        <section key={ta} className="card mx-4 mt-3 p-4">
+          <h2 className="sec-h mb-1 text-sm font-bold text-brown">{L(ta, te)}</h2>
+          <p className="text-sm leading-relaxed text-ink">{L(ba, be)}</p>
+        </section>
+      ))}
+    </>
+  );
+}
