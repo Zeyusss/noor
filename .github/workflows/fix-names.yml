@@ -14,7 +14,7 @@ jobs:
           changed=0
           for f in [0-9]*-*; do
             [ -f "$f" ] || continue
-            git mv "$f" "$(echo "$f" | sed -E 's/^[0-9]+-//')"
+            git mv -f "$f" "$(echo "$f" | sed -E 's/^[0-9]+-//')"
             changed=1
           done
           if [ "$changed" = 1 ]; then
