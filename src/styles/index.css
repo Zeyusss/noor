@@ -21,6 +21,9 @@
   --sp-content: 12px;
   --sp-section: 16px;
   --sp-page: 24px;
+  --brown-fill: var(--brown);
+  --dial-1: #fffdf8;
+  --dial-2: #f3e8d2;
 }
 
 @theme inline {
@@ -87,7 +90,7 @@ body {
 /* One title style for every screen (surah names keep the Quran font). */
 .page-title { font-family: "NurKufi", "Cairo", sans-serif; font-weight: 800; font-size: 26px; line-height: 1.5; color: var(--brown); }
 .counter-num { font-family: "NurKufi", "Cairo", sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; }
-.hero { position: relative; margin: 22px 16px 0; padding: 46px 24px 26px; text-align: center; overflow: hidden; color: #f7ead2; background: var(--brown);
+.hero { position: relative; margin: 22px 16px 0; padding: 46px 24px 26px; text-align: center; overflow: hidden; color: #f7ead2; background: var(--brown-fill);
   border-radius: 180px 180px 26px 26px; box-shadow: 0 14px 30px rgba(76, 52, 35, .28); display: block; }
 .hero::before { content: ""; position: absolute; inset: 0; background: var(--lat); opacity: .13; pointer-events: none; }
 .hero::after { content: ""; position: absolute; inset: 9px; border: 1.5px solid var(--gold); border-radius: 172px 172px 18px 18px; opacity: .75; pointer-events: none; }
@@ -98,12 +101,12 @@ body {
 .hero .h-cd { display: inline-block; margin-top: 10px; padding: 4px 16px; border: 1px solid rgba(240, 200, 116, .5); border-radius: 999px; font-size: 15px; color: #f0c874; }
 .hero .h-prog { height: 4px; margin-top: 18px; background: rgba(247, 234, 210, .18); border-radius: 2px; overflow: hidden; }
 .hero .h-prog > span { display: block; height: 100%; background: #f0c874; }
-.pat-brown { position: relative; background-color: var(--brown); }
+.pat-brown { position: relative; background-color: var(--brown-fill); }
 .pat-brown::before { content: ""; position: absolute; inset: 0; background: var(--lat); opacity: .13; pointer-events: none; }
 .pat-brown > * { position: relative; }
 .sec-h { display: flex; align-items: center; gap: 10px; }
 .sec-h::after { content: ""; flex: 1; height: 1px; background: linear-gradient(to left, var(--gold), transparent); }
-.pat-card { position: relative; overflow: hidden; background-color: var(--brown); color: #f7ead2; box-shadow: 0 10px 24px rgba(76, 52, 35, .25); }
+.pat-card { position: relative; overflow: hidden; background-color: var(--brown-fill); color: #f7ead2; box-shadow: 0 10px 24px rgba(76, 52, 35, .25); }
 .pat-card::before { content: ""; position: absolute; inset: 0; background: var(--lat); opacity: .13; pointer-events: none; }
 .pat-card::after { content: ""; position: absolute; inset: 6px; border: 1.5px solid var(--gold); border-radius: calc(var(--radius-card) - 6px); opacity: .75; pointer-events: none; }
 .pat-card > * { position: relative; z-index: 1; }
@@ -114,3 +117,27 @@ body {
 .hbtn:active { transform: scale(.92); background: var(--sand); box-shadow: none; }
 .hbtn:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 2px; }
 button, a { cursor: pointer; }
+
+/* ---- Dark theme: same design, warm night palette. Light stays the default. ---- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #17110d;
+  --card: #231a14;
+  --gold: #d4a95a;
+  --gold-dark: #e2bd72;
+  --brown: #ecd3a2;
+  --brown-fill: #5b3e28;
+  --text: #f0e5d4;
+  --muted: #b9a893;
+  --line: #3b2d22;
+  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --green: #62c595;
+  --sand: #33281f;
+  --beige: #33281f;
+  --dial-1: #2c2119;
+  --dial-2: #1f1711;
+}
+:root[data-theme="dark"] body { background: #0f0b08; }
+:root[data-theme="dark"] .app-shell { box-shadow: 0 0 40px rgba(0, 0, 0, 0.5); }
+:root[data-theme="dark"] .bg-brown { background-color: var(--brown-fill); }
+:root[data-theme="dark"] .hbtn { box-shadow: 0 2px 6px rgba(0, 0, 0, .4); }
