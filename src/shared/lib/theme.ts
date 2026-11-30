@@ -1,0 +1,22 @@
+import { makeStore } from "./store";
+
+export type ThemeMode = "auto" | "light" | "dark";
+/** Light is the default. "auto" follows the device. */
+export const themeMode = makeStore<ThemeMode>("qk.theme", "auto");
+
+const mq = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
+const isDark = (m: ThemeMode) => m === "dark" || (m === "auto" && !!mq?.matches);
+
+function apply() {
+  const dark = isDark(themeMode.get());
+  const root = document.documentElement;
+  root.dataset.theme = dark ? "dark" : "light";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#17110d" : "#C79A4B");
+}
+
+/** Call once before the first render. */
+export function initTheme() {
+  apply();
+  mq?.addEventListener("change", apply);
+}
+export function setTheme(m: ThemeMode) { themeMode.set(m); apply(); }
