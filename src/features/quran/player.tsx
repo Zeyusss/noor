@@ -6,6 +6,8 @@ interface PlayerState {
   surah: SurahContent | null; index: number; playing: boolean; loading: boolean; error: boolean;
   time: number; duration: number; repeat: boolean; shuffle: boolean;
 }
+export type Sleep = { kind: "min"; at: number } | { kind: "end" } | null;
+export const RATES = [0.75, 1, 1.25, 1.5] as const;
 interface Api extends PlayerState {
   ayah: Ayah | null;
   prepare: (n: number) => Promise<void>;
@@ -13,6 +15,8 @@ interface Api extends PlayerState {
   playAyah: (index: number) => void;
   toggle: () => void; next: () => void; prev: () => void; seek: (t: number) => void;
   toggleRepeat: () => void; toggleShuffle: () => void;
+  rate: number; setRate: (r: number) => void;
+  sleep: Sleep; setSleep: (s: Sleep) => void;
   // memorizing: repeat each ayah of a range N times, and the range M times (0 = until stopped)
   loop: LoopState | null;
   startLoop: (surah: number, from: number, to: number, each: number, rounds: number) => Promise<void>;
@@ -27,6 +31,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const warm = useRef<HTMLAudioElement>(null!); // loads the next ayah early so the gap between ayahs stays short
   if (!warm.current && typeof Audio !== "undefined") { warm.current = new Audio(); warm.current.preload = "auto"; }
   const retries = useRef(0);
+  const [rate, setRateState] = useState<number>(() => { try { const v = Number(localStorage.getItem("qk.rate")); return (RATES as readonly number[]).includes(v) ? v : 1; } catch { return 1; } });
+  const rateRef = useRef(rate); rateRef.current = rate;
+  const [sleep, setSleep] = useState<Sleep>(null);
+  const sleepRef = useRef<Sleep>(null); sleepRef.current = sleep;
+  const setRate = useCallback((r: number) => { setRateState(r); try { localStorage.setItem("qk.rate", String(r)); } catch { /* storage full */ } }, []);
   const [loop, setLoop] = useState<LoopState | null>(null);
   const loopRef = useRef<LoopState | null>(null); loopRef.current = loop;
   const { reciter } = useSettings();
@@ -44,7 +53,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const start = useCallback((surah: SurahContent, index: number, autoplay: boolean) => {
     const a = surah.ayahs[index]; if (!a?.audio) return;
-    el.current.src = a.audio; retries.current = 0;
+    el.current.src = a.audio; retries.current = 0; el.current.playbackRate = rateRef.current;
     const nxt = surah.ayahs[index + 1]?.audio; if (nxt) warm.current.src = nxt;
     patch({ surah, index, time: 0, duration: 0, loading: false, error: false });
     if (autoplay) el.current.play().catch(() => patch({ playing: false, error: true }));
@@ -73,6 +82,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const { surah, index } = ref.current; if (!surah) return;
     const l = loopRef.current;
     if (l && surah.number === l.surah) { setLoopBoth({ ...l, eachDone: 1 }); start(surah, index < l.to ? index + 1 : l.from, true); return; }
+    if (sleepRef.current?.kind === "end" && index >= surah.ayahs.length - 1) { setSleep(null); el.current.pause(); return; }
     if (index < surah.ayahs.length - 1) start(surah, index + 1, true);
     else if (ref.current.shuffle) playSurah(1 + Math.floor(Math.random() * 114));
     else if (ref.current.repeat) start(surah, 0, true);
@@ -121,6 +131,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     quranService.getAudio(surah.number, reciter.id).then((d) => start(d, index, wasPlaying)).catch(() => patch({ error: true, playing: false }));
   }, [reciter.id, start]);
 
+  useEffect(() => { if (el.current) { el.current.defaultPlaybackRate = rate; el.current.playbackRate = rate; } }, [rate]);
+  // sleep timer: pause after N minutes, or when the surah ends
+  useEffect(() => {
+    if (sleep?.kind !== "min") return;
+    const id = setTimeout(() => { el.current.pause(); setSleep(null); }, Math.max(0, sleep.at - Date.now()));
+    return () => clearTimeout(id);
+  }, [sleep]);
+
   // lock-screen controls where the browser supports them
   useEffect(() => {
     if (!("mediaSession" in navigator) || !s.surah) return;
@@ -142,7 +160,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     seek: (t) => { el.current.currentTime = t; },
     toggleRepeat: () => patch({ repeat: !ref.current.repeat }),
     toggleShuffle: () => patch({ shuffle: !ref.current.shuffle }),
-  }), [s, loop, startLoop, stopLoop, prepare, playSurah, playAyah, toggle, next, prev]);
+    rate, setRate, sleep, setSleep,
+  }), [s, rate, setRate, sleep, loop, startLoop, stopLoop, prepare, playSurah, playAyah, toggle, next, prev]);
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
 export const usePlayer = () => useContext(Ctx);
