@@ -1,0 +1,72 @@
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import { VitePWA } from "vite-plugin-pwa";
+
+// index.html is the only precached file without a hash in its name. GitHub Pages lets browsers keep it for 10 minutes,
+// so a new service worker could precache the OLD index.html from the HTTP cache. A per-build query string makes
+// the precache request a different URL every build, so it always goes to the network.
+const BUILD = Date.now().toString(36);
+const INDEX = `index.html?v=${BUILD}`;
+
+export default defineConfig({
+  base: "/noor/",
+  build: {
+    assetsDir: "", // flat output, so the site can be uploaded without folders
+    rollupOptions: {
+      output: {
+        // React and the router change rarely. Their own file keeps the same name between releases, so an update only re-downloads the app code.
+        manualChunks: (id: string) => (/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id) ? "vendor" : undefined),
+      },
+    },
+  },
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      registerType: "autoUpdate",
+      injectRegister: false, // registered from main.tsx, a few seconds after the first screen, so the offline copy never competes with it
+      manifest: {
+        name: "نور",
+        short_name: "نور",
+        lang: "ar",
+        dir: "rtl",
+        display: "standalone",
+        background_color: "#F7F1E7",
+        theme_color: "#C79A4B",
+        start_url: "/noor/",
+        scope: "/noor/",
+        id: "/noor/",
+        icons: [
+          { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          { src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+        ],
+      },
+      includeAssets: ["apple-touch-icon.png"],
+      workbox: {
+        navigateFallback: INDEX,
+        manifestTransforms: [
+          async (entries) => ({ manifest: entries.map((e) => (e.url === "index.html" ? { ...e, url: INDEX, revision: null } : e)), warnings: [] }),
+        ],
+        globPatterns: ["**/*.{js,css,html,svg,png,woff2}"], // fonts included, so the Quran script looks the same offline
+        // Flat build output lists these twice (glob and includeAssets/manifest), which breaks the precache install. Keep the revisioned copy only.
+        globIgnores: ["**/*latin-ext*", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon.svg"],
+        runtimeCaching: [
+          {
+            // Downloaded surah audio. Files are put here by the Downloads screen; the cache is only read, never filled, by playback.
+            urlPattern: ({ url }: { url: URL }) => url.hostname === "cdn.islamic.network",
+            handler: "CacheFirst",
+            options: { cacheName: "quran-audio" },
+          },
+          {
+            urlPattern: /^https:\/\/api\.alquran\.cloud\/.*/,
+            handler: "StaleWhileRevalidate",
+            options: { cacheName: "quran-api" },
+          },
+        ],
+      },
+    }),
+  ],
+});
