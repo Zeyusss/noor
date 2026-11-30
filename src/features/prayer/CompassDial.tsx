@@ -7,7 +7,7 @@ export default function CompassDial({ heading, qibla, labels }: { heading: numbe
         <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#f0d28e" /><stop offset=".5" stopColor="var(--gold)" /><stop offset="1" stopColor="var(--gold-dark)" />
         </linearGradient>
-        <radialGradient id="face" cx=".5" cy=".4" r=".7"><stop offset="0" stopColor="#fffdf8" /><stop offset="1" stopColor="#f3e8d2" /></radialGradient>
+        <radialGradient id="face" cx=".5" cy=".4" r=".7"><stop offset="0" stopColor="var(--dial-1)" /><stop offset="1" stopColor="var(--dial-2)" /></radialGradient>
       </defs>
       <circle r="106" fill="url(#ring)" />
       <circle r="99" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="1" />
@@ -25,7 +25,7 @@ export default function CompassDial({ heading, qibla, labels }: { heading: numbe
         ))}
         <g transform={`rotate(${qibla})`}>
           <path d="M0 -58L8 0L0 10L-8 0Z" fill="url(#ring)" stroke="var(--gold-dark)" strokeWidth=".8" />
-          <path d="M0 58L6 0L0 -4L-6 0Z" fill="#e9dcc9" stroke="var(--gold)" strokeOpacity=".6" strokeWidth=".8" />
+          <path d="M0 58L6 0L0 -4L-6 0Z" fill="var(--sand)" stroke="var(--gold)" strokeOpacity=".6" strokeWidth=".8" />
           <rect x="-5.500" y="-72" width="11" height="11" rx="1.500" fill="#2b2118" stroke="var(--gold)" strokeWidth="1.200" transform="translate(0 -4)" />
         </g>
       </g>
