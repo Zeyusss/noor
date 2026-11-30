@@ -141,3 +141,8 @@ button, a { cursor: pointer; }
 :root[data-theme="dark"] .app-shell { box-shadow: 0 0 40px rgba(0, 0, 0, 0.5); }
 :root[data-theme="dark"] .bg-brown { background-color: var(--brown-fill); }
 :root[data-theme="dark"] .hbtn { box-shadow: 0 2px 6px rgba(0, 0, 0, .4); }
+
+/* One background for the whole canvas. The splash in index.html paints <html>, which otherwise
+   stops matching <body> once the page is taller than the screen (two colors, top and bottom). */
+:root, :root body { background-color: #e9dcc9; }
+:root[data-theme="dark"], :root[data-theme="dark"] body { background-color: #0f0b08; }
