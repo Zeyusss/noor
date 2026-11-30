@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/quran-pwa/icon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#C79A4B" />
+    <link rel="apple-touch-icon" href="/quran-pwa/apple-touch-icon.png" />
+    <title>نور</title>
+    <script>
+      // Blank-page guard: if the app script or style fails to load (stale cached index.html after a redeploy),
+      // drop the old service worker and caches, then reload once.
+      (function () {
+        var K = "qk.heal";
+        function heal() {
+          try { if (sessionStorage.getItem(K)) return showMsg(); sessionStorage.setItem(K, "1"); } catch (e) {}
+          var jobs = [];
+          if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }));
+          if (window.caches) jobs.push(caches.keys().then(function (k) { return Promise.all(k.filter(function (n) { return n.indexOf("quran-") !== 0 || n.indexOf("precache") > -1; }).map(function (n) { return caches.delete(n); })); }));
+          Promise.all(jobs).catch(function () {}).then(function () { location.reload(); });
+        }
+        function showMsg() {
+          var r = document.getElementById("root");
+          if (r && !r.firstChild) r.innerHTML = '<p style="padding:40px 24px;text-align:center;font:16px sans-serif;color:#3A2A1D">تعذّر تحميل التطبيق. تحقق من الاتصال ثم <a href="">أعد المحاولة</a>.<br>Could not load the app. Check your connection and <a href="">retry</a>.</p>';
+        }
+        window.addEventListener("error", function (e) {
+          var t = e.target;
+          if (t && (t.tagName === "SCRIPT" || t.tagName === "LINK")) heal();
+        }, true);
+        window.addEventListener("load", function () {
+          setTimeout(function () { var r = document.getElementById("root"); if (r && !r.firstChild) heal(); }, 6000);
+        });
+        window.addEventListener("pageshow", function () { setTimeout(function () { try { if (document.getElementById("root").firstChild) sessionStorage.removeItem(K); } catch (e) {} }, 8000); });
+      })();
+    </script>
+    <script type="module" crossorigin src="/quran-pwa/index-CxhEcTno.js"></script>
+    <link rel="stylesheet" crossorigin href="/quran-pwa/index-CvWhobXF.css">
+  <link rel="manifest" href="/quran-pwa/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/quran-pwa/registerSW.js"></script></head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
