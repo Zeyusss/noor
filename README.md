@@ -47,17 +47,29 @@ Your settings, bookmarks, counters and plans are stored on your device only. The
 
 ## Build it yourself
 
-The files in this repository are the built site that GitHub Pages serves. The source is in `noor-src.zip`.
-
 ```
-unzip noor-src.zip -d noor-src
-cd noor-src
 npm install
 npm run dev      # local
 npm run build    # output in dist/
 ```
 
-Stack: Vite, React, TypeScript, React Router, Tailwind CSS v4, vite-plugin-pwa. The base path is set in `vite.config.ts` (`/noor/`).
+Stack: Vite, React, TypeScript, React Router, Tailwind CSS v4, vite-plugin-pwa. The base path is set in `vite.config.ts` (`/noor/`). Every push to `main` is built and published by the GitHub Action in `.github/workflows/deploy.yml`.
+
+## Project structure
+
+```
+src/
+  features/     one folder per area
+    home/  quran/  prayer/  adhkar/  downloads/  settings/
+    more/       one file per tool (names, duas, khatma, qada, calendar, zakat, settings) and lib/
+  shared/       components, hooks, i18n, lib (store, idb)
+  styles/       global CSS
+  assets/       fonts
+  data/         bundled JSON (cities, hisn, tasbih)
+  App.tsx  main.tsx  config.ts
+public/         icons
+docs/           README screenshots
+```
 
 ## Known limits
 
