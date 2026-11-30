@@ -1,0 +1,109 @@
+import { useSyncExternalStore } from "react";
+import { quranService, type SurahMeta } from "../quran/quranService";
+import { idb } from "../../shared/lib/idb";
+import { settings } from "../settings/settings";
+
+// Offline downloads. Text goes to IndexedDB, audio files go to the Cache API ("quran-audio"),
+// which the service worker serves back when the network is gone.
+export const AUDIO_CACHE = "quran-audio";
+export type Kind = "text" | "audio";
+export interface Item { id: string; surah: number; kind: Kind; edition: string; editionName: string; name: string; englishName: string; bytes: number; count: number; at: number }
+export interface Job { done: number; total: number; error?: boolean }
+
+// A download belongs to one translation (text) or one reciter (audio), so changing either never deletes what was downloaded.
+const textPaths = (n: number, ed: string) => [`/surah/${n}/quran-uthmani`, ...(ed === "none" ? [] : [`/surah/${n}/${ed}`])];
+const audioPath = (n: number, ed: string) => `/surah/${n}/${ed}`;
+const idOf = (n: number, k: Kind, ed: string) => `${k}:${n}:${ed}`;
+/** The edition a new download would use right now. */
+export const currentEdition = (k: Kind) => { const st = settings.get(); return k === "text" ? { id: st.translation?.id ?? "none", name: st.translation?.englishName ?? "" } : { id: st.reciter.id, name: st.reciter.englishName }; };
+
+let items: Item[] = [];
+let jobs: Record<string, Job> = {};
+const subs = new Set<() => void>();
+const emit = () => subs.forEach((f) => f());
+const setJob = (id: string, j: Job | null) => { const c = { ...jobs }; if (j) c[id] = j; else delete c[id]; jobs = c; emit(); };
+
+export async function refresh() {
+  // downloads made before editions existed used the defaults; keep them and give them the new id shape
+  for (const old of (await idb.allItems<Item>()).filter((i) => !i.edition)) {
+    const edition = old.kind === "text" ? "en.sahih" : "ar.alafasy";
+    await idb.delItem(old.id); await idb.putItem({ ...old, edition, editionName: old.kind === "text" ? "Saheeh International" : "Alafasy", id: idOf(old.surah, old.kind, edition) });
+  }
+  items = (await idb.allItems<Item>()).sort((a, b) => a.surah - b.surah);
+  emit();
+}
+if (typeof indexedDB !== "undefined") refresh().catch(() => {});
+
+function duration(url: string): Promise<number> {
+  return new Promise((res) => {
+    const a = new Audio(); a.preload = "metadata";
+    const done = (v: number) => { a.removeAttribute("src"); res(v); };
+    const t = setTimeout(() => done(0), 6000);
+    a.onloadedmetadata = () => { clearTimeout(t); done(isFinite(a.duration) ? a.duration : 0); };
+    a.onerror = () => { clearTimeout(t); done(0); };
+    a.src = url;
+  });
+}
+// The audio host sends no CORS headers, so files are stored as opaque responses and their size
+// cannot be read. Size is estimated from each file's length at the bitrate in its URL.
+const bitrate = (url: string) => Number(/\/(\d{2,3})\//.exec(url)?.[1] ?? 128);
+
+async function pool<T>(list: T[], size: number, f: (x: T) => Promise<void>) {
+  let i = 0;
+  await Promise.all(Array.from({ length: size }, async () => { while (i < list.length) await f(list[i++]); }));
+}
+
+export const offline = {
+  async download(meta: SurahMeta, kind: Kind) {
+    const ed = currentEdition(kind);
+    const id = idOf(meta.number, kind, ed.id);
+    if (jobs[id]) return;
+    setJob(id, { done: 0, total: 1 });
+    try {
+      navigator.storage?.persist?.().catch(() => {});
+      let bytes = 0, count = 0;
+      if (kind === "text") {
+        const [ar, en] = await Promise.all([quranService.getArabic(meta.number), ed.id === "none" ? Promise.resolve(null) : quranService.getTranslation(meta.number, ed.id)]);
+        const [pa, pe] = textPaths(meta.number, ed.id);
+        await idb.putApi(pa, ar); if (en) await idb.putApi(pe, en);
+        bytes = new Blob([JSON.stringify(ar), en ? JSON.stringify(en) : ""]).size; count = ar.ayahs.length;
+      } else {
+        const aud = await quranService.getAudio(meta.number, ed.id);
+        const urls = aud.ayahs.map((a) => a.audio).filter((u): u is string => !!u);
+        setJob(id, { done: 0, total: urls.length });
+        const cache = await caches.open(AUDIO_CACHE);
+        let done = 0;
+        await pool(urls, 4, async (u) => {
+          const res = await fetch(u, { mode: "no-cors" });
+          await cache.put(u, res);
+          const d = (await duration(u)) || 7;
+          bytes += (d * bitrate(u) * 1000) / 8;
+          setJob(id, { done: ++done, total: urls.length });
+        });
+        await idb.putApi(audioPath(meta.number, ed.id), aud); count = urls.length;
+      }
+      await idb.putItem({ id, surah: meta.number, kind, edition: ed.id, editionName: ed.name, name: meta.name, englishName: meta.englishName, bytes: Math.round(bytes), count, at: Date.now() } satisfies Item);
+      setJob(id, null); await refresh();
+    } catch {
+      setJob(id, { done: 0, total: 1, error: true });
+    }
+  },
+  async remove(item: Item) {
+    if (item.kind === "text") for (const p of textPaths(item.surah, item.edition)) { if (p.endsWith("quran-uthmani") && items.some((i) => i.id !== item.id && i.kind === "text" && i.surah === item.surah)) continue; await idb.delApi(p); }
+    else {
+      const aud = await idb.getApi<{ ayahs: { audio?: string }[] }>(audioPath(item.surah, item.edition));
+      const cache = await caches.open(AUDIO_CACHE);
+      for (const a of aud?.ayahs ?? []) if (a.audio) await cache.delete(a.audio);
+      await idb.delApi(audioPath(item.surah, item.edition));
+    }
+    await idb.delItem(item.id); await refresh();
+  },
+  clearError: (id: string) => setJob(id, null),
+  async quota(): Promise<number> {
+    try { return (await navigator.storage.estimate()).quota ?? 0; } catch { return 0; }
+  },
+};
+
+const sub = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
+export const useDownloads = () => ({ items: useSyncExternalStore(sub, () => items), jobs: useSyncExternalStore(sub, () => jobs) });
+export const idOfItem = idOf;
