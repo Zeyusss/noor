@@ -1,0 +1,119 @@
+import { useEffect, useState } from "react";
+
+// Prayer times come from the free Aladhan API. Times are for display only: there are no alarms.
+export const METHODS = [
+  { id: 5, ar: "الهيئة المصرية العامة للمساحة", en: "Egyptian General Authority of Survey" },
+  { id: 4, ar: "جامعة أم القرى، مكة المكرمة", en: "Umm Al-Qura University, Makkah" },
+  { id: 3, ar: "رابطة العالم الإسلامي", en: "Muslim World League" },
+  { id: 8, ar: "منطقة الخليج", en: "Gulf Region" },
+  { id: 1, ar: "جامعة العلوم الإسلامية، كراتشي", en: "University of Islamic Sciences, Karachi" },
+  { id: 2, ar: "الجمعية الإسلامية لأمريكا الشمالية", en: "Islamic Society of North America" },
+  { id: 13, ar: "رئاسة الشؤون الدينية، تركيا", en: "Diyanet, Turkey" },
+] as const;
+export const PRAYERS = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"] as const;
+export type PrayerName = (typeof PRAYERS)[number];
+export interface Day { timings: Record<PrayerName, string>; hijri: { day: string; month: { ar: string; en: string }; year: string }; tz: string }
+export interface Loc { lat: number; lon: number; city?: string | null }
+interface Store { loc: Loc | null; method: number; school: 0 | 1; adj: -1 | 0 | 1; days: Record<string, Day> } // days keyed "lat,lon,method,DD-MM-YYYY"
+
+const KEY = "qk.prayer";
+const defaultMethod = () => {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return tz === "Africa/Cairo" ? 5 : tz.startsWith("Asia/Riyadh") || tz === "Asia/Qatar" || tz === "Asia/Kuwait" ? 4 : tz === "Europe/Istanbul" ? 13 : tz.startsWith("America/") ? 2 : 3;
+};
+function read(): Store {
+  try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (s) return { loc: s.loc ?? null, method: s.method ?? defaultMethod(), school: s.school ?? 0, adj: s.adj ?? 0, days: s.days ?? {} }; } catch { /* start fresh */ }
+  return { loc: null, method: defaultMethod(), school: 0, adj: 0, days: {} };
+}
+let store = read();
+const subs = new Set<() => void>();
+const save = (s: Store) => { store = s; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage full */ } subs.forEach((f) => f()); };
+export const prayerStore = {
+  get: () => store,
+  setLoc: (loc: Loc) => save({ ...store, loc }),
+  setMethod: (method: number) => save({ ...store, method }),
+  setSchool: (school: 0 | 1) => save({ ...store, school }),
+  setAdj: (adj: -1 | 0 | 1) => save({ ...store, adj }),
+  putDay: (k: string, d: Day) => {
+    const days = { ...store.days, [k]: d };
+    const keys = Object.keys(days).sort(); while (keys.length > 6) delete days[keys.shift()!]; // keep a few days only
+    save({ ...store, days });
+  },
+};
+export function usePrayerStore() {
+  const [, tick] = useState(0);
+  useEffect(() => { const f = () => tick((n) => n + 1); subs.add(f); return () => { subs.delete(f); }; }, []);
+  return store;
+}
+
+const r2 = (n: number) => n.toFixed(2);
+// the Asr school and the Hijri adjustment are part of the key, so changing them never shows stale times
+export const dayKey = (loc: Loc, method: number, ddmmyyyy: string) => `${r2(loc.lat)},${r2(loc.lon)},${method}${store.school ? ",s1" : ""}${store.adj ? `,a${store.adj}` : ""},${ddmmyyyy}`;
+export function ddmmyyyy(offsetDays = 0): string {
+  const d = new Date(); d.setDate(d.getDate() + offsetDays);
+  return `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}`;
+}
+
+export async function fetchDay(loc: Loc, method: number, date: string, signal?: AbortSignal): Promise<Day> {
+  const res = await fetch(`https://api.aladhan.com/v1/timings/${date}?latitude=${loc.lat}&longitude=${loc.lon}&method=${method}&school=${store.school}&adjustment=${store.adj}`, { signal });
+  const json = await res.json();
+  if (!res.ok || json.code !== 200) throw new Error("prayer");
+  const t = json.data.timings as Record<string, string>;
+  const timings = Object.fromEntries(PRAYERS.map((p) => [p, /\d{1,2}:\d{2}/.exec(t[p])?.[0] ?? ""])) as Record<PrayerName, string>;
+  const h = json.data.date.hijri;
+  const day: Day = { timings, hijri: { day: h.day, month: h.month, year: h.year }, tz: json.data.meta.timezone };
+  prayerStore.putDay(dayKey(loc, method, date), day);
+  return day;
+}
+
+/** Fetch today and tomorrow for the saved city when they are not saved yet (Home uses this, so it never needs the Prayer screen first). */
+export async function ensureDays(signal?: AbortSignal) {
+  const s = store; if (!s.loc) return;
+  await Promise.all([0, 1].map((o) => { const d = ddmmyyyy(o); return store.days[dayKey(s.loc!, s.method, d)] ? null : fetchDay(s.loc!, s.method, d, signal); }));
+}
+
+/** Minutes since midnight, in the time zone the prayer times are for. */
+export function minutesNow(tz: string): number {
+  try {
+    const p = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+    return (Number(p.find((x) => x.type === "hour")!.value) % 24) * 60 + Number(p.find((x) => x.type === "minute")!.value);
+  } catch { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+}
+const mins = (hhmm: string) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+
+/** The next prayer (sunrise is shown in the list but is not a prayer) and how long until it. */
+export function nextPrayer(today: Day, tomorrow: Day | undefined, now = minutesNow(today.tz)) {
+  const list = (["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] as const).map((p) => ({ name: p, at: mins(today.timings[p]) }));
+  const hit = list.find((p) => p.at > now);
+  if (hit) return { name: hit.name as PrayerName, time: today.timings[hit.name], left: hit.at - now, tomorrow: false };
+  const f = tomorrow?.timings.Fajr ?? today.timings.Fajr; // after Isha: tomorrow's Fajr (today's time is a close stand-in if tomorrow is not saved)
+  return { name: "Fajr" as PrayerName, time: f, left: 24 * 60 - now + mins(f), tomorrow: true };
+}
+
+/** Seconds since midnight in the prayer time zone. */
+export function secondsNow(tz: string): number {
+  try {
+    const p = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).formatToParts(new Date());
+    const g = (t: string) => Number(p.find((x) => x.type === t)!.value);
+    return (g("hour") % 24) * 3600 + g("minute") * 60 + g("second");
+  } catch { const d = new Date(); return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(); }
+}
+export const toMinutes = mins;
+export function fmtClock(sec: number, lang: string): string {
+  const s = Math.max(0, sec), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  const t = [h, m, x].map((v) => String(v).padStart(2, "0")).join(":");
+  return lang === "ar" ? t.replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) : t;
+}
+
+export function fmtTime(hhmm: string, lang: string): string {
+  const [h, m] = hhmm.split(":").map(Number);
+  const h12 = h % 12 || 12;
+  const s = `${h12}:${String(m).padStart(2, "0")}`;
+  const mark = lang === "ar" ? (h < 12 ? "ص" : "م") : h < 12 ? "AM" : "PM";
+  return `${lang === "ar" ? s.replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) : s} ${mark}`;
+}
+export function fmtLeft(min: number, lang: string): string {
+  const h = Math.floor(min / 60), m = min % 60;
+  const n = (x: number) => (lang === "ar" ? String(x).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) : String(x));
+  return lang === "ar" ? (h ? `${n(h)} س ${n(m)} د` : `${n(m)} د`) : h ? `${h}h ${m}m` : `${m}m`;
+}

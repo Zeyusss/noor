@@ -1,0 +1,35 @@
+// Ornate gold compass. The dial turns with the device; the needle sits at the Qibla bearing on the dial.
+export default function CompassDial({ heading, qibla, labels }: { heading: number; qibla: number; labels: [string, string, string, string] }) {
+  const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
+  return (
+    <svg viewBox="-110 -110 220 220" className="mx-auto w-full max-w-[300px] drop-shadow-[0_10px_18px_rgba(138,100,32,0.25)]" role="img" aria-label="compass">
+      <defs>
+        <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f0d28e" /><stop offset=".5" stopColor="var(--gold)" /><stop offset="1" stopColor="var(--gold-dark)" />
+        </linearGradient>
+        <radialGradient id="face" cx=".5" cy=".4" r=".7"><stop offset="0" stopColor="#fffdf8" /><stop offset="1" stopColor="#f3e8d2" /></radialGradient>
+      </defs>
+      <circle r="106" fill="url(#ring)" />
+      <circle r="99" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="1" />
+      <circle r="94" fill="url(#face)" />
+      <g transform={`rotate(${-heading})`} style={{ transition: "transform .25s linear" }}>
+        {ticks.map((a) => (
+          <line key={a} y1={-90} y2={a % 90 === 0 ? -80 : a % 15 === 0 ? -83 : -86} stroke="var(--gold-dark)" strokeOpacity={a % 15 === 0 ? 0.9 : 0.45} strokeWidth={a % 90 === 0 ? 1.8 : 0.8} transform={`rotate(${a})`} />
+        ))}
+        <path d="M0 -62l9 17 19-2-4 19 17 9-17 9 4 19-19-2-9 17-9-17-19 2 4-19-17-9 17-9-4-19 19 2z" fill="none" stroke="var(--gold)" strokeOpacity=".35" strokeWidth="1" />
+        <circle r="48" fill="none" stroke="var(--gold)" strokeOpacity=".3" />
+        {[["N", 0], ["E", 90], ["S", 180], ["W", 270]].map(([l, a], i) => (
+          <g key={l as string} transform={`rotate(${a}) translate(0 -66)`}><g transform={`rotate(${-(a as number)})`}>
+            <text textAnchor="middle" dominantBaseline="middle" fontSize={labels[i].length > 1 ? (l === "N" ? 11 : 10) : l === "N" ? 15 : 12} fontWeight="700" fill={l === "N" ? "var(--gold-dark)" : "var(--text)"} fontFamily="Cairo, sans-serif">{labels[i]}</text>
+          </g></g>
+        ))}
+        <g transform={`rotate(${qibla})`}>
+          <path d="M0 -58L8 0L0 10L-8 0Z" fill="url(#ring)" stroke="var(--gold-dark)" strokeWidth=".8" />
+          <path d="M0 58L6 0L0 -4L-6 0Z" fill="#e9dcc9" stroke="var(--gold)" strokeOpacity=".6" strokeWidth=".8" />
+          <rect x="-5.500" y="-72" width="11" height="11" rx="1.500" fill="#2b2118" stroke="var(--gold)" strokeWidth="1.200" transform="translate(0 -4)" />
+        </g>
+      </g>
+      <circle r="6.500" fill="var(--card)" stroke="var(--gold-dark)" strokeWidth="2" />
+    </svg>
+  );
+}
