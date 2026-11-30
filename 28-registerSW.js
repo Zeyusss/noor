@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/quran-pwa/sw.js', { scope: '/quran-pwa/' })})}
