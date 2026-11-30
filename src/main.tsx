@@ -10,6 +10,9 @@ import "./styles/index.css";
 import App from "./App";
 import { I18nProvider } from "./shared/i18n/index";
 import { PlayerProvider } from "./features/quran/player";
+import { initTheme } from "./shared/lib/theme";
+
+initTheme();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode><I18nProvider><PlayerProvider><App /></PlayerProvider></I18nProvider></StrictMode>,
