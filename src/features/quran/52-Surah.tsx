@@ -1,0 +1,197 @@
+import BackButton from "../../shared/components/BackButton";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useParams, useLocation, Navigate } from "react-router-dom";
+import { quranService, lastRead, type Ayah } from "./quranService";
+import { useAsync } from "../../shared/hooks/useAsync";
+import AsyncView from "../../shared/components/AsyncView";
+import OrnamentNumber from "../../shared/components/OrnamentNumber";
+import { useI18n } from "../../shared/i18n/index";
+import { usePlayer } from "./player";
+import { favorites, useFavorites } from "./favorites";
+import MiniPlayer from "./MiniPlayer";
+import { IconBookmarkFill, IconPlay, IconCheck, IconLoop } from "../../shared/components/Icons";
+import MemorizePanel from "./MemorizePanel";
+import { memorized, useMemorized } from "./memorized";
+import { TranslationPicker, ReciterPicker } from "./EditionPickers";
+import { useSettings, settings, FONT_STEPS } from "../settings/settings";
+
+// The translation is optional: if it cannot be loaded (for example offline and not downloaded), the Arabic still opens.
+async function load(n: number, translation: string | null) {
+  const [ar, en, first, firstEn] = await Promise.all([
+    quranService.getArabic(n),
+    translation ? quranService.getTranslation(n, translation).catch(() => null) : Promise.resolve(null),
+    quranService.getArabic(1),
+    // the bismillah is ayah 1 of Al-Fatiha, so its translation comes from the same translation edition
+    translation && n !== 1 ? quranService.getTranslation(1, translation).catch(() => null) : Promise.resolve(null),
+  ]);
+  const bisEn = n === 1 ? en?.ayahs[0]?.text : firstEn?.ayahs[0]?.text;
+  return { ar, en, bismillah: first.ayahs[0].text, bisEn: bisEn ?? null, missing: !!translation && !en };
+}
+
+// The API puts the bismillah at the start of ayah 1 in every surah except 1 and 9. Show it once, in its own frame.
+function stripBismillah(a: Ayah, surah: number, bis: string): string {
+  if (surah === 1 || surah === 9 || a.numberInSurah !== 1) return a.text;
+  if (a.text.startsWith(bis)) return a.text.slice(bis.length).trim();
+  const words = bis.split(" ").length;
+  return a.text.split(" ").slice(words).join(" ").trim();
+}
+
+const Gear = () => (
+  <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+    <path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" />
+  </svg>
+);
+
+export default function Surah() {
+  const { id } = useParams();
+  const n = Number(id);
+  if (!Number.isInteger(n) || n < 1 || n > 114) return <Navigate to="/quran" replace />;
+  return <Reader key={n} n={n} />;
+}
+
+function Reader({ n }: { n: number }) {
+  const { t, lang } = useI18n();
+  const { hash } = useLocation();
+  const { translation, fontStep } = useSettings();
+  const [state, retry] = useAsync(() => load(n, translation?.id ?? null), [n, translation?.id]);
+  const size = FONT_STEPS[fontStep]; const setStep = (v: number) => settings.set({ fontStep: Math.max(0, Math.min(FONT_STEPS.length - 1, v)) });
+  const [panel, setPanel] = useState(false);
+  const [memo, setMemo] = useState(false);
+  const [taf, setTaf] = useState<{ open: number[]; text: string[] | "load" | "err" | null }>({ open: [], text: null });
+  const [note, setNote] = useState("");
+  const loadTaf = () => {
+    setTaf((v) => ({ ...v, text: "load" }));
+    quranService.getTafsir(n).then((d) => setTaf((v) => ({ ...v, text: d.ayahs.map((x) => x.text) }))).catch(() => setTaf((v) => ({ ...v, text: "err" })));
+  };
+  const toggleTaf = (ay: number) => {
+    setTaf((v) => ({ ...v, open: v.open.includes(ay) ? v.open.filter((x) => x !== ay) : [...v.open, ay] }));
+    if (taf.text === null || taf.text === "err") loadTaf();
+  };
+  const copyAyah = async (text: string, ay: number, name: string) => {
+    try { await navigator.clipboard.writeText(`${text} \uFD3F${ay.toLocaleString("ar-EG")}\uFD3E [${name}]`); setNote(t("copied")); } catch { setNote(t("copyFail")); }
+    setTimeout(() => setNote(""), 2000);
+  };
+  const [hide, setHide] = useState(false);
+  const [shownAyah, setShownAyah] = useState<number | null>(null);
+  const mem = useMemorized();
+  const savingOn = useRef(false);
+  const player = usePlayer();
+  const favs = useFavorites();
+  useEffect(() => { player.prepare(n); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [n, settings.get().reciter.id]);
+  const here = player.surah?.number === n;
+  // follow the ayah that is playing
+  useEffect(() => {
+    if (!here || !player.playing) return;
+    const id = n === 1 && player.index === 0 ? "bis" : `a${player.index + 1}`;
+    document.getElementById(id)?.scrollIntoView({ block: "center", behavior: "smooth" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [player.index, here, n]);
+
+
+  // auto-save last-read: the first ayah whose top passes the upper third of the screen
+  const ready = state.status === "ready" ? state.data : null;
+  useEffect(() => {
+    if (!ready) return;
+    savingOn.current = false;
+    if (hash.startsWith("#a")) document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
+    const arm = setTimeout(() => { savingOn.current = true; }, 600);
+    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-ayah]"));
+    const io = new IntersectionObserver((entries) => {
+      if (!savingOn.current) return;
+      const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (hit) lastRead.set({ surah: n, ayah: Number((hit.target as HTMLElement).dataset.ayah), name: ready.ar.name });
+    }, { rootMargin: "0px 0px -66% 0px", threshold: 0 });
+    els.forEach((e) => io.observe(e));
+    return () => { clearTimeout(arm); io.disconnect(); };
+  }, [ready, n, hash]);
+
+  const info = useMemo(() => {
+    if (!ready) return "";
+    const kind = ready.ar.revelationType === "Meccan" ? t("meccan") : t("medinan");
+    return `${t("juzLabel")} ${ready.ar.ayahs[0].juz} | ${ready.ar.numberOfAyahs} ${t("versesWord")} | ${kind}`;
+  }, [ready, t]);
+
+  return (
+    <main className="flex min-h-full flex-1 flex-col">
+      <div className="flex-1 pb-10">
+      <header className="relative px-4 pb-2 pt-5 text-center">
+        <div className="flex items-start justify-between">
+          <BackButton to="/quran" className="" />
+          <div className="flex-1 pt-1">
+            <h1 className="quran-text text-[34px] leading-tight text-brown">{ready?.ar.name ?? (lang === "ar" ? `سورة رقم ${String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)])}` : `Surah ${n}`)}</h1>
+            <p className="text-xs text-muted">{ready?.ar.englishName ?? "\u00A0"}</p>
+          </div>
+          <button onClick={() => setPanel((v) => !v)} aria-label={t("settings")} aria-expanded={panel}
+            className="hbtn"><Gear /></button>
+        </div>
+        {ready && <p className="mt-2 text-xs text-muted">{info}</p>}
+        {ready && (
+          <button onClick={() => { setMemo((v) => !v); if (memo) setHide(false); }} aria-expanded={memo}
+            className={`mx-auto mt-2 inline-flex items-center gap-1.5 rounded-full border min-h-11 px-4 py-1.5 text-sm font-semibold ${memo ? "border-brown bg-brown text-white" : "border-gold/40 text-brown"}`}>
+            <IconLoop className="size-4" />{t("memTitle")}
+          </button>
+        )}
+        {panel && (
+          <div className="card mx-1 mt-3 space-y-3 p-4 text-start">
+            <TranslationPicker />
+            <ReciterPicker />
+            <div>
+              <p className="mb-2 text-sm">{t("fontSize")}</p>
+              <div className="flex items-center gap-3" dir="ltr">
+                <button onClick={() => setStep(fontStep - 1)} disabled={fontStep === 0} aria-label={t("smaller")} className="grid size-11 place-items-center rounded-full border border-gold/40 text-lg font-bold text-brown disabled:opacity-40">A−</button>
+                <div className="flex flex-1 justify-center gap-1.5" aria-hidden>{FONT_STEPS.map((_, i) => <span key={i} className={`h-1.5 w-6 rounded-full ${i <= fontStep ? "bg-gold" : "bg-beige"}`} />)}</div>
+                <button onClick={() => setStep(fontStep + 1)} disabled={fontStep === FONT_STEPS.length - 1} aria-label={t("larger")} className="grid size-11 place-items-center rounded-full border border-gold/40 text-lg font-bold text-brown disabled:opacity-40">A+</button>
+              </div>
+            </div>
+          </div>
+        )}
+      </header>
+
+      <AsyncView state={state} retry={retry}>
+        {({ ar, en, bismillah, bisEn, missing }) => (
+          <>
+            {memo && <MemorizePanel surah={n} count={ar.numberOfAyahs} hide={hide} setHide={(v) => { setHide(v); setShownAyah(null); }} />}
+            {missing && <p role="status" className="card mx-4 mb-2 px-3 py-2 text-center text-xs text-muted">{t("transMissing")}</p>}
+            {n !== 9 && (
+              <div id="bis" className={`bis-frame mx-4 my-4 px-4 py-4 text-center ${here && n === 1 && player.index === 0 && player.playing ? "bg-gold/20" : "bg-card/70"}`}>
+                <p lang="ar" dir="rtl" className="quran-text text-[26px] leading-[2] text-ink">{bismillah}</p>
+                {bisEn && <p lang={translation?.lang} dir={translation?.dir} className="mt-1 text-sm text-muted">{bisEn}</p>}
+              </div>
+            )}
+            <ol className="mx-4">
+              {ar.ayahs.filter((a) => !(n === 1 && a.numberInSurah === 1)).map((a, i) => (
+                <li key={a.number} id={`a${a.numberInSurah}`} data-ayah={a.numberInSurah} className={`scroll-mt-4 rounded-xl px-2 py-5 transition-colors ${i ? "border-t border-gold/30" : ""} ${here && player.index === a.numberInSurah - 1 && (player.playing || player.time > 0) ? "bg-gold/15" : ""}`}>
+                  <p lang="ar" dir="rtl" className={`quran-text text-right text-ink transition-[filter] ${hide && shownAyah !== a.numberInSurah ? "cursor-pointer select-none blur-md" : ""}`} style={{ fontSize: size, lineHeight: 2.1 }}
+                    onClick={hide ? () => setShownAyah(shownAyah === a.numberInSurah ? null : a.numberInSurah) : undefined}>
+                    {stripBismillah(a, n, bismillah)}{" "}
+                    <span className="inline-block align-middle"><OrnamentNumber n={a.numberInSurah.toLocaleString("ar-EG")} size={Math.round(size * 1.15)} /></span>
+                  </p>
+                  <div className="mt-1 flex items-center gap-1 text-brown" dir="ltr">
+                    <button aria-label={t("play")} onClick={() => { here ? player.playAyah(a.numberInSurah - 1) : player.playSurah(n, a.numberInSurah - 1); }} className="grid size-11 place-items-center rounded-full"><IconPlay className="size-4" /></button>
+                    <button aria-label={mem[n]?.includes(a.numberInSurah) ? t("memUnmark") : t("memMark")} aria-pressed={!!mem[n]?.includes(a.numberInSurah)} onClick={() => memorized.toggle(n, a.numberInSurah)}
+                      className={`grid size-11 place-items-center rounded-full ${mem[n]?.includes(a.numberInSurah) ? "text-green" : ""}`}><IconCheck className="size-[18px]" on={!!mem[n]?.includes(a.numberInSurah)} /></button>
+                    <button aria-label={t("tafsir")} aria-pressed={taf.open.includes(a.numberInSurah)} onClick={() => toggleTaf(a.numberInSurah)} className={`grid h-11 place-items-center rounded-full px-2 text-xs font-bold ${taf.open.includes(a.numberInSurah) ? "text-green" : ""}`}>{t("tafsir")}</button>
+                    <button aria-label={t("copy")} onClick={() => copyAyah(stripBismillah(a, n, bismillah), a.numberInSurah, ar.name)} className="grid h-11 place-items-center rounded-full px-2 text-xs font-bold">{t("copy")}</button>
+                    {(() => { const on = favs.ayahs.some((f) => f.surah === n && f.ayah === a.numberInSurah); return (
+                      <button aria-label={on ? t("removeFav") : t("addFav")} aria-pressed={on} onClick={() => favorites.toggleAyah({ surah: n, ayah: a.numberInSurah, name: ar.name })} className="grid size-11 place-items-center rounded-full"><IconBookmarkFill className="size-[18px]" on={on} /></button>); })()}
+                  </div>
+                  {taf.open.includes(a.numberInSurah) && (
+                    <div className="mt-2 rounded-xl border border-gold/30 bg-card/70 p-3 text-start text-sm leading-7 text-ink" dir="rtl" lang="ar" role="status">
+                      <span className="mb-1 block text-xs font-bold text-brown">{t("tafsirTitle")}</span>
+                      {taf.text === "load" || taf.text === null ? t("loading") : taf.text === "err"
+                        ? <span>{t("tafsirFail")} <button onClick={loadTaf} className="font-bold text-brown underline">{t("retry")}</button></span>
+                        : taf.text[a.numberInSurah - 1]}
+                    </div>)}
+                  {en && <p lang={translation?.lang} dir={translation?.dir} className="mt-2 text-start leading-relaxed text-muted" style={{ fontSize: Math.max(14, Math.round(size * 0.5)) }}>{en.ayahs[a.numberInSurah - 1]?.text}</p>}
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </AsyncView>
+      </div>
+      {note && <div role="status" className="fixed inset-x-0 bottom-24 z-30 mx-auto w-fit rounded-full bg-brown px-4 py-2 text-sm text-white shadow-card">{note}</div>}
+      <MiniPlayer />
+    </main>
+  );
+}

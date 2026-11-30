@@ -1,0 +1,152 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { quranService, type Ayah, type SurahContent } from "./quranService";
+import { settings, useSettings } from "../settings/settings";
+
+interface PlayerState {
+  surah: SurahContent | null; index: number; playing: boolean; loading: boolean; error: boolean;
+  time: number; duration: number; repeat: boolean; shuffle: boolean;
+}
+interface Api extends PlayerState {
+  ayah: Ayah | null;
+  prepare: (n: number) => Promise<void>;
+  playSurah: (n: number, index?: number) => Promise<void>;
+  playAyah: (index: number) => void;
+  toggle: () => void; next: () => void; prev: () => void; seek: (t: number) => void;
+  toggleRepeat: () => void; toggleShuffle: () => void;
+  // memorizing: repeat each ayah of a range N times, and the range M times (0 = until stopped)
+  loop: LoopState | null;
+  startLoop: (surah: number, from: number, to: number, each: number, rounds: number) => Promise<void>;
+  stopLoop: () => void;
+}
+export interface LoopState { surah: number; from: number; to: number; each: number; rounds: number; eachDone: number; roundDone: number }
+const Ctx = createContext<Api>(null!);
+
+export function PlayerProvider({ children }: { children: ReactNode }) {
+  const el = useRef<HTMLAudioElement>(null!);
+  if (!el.current && typeof Audio !== "undefined") el.current = new Audio();
+  const warm = useRef<HTMLAudioElement>(null!); // loads the next ayah early so the gap between ayahs stays short
+  if (!warm.current && typeof Audio !== "undefined") { warm.current = new Audio(); warm.current.preload = "auto"; }
+  const retries = useRef(0);
+  const [loop, setLoop] = useState<LoopState | null>(null);
+  const loopRef = useRef<LoopState | null>(null); loopRef.current = loop;
+  const { reciter } = useSettings();
+  const [s, setS] = useState<PlayerState>({ surah: null, index: 0, playing: false, loading: false, error: false, time: 0, duration: 0, repeat: false, shuffle: false });
+  const ref = useRef(s); ref.current = s;
+  const patch = (p: Partial<PlayerState>) => setS((x) => ({ ...x, ...p }));
+
+  const load = useCallback(async (n: number) => {
+    const ed = settings.get().reciter.id;
+    if (ref.current.surah?.number === n && ref.current.surah.edition.identifier === ed) return ref.current.surah;
+    patch({ loading: true, error: false });
+    try { const data = await quranService.getAudio(n, ed); return data; }
+    catch { patch({ loading: false, error: true }); return null; }
+  }, []);
+
+  const start = useCallback((surah: SurahContent, index: number, autoplay: boolean) => {
+    const a = surah.ayahs[index]; if (!a?.audio) return;
+    el.current.src = a.audio; retries.current = 0;
+    const nxt = surah.ayahs[index + 1]?.audio; if (nxt) warm.current.src = nxt;
+    patch({ surah, index, time: 0, duration: 0, loading: false, error: false });
+    if (autoplay) el.current.play().catch(() => patch({ playing: false, error: true }));
+    else { el.current.pause(); patch({ playing: false }); }
+  }, []);
+
+  const prepare = useCallback(async (n: number) => {
+    if (ref.current.playing) return;
+    const d = await load(n); if (d && d !== ref.current.surah && !ref.current.playing) start(d, 0, false);
+  }, [load, start]);
+  const playSurah = useCallback(async (n: number, index = 0) => { const l = loopRef.current; if (l && l.surah !== n) setLoopBoth(null); const d = await load(n); if (d) start(d, index, true); }, [load, start]);
+  const playAyah = useCallback((i: number) => { if (ref.current.surah) start(ref.current.surah, i, true); }, [start]);
+
+  const setLoopBoth = (l: LoopState | null) => { loopRef.current = l; setLoop(l); };
+  // called when an ayah finishes by itself; inside a memorizing loop it repeats before moving on
+  const advance = useCallback(() => {
+    const l = loopRef.current; const { surah, index } = ref.current;
+    if (!l || !surah || surah.number !== l.surah) return false;
+    if (l.eachDone < l.each) { setLoopBoth({ ...l, eachDone: l.eachDone + 1 }); el.current.currentTime = 0; el.current.play().catch(() => patch({ playing: false, error: true })); return true; }
+    if (index < l.to) { setLoopBoth({ ...l, eachDone: 1 }); start(surah, index + 1, true); return true; }
+    if (l.rounds === 0 || l.roundDone < l.rounds) { setLoopBoth({ ...l, eachDone: 1, roundDone: l.roundDone + 1 }); start(surah, l.from, true); return true; }
+    setLoopBoth(null); patch({ playing: false }); return true; // all rounds done
+  }, [start]);
+
+  const next = useCallback(() => {
+    const { surah, index } = ref.current; if (!surah) return;
+    const l = loopRef.current;
+    if (l && surah.number === l.surah) { setLoopBoth({ ...l, eachDone: 1 }); start(surah, index < l.to ? index + 1 : l.from, true); return; }
+    if (index < surah.ayahs.length - 1) start(surah, index + 1, true);
+    else if (ref.current.shuffle) playSurah(1 + Math.floor(Math.random() * 114));
+    else if (ref.current.repeat) start(surah, 0, true);
+    else { patch({ playing: false }); }
+  }, [start, playSurah]);
+  const prev = useCallback(() => {
+    const { surah, index } = ref.current; if (!surah) return;
+    const l = loopRef.current; const lo = l && l.surah === surah.number ? l.from : 0;
+    if (el.current.currentTime > 3 || index <= lo) el.current.currentTime = 0; else start(surah, index - 1, true);
+  }, [start]);
+  const toggle = useCallback(() => {
+    const { surah } = ref.current; if (!surah) return;
+    if (el.current.paused) el.current.play().catch(() => patch({ playing: false, error: true })); else el.current.pause();
+  }, []);
+
+  useEffect(() => {
+    const a = el.current; if (!a) return;
+    const on = (ev: string, f: () => void) => { a.addEventListener(ev, f); return () => a.removeEventListener(ev, f); };
+    const offs = [
+      on("play", () => patch({ playing: true })),
+      on("pause", () => patch({ playing: false })),
+      on("waiting", () => patch({ loading: true })),
+      on("playing", () => patch({ loading: false, playing: true })),
+      on("timeupdate", () => patch({ time: a.currentTime })),
+      on("loadedmetadata", () => patch({ duration: a.duration })),
+      on("error", () => {
+        // one dropped connection should not end a recitation: try the same ayah again a couple of times
+        if (retries.current < 2 && ref.current.surah) {
+          retries.current++; const at = a.currentTime;
+          setTimeout(() => { a.load(); a.currentTime = at; a.play().catch(() => patch({ playing: false, error: true })); }, 800 * retries.current);
+          patch({ loading: true });
+        } else patch({ error: true, playing: false, loading: false });
+      }),
+      on("ended", () => { if (!advance()) next(); }),
+    ];
+    return () => offs.forEach((f) => f());
+  }, [next, advance]);
+
+  // a different reciter takes over from the same surah and ayah, and keeps playing if it was playing
+  const lastReciter = useRef(reciter.id);
+  useEffect(() => {
+    if (lastReciter.current === reciter.id) return;
+    lastReciter.current = reciter.id;
+    const { surah, index, playing } = ref.current; if (!surah) return;
+    const wasPlaying = playing;
+    quranService.getAudio(surah.number, reciter.id).then((d) => start(d, index, wasPlaying)).catch(() => patch({ error: true, playing: false }));
+  }, [reciter.id, start]);
+
+  // lock-screen controls where the browser supports them
+  useEffect(() => {
+    if (!("mediaSession" in navigator) || !s.surah) return;
+    navigator.mediaSession.metadata = new MediaMetadata({ title: `${s.surah.name} · ${s.index + 1}`, artist: s.surah.edition.englishName });
+    navigator.mediaSession.setActionHandler("nexttrack", next);
+    navigator.mediaSession.setActionHandler("previoustrack", prev);
+  }, [s.surah, s.index, next, prev]);
+
+  const startLoop = useCallback(async (n: number, from: number, to: number, each: number, rounds: number) => {
+    const d = await load(n); if (!d) return;
+    setLoopBoth({ surah: n, from, to, each, rounds, eachDone: 1, roundDone: 1 });
+    start(d, from, true);
+  }, [load, start]);
+  const stopLoop = useCallback(() => { setLoopBoth(null); el.current.pause(); }, []);
+
+  const api = useMemo<Api>(() => ({
+    ...s, loop, startLoop, stopLoop, ayah: s.surah?.ayahs[s.index] ?? null,
+    prepare, playSurah, playAyah, toggle, next, prev,
+    seek: (t) => { el.current.currentTime = t; },
+    toggleRepeat: () => patch({ repeat: !ref.current.repeat }),
+    toggleShuffle: () => patch({ shuffle: !ref.current.shuffle }),
+  }), [s, loop, startLoop, stopLoop, prepare, playSurah, playAyah, toggle, next, prev]);
+  return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
+}
+export const usePlayer = () => useContext(Ctx);
+export const fmt = (t: number, arabicDigits = false) => {
+  const s = !isFinite(t) ? "0:00" : `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  return arabicDigits ? s.replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) : s;
+};
