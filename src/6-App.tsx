@@ -1,0 +1,81 @@
+import { Suspense, lazy } from "react";
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import TabBar from "./shared/components/TabBar";
+import PrayerAlert from "./features/prayer/PrayerAlert";
+import Home from "./features/home/Home";
+
+// Only Home is in the first download. Every other screen is its own small file, fetched the first time it is opened.
+const Language = lazy(() => import("./features/settings/Language"));
+const SurahList = lazy(() => import("./features/quran/SurahList"));
+const Surah = lazy(() => import("./features/quran/Surah"));
+const Audio = lazy(() => import("./features/quran/Audio"));
+const Favorites = lazy(() => import("./features/quran/Favorites"));
+const Qibla = lazy(() => import("./features/prayer/Qibla"));
+const Downloads = lazy(() => import("./features/downloads/Downloads"));
+const Help = lazy(() => import("./features/settings/Help"));
+const Privacy = lazy(() => import("./features/settings/Privacy"));
+const Search = lazy(() => import("./features/quran/Search"));
+const Prayer = lazy(() => import("./features/prayer/Prayer"));
+const Tasbih = lazy(() => import("./features/adhkar/Tasbih"));
+const Memorized = lazy(() => import("./features/quran/Memorized"));
+const AdhkarIndex = lazy(() => import("./features/adhkar/Adhkar").then((m) => ({ default: m.AdhkarIndex })));
+const AdhkarReader = lazy(() => import("./features/adhkar/Adhkar").then((m) => ({ default: m.AdhkarReader })));
+const More = lazy(() => import("./features/more/More"));
+const Calendar = lazy(() => import("./features/more/Calendar").then((m) => ({ default: m.Calendar })));
+const Duas = lazy(() => import("./features/more/Duas").then((m) => ({ default: m.Duas })));
+const Khatma = lazy(() => import("./features/more/Khatma").then((m) => ({ default: m.Khatma })));
+const MoreSettings = lazy(() => import("./features/more/MoreSettings").then((m) => ({ default: m.MoreSettings })));
+const Names = lazy(() => import("./features/more/Names").then((m) => ({ default: m.Names })));
+const Qada = lazy(() => import("./features/more/Qada").then((m) => ({ default: m.Qada })));
+const Zakat = lazy(() => import("./features/more/Zakat").then((m) => ({ default: m.Zakat })));
+
+const tabPaths = ["/", "/prayer", "/quran", "/qibla", "/more"];
+
+function Shell() {
+  const { pathname } = useLocation();
+  return (
+    <div className="app-shell">
+      <Suspense fallback={<div role="status" aria-busy="true" className="flex-1" />}><Outlet /></Suspense>
+      <PrayerAlert />
+      {tabPaths.includes(pathname) && <TabBar />}
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+      <Routes>
+        <Route element={<Shell />}>
+          <Route index element={<Home />} />
+          <Route path="language" element={<Language />} />
+          <Route path="quran" element={<SurahList />} />
+          <Route path="surah/:id" element={<Surah />} />
+          <Route path="audio" element={<Audio />} />
+          <Route path="favorites" element={<Favorites />} />
+          <Route path="qibla" element={<Qibla />} />
+          <Route path="downloads" element={<Downloads />} />
+          <Route path="search" element={<Search />} />
+          <Route path="prayer" element={<Prayer />} />
+          <Route path="memorized" element={<Memorized />} />
+          <Route path="more" element={<More />} />
+          <Route path="more/adhkar" element={<AdhkarIndex />} />
+          <Route path="more/adhkar/:id" element={<AdhkarReader />} />
+          <Route path="more/tasbih" element={<Tasbih />} />
+          <Route path="more/names" element={<Names />} />
+          <Route path="more/duas" element={<Duas />} />
+          <Route path="more/khatma" element={<Khatma />} />
+          <Route path="more/qada" element={<Qada />} />
+          <Route path="more/calendar" element={<Calendar />} />
+          <Route path="more/zakat" element={<Zakat />} />
+          <Route path="more/settings" element={<MoreSettings />} />
+          <Route path="help" element={<Help />} />
+          <Route path="privacy" element={<Privacy />} />
+          <Route path="support" element={<Navigate to="/help" replace />} />
+          <Route path="surahs" element={<Navigate to="/quran" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+}
