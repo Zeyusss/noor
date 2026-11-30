@@ -1,38 +1,113 @@
-# القرآن الكريم · Quran PWA
+# نور · Noor
 
-A free Quran app that runs in the browser and installs on a phone. Arabic first, English too. No ads, no account, works offline.
+[العربية](#العربية) · English
 
-**Live:** https://zeyusss.github.io/quran-pwa/
+A free Quran and prayer app that runs in the browser and installs on a phone like a normal app. Arabic first, English too. No ads, no account, no tracking. **Status: beta.**
+
+**Open the app:** <https://zeyusss.github.io/noor/>
+**Privacy policy:** <https://zeyusss.github.io/noor/privacy>
+
+![Noor screens: home, reading, prayer times, adhkar, more](docs/screens.png)
 
 ## What it does
-- Read all 114 surahs in Uthmani script, with a translation (118 editions to pick from) and 5 font sizes.
-- Listen verse by verse with 15 reciters. Audio continues from ayah to ayah.
-- Search the Quran by Arabic word or by translation.
-- Download surahs (text and audio) for offline use. Downloads are kept per translation and reciter.
-- Prayer times by location with a countdown to the next prayer (display only, no adhan).
-- Memorize mode: repeat an ayah range, hide verses, mark ayahs as memorized and track progress.
-- Qibla compass, favorites, last read position, Arabic and English interface.
+
+- **Quran:** all 114 surahs in Uthmani script, a translation (118 editions to choose from), Tafsir al-Muyassar, five text sizes, last read position, favorites and search.
+- **Listening:** verse by verse with 15 reciters. Audio moves on from ayah to ayah.
+- **Memorizing:** repeat an ayah range, hide verses, mark what you know and see your progress.
+- **Prayer times and Qibla:** pick your city (or use your location). Countdown to the next prayer, a seven day log, Qibla compass, and an optional chime while the app is open.
+- **Adhkar and tasbih:** morning, evening, sleep, after prayer and more from Hisn al-Muslim, with a tasbih counter.
+- **Plans and tools:** khatma plan, missed prayers counter, 99 names of Allah, Quran supplications, Hijri calendar with occasions, zakat calculator.
+- **Offline:** download surahs (text and audio) or the whole Quran text and read without internet.
+- **Languages:** Arabic and English, full right-to-left layout.
+
+## Install on a phone
+
+- **Android (Chrome):** open the link, tap the three dots, then "Install app".
+- **iPhone (Safari):** open the link, tap Share, then "Add to Home Screen".
 
 ## Where the data comes from
-Quran text, surah names, translations and audio come from the [Al Quran Cloud API](https://alquran.cloud/api) and are cached on the device. Nothing in the Quran text is typed by hand. Prayer times come from the [Aladhan API](https://aladhan.com/prayer-times-api). When you use prayer times, your coordinates are sent to Aladhan and to BigDataCloud (for the city name), and saved on your phone only.
 
-## Install
-Open the live link on your phone. On Android Chrome use "Install app". On iPhone Safari use Share, then "Add to Home Screen".
+Nothing in the Quran text is typed by hand. It all comes from a public API and is cached on your device.
+
+| Data | Source |
+| --- | --- |
+| Quran text, translations, Tafsir al-Muyassar | [Al Quran Cloud API](https://alquran.cloud/api) |
+| Recitation audio | [Islamic Network CDN](https://islamic.network) |
+| Prayer times, Qibla, 99 names | [Aladhan API](https://aladhan.com/prayer-times-api) |
+| Adhkar and tasbih phrases | [Hisn al-Muslim](https://hisnmuslim.com), downloaded once and bundled unchanged |
+| City search | [Open-Meteo geocoding](https://open-meteo.com/en/docs/geocoding-api) |
+| City name from location (optional) | [BigDataCloud](https://www.bigdatacloud.com) |
+| Hijri date | The browser's Umm al-Qura calendar |
+
+Full credits and font licenses are in [NOTICE.md](NOTICE.md).
+
+## Privacy
+
+Your settings, bookmarks, counters and plans are stored on your device only. The app has no account and no analytics. It does call the services above, and they see your IP address like any website does. Details: [privacy page](https://zeyusss.github.io/noor/privacy).
 
 ## Build it yourself
-Source is in `quran-pwa-src.zip`. Stack: Vite, React, TypeScript, React Router, Tailwind CSS v4, vite-plugin-pwa.
+
+The files in this repository are the built site that GitHub Pages serves. The source is in `noor-src.zip`.
 
 ```
+unzip noor-src.zip -d noor-src
+cd noor-src
 npm install
 npm run dev      # local
 npm run build    # output in dist/
 ```
 
-The base path is set in `vite.config.ts` (`/quran-pwa/`). The files in this repository are the built site.
+Stack: Vite, React, TypeScript, React Router, Tailwind CSS v4, vite-plugin-pwa. The base path is set in `vite.config.ts` (`/noor/`).
 
 ## Known limits
-- Background audio and lock-screen playback depend on the browser, and iPhone may pause between ayahs with the screen off.
-- The Hijri date can differ by a day from your local sighting.
+
+- This is a beta. It has not been tested on many devices yet.
+- A web page cannot sound the adhan while the app is closed. The chime only works while the app is open.
+- The Hijri date can differ by a day from the one announced in Egypt. There is a manual adjustment.
+- Background audio and lock screen controls depend on the browser. iPhone may pause between ayahs with the screen off.
 - No recitation checking.
 
+## License
+
+Code and original artwork: [MIT](LICENSE). Third-party data, fonts and audio keep their own terms, see [NOTICE.md](NOTICE.md).
+
 Contact: zeyad.dev911@gmail.com
+
+---
+
+## العربية
+
+**نور** تطبيق مجاني للقرآن الكريم ومواقيت الصلاة والأذكار. يعمل من المتصفح ويتثبّت على الهاتف مثل أي تطبيق. بدون إعلانات ولا حساب ولا تتبّع. **النسخة الحالية تجريبية (Beta).**
+
+**افتح التطبيق:** <https://zeyusss.github.io/noor/>
+**سياسة الخصوصية:** <https://zeyusss.github.io/noor/privacy>
+
+### المميزات
+
+- **القرآن:** ١١٤ سورة بالرسم العثماني، مع ترجمة (١١٨ إصدارًا)، وتفسير الميسّر، وخمسة أحجام للخط، وآخر موضع قراءة، والمفضلة والبحث.
+- **الاستماع:** آية بآية مع ١٥ قارئًا، وينتقل الصوت من آية إلى التي بعدها.
+- **الحفظ:** تكرار مدى من الآيات، وإخفاء الآيات، وتعليم ما حفظته ومتابعة تقدّمك.
+- **المواقيت والقبلة:** اختر مدينتك أو استخدم موقعك. عدّاد للصلاة القادمة، وسجل آخر ٧ أيام، وبوصلة القبلة، ونغمة اختيارية والتطبيق مفتوح.
+- **الأذكار والسبحة:** أذكار الصباح والمساء والنوم وبعد الصلاة وغيرها من حصن المسلم، مع عدّاد للسبحة.
+- **أدوات:** خطة ختمة، وعدّاد القضاء، وأسماء الله الحسنى، وأدعية من القرآن، والتقويم الهجري والمناسبات، وحاسبة الزكاة.
+- **بدون إنترنت:** حمّل السور (النص والصوت) أو نص القرآن كله واقرأ بدون نت.
+- **اللغات:** العربية والإنجليزية بتخطيط كامل من اليمين لليسار.
+
+### التثبيت على الهاتف
+
+- **أندرويد (كروم):** افتح الرابط، ثم النقاط الثلاث، ثم "تثبيت التطبيق".
+- **آيفون (سفاري):** افتح الرابط، ثم زر المشاركة، ثم "إضافة إلى الشاشة الرئيسية".
+
+### مصادر البيانات
+
+نص القرآن لا يُكتب باليد في هذا المشروع. كله يأتي من واجهة برمجية عامة ويُحفظ مؤقتًا على جهازك. المصادر: Al Quran Cloud للنص والترجمات والتفسير، وIslamic Network للصوت، وAladhan للمواقيت والقبلة وأسماء الله الحسنى، وحصن المسلم للأذكار، وOpen-Meteo للبحث عن المدن. التفاصيل في [NOTICE.md](NOTICE.md).
+
+### الخصوصية
+
+إعداداتك وعلاماتك وعدّاداتك تبقى على جهازك فقط. لا يوجد حساب ولا أدوات تحليل. التطبيق يتصل بالخدمات المذكورة أعلاه، وهي ترى عنوان الـ IP الخاص بك كأي موقع ويب.
+
+### التراخيص
+
+الكود والتصميم الأصلي بترخيص [MIT](LICENSE). أما البيانات والخطوط والصوتيات من أطراف أخرى فلها شروطها الخاصة.
+
+للتواصل: zeyad.dev911@gmail.com
