@@ -1,1 +1,0 @@
-var e={email:`zeyad.dev911@gmail.com`,whatsapp:`201068914750`,whatsappDisplay:`+20 106 891 4750`};export{e as t};
