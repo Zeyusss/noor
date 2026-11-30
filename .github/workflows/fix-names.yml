@@ -12,11 +12,11 @@ jobs:
       - name: Remove upload number prefixes
         run: |
           changed=0
-          for f in [0-9]*-*; do
-            [ -f "$f" ] || continue
-            git mv -f "$f" "$(echo "$f" | sed -E 's/^[0-9]+-//')"
+          while IFS= read -r f; do
+            d=$(dirname "$f"); b=$(basename "$f")
+            git mv -f "$f" "$d/$(echo "$b" | sed -E 's/^[0-9]+-//')"
             changed=1
-          done
+          done < <(find . -type f -regex '.*/[0-9]+-[^/]*' -not -path './.git/*' -not -path './.github/*' -not -path './node_modules/*')
           if [ "$changed" = 1 ]; then
             git config user.name "github-actions"
             git config user.email "github-actions@users.noreply.github.com"
