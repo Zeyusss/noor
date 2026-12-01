@@ -16,7 +16,7 @@ export default function SubPage({ title, sub, back = "/more", children }: { titl
     <main className="flex-1 pb-8">
       <header className="relative px-4 pb-3 pt-5 text-center">
         <BackButton to={back} />
-        <h1 className="page-title px-10 pt-1">{title}</h1>
+        <h1 className="page-title pt-1">{title}</h1>
         {sub && <p className="text-sm text-muted">{sub}</p>}
       </header>
       {children}
