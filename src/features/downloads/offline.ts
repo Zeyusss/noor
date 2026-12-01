@@ -2,20 +2,30 @@ import { useSyncExternalStore } from "react";
 import { quranService, type SurahMeta } from "../quran/quranService";
 import { idb } from "../../shared/lib/idb";
 import { settings } from "../settings/settings";
+import { Capacitor } from "@capacitor/core";
+import { Filesystem, Directory } from "@capacitor/filesystem";
 
 // Offline downloads. Text goes to IndexedDB, audio files go to the Cache API ("quran-audio"),
 // which the service worker serves back when the network is gone.
 export const AUDIO_CACHE = "quran-audio";
-export type Kind = "text" | "audio";
+export type Kind = "text" | "audio" | "full";
+/** One recording per whole surah (what the Audio tab plays). */
+export const fullUrl = (n: number, ed: string) => `https://cdn.islamic.network/quran/audio-surah/128/${ed}/${n}.mp3`;
+const fullFile = (n: number, ed: string) => `noor-audio/${ed}/${n}.mp3`;
 export interface Item { id: string; surah: number; kind: Kind; edition: string; editionName: string; name: string; englishName: string; bytes: number; count: number; at: number }
 export interface Job { done: number; total: number; error?: boolean }
 
 // A download belongs to one translation (text) or one reciter (audio), so changing either never deletes what was downloaded.
+/** Android app: the downloaded file on the phone, as an address the player can open (null on the web or when not downloaded). */
+async function localFull(n: number, ed: string): Promise<string | null> {
+  if (!Capacitor.isNativePlatform() || !items.some((i) => i.id === idOf(n, "full", ed))) return null;
+  try { const { uri } = await Filesystem.getUri({ path: fullFile(n, ed), directory: Directory.Data }); return Capacitor.convertFileSrc(uri); } catch { return null; }
+}
 const textPaths = (n: number, ed: string) => [`/surah/${n}/quran-uthmani`, ...(ed === "none" ? [] : [`/surah/${n}/${ed}`])];
 const audioPath = (n: number, ed: string) => `/surah/${n}/${ed}`;
 const idOf = (n: number, k: Kind, ed: string) => `${k}:${n}:${ed}`;
 /** The edition a new download would use right now. */
-export const currentEdition = (k: Kind) => { const st = settings.get(); return k === "text" ? { id: st.translation?.id ?? "none", name: st.translation?.englishName ?? "" } : { id: st.reciter.id, name: st.reciter.englishName }; };
+export const currentEdition = (k: Kind) => { const st = settings.get(); return k === "text" ? { id: st.translation?.id ?? "none", name: st.translation?.englishName ?? "" } : k === "full" ? { id: st.fullReciter.id, name: st.fullReciter.englishName } : { id: st.reciter.id, name: st.reciter.englishName }; };
 
 let items: Item[] = [];
 let jobs: Record<string, Job> = {};
@@ -54,6 +64,7 @@ async function pool<T>(list: T[], size: number, f: (x: T) => Promise<void>) {
 }
 
 export const offline = {
+  localFull,
   async download(meta: SurahMeta, kind: Kind) {
     const ed = currentEdition(kind);
     const id = idOf(meta.number, kind, ed.id);
@@ -67,6 +78,21 @@ export const offline = {
         const [pa, pe] = textPaths(meta.number, ed.id);
         await idb.putApi(pa, ar); if (en) await idb.putApi(pe, en);
         bytes = new Blob([JSON.stringify(ar), en ? JSON.stringify(en) : ""]).size; count = ar.ayahs.length;
+      } else if (kind === "full") {
+        const url = fullUrl(meta.number, ed.id);
+        if (Capacitor.isNativePlatform()) {
+          // the phone downloads the file itself (no browser limits), straight into the app's private storage
+          const lis = await Filesystem.addListener("progress", (p) => { if (p.url === url && p.contentLength > 0) setJob(id, { done: p.bytes, total: p.contentLength }); });
+          try { await Filesystem.downloadFile({ url, path: fullFile(meta.number, ed.id), directory: Directory.Data, recursive: true, progress: true }); } finally { lis.remove(); }
+          bytes = (await Filesystem.stat({ path: fullFile(meta.number, ed.id), directory: Directory.Data })).size;
+          if (bytes < 10000) throw new Error("short file");
+        } else {
+          const cache = await caches.open(AUDIO_CACHE);
+          const res = await fetch(url, { mode: "no-cors" });
+          await cache.put(url, res);
+          bytes = ((await duration(url)) * 128 * 1000) / 8;
+        }
+        count = meta.numberOfAyahs;
       } else {
         const aud = await quranService.getAudio(meta.number, ed.id);
         const urls = aud.ayahs.map((a) => a.audio).filter((u): u is string => !!u);
@@ -90,7 +116,10 @@ export const offline = {
   },
   async remove(item: Item) {
     if (item.kind === "text") for (const p of textPaths(item.surah, item.edition)) { if (p.endsWith("quran-uthmani") && items.some((i) => i.id !== item.id && i.kind === "text" && i.surah === item.surah)) continue; await idb.delApi(p); }
-    else {
+    else if (item.kind === "full") {
+      if (Capacitor.isNativePlatform()) await Filesystem.deleteFile({ path: fullFile(item.surah, item.edition), directory: Directory.Data }).catch(() => {});
+      else await (await caches.open(AUDIO_CACHE)).delete(fullUrl(item.surah, item.edition));
+    } else {
       const aud = await idb.getApi<{ ayahs: { audio?: string }[] }>(audioPath(item.surah, item.edition));
       const cache = await caches.open(AUDIO_CACHE);
       for (const a of aud?.ayahs ?? []) if (a.audio) await cache.delete(a.audio);
