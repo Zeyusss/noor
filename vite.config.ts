@@ -7,6 +7,8 @@ import { VitePWA } from "vite-plugin-pwa";
 // so a new service worker could precache the OLD index.html from the HTTP cache. A per-build query string makes
 // the precache request a different URL every build, so it always goes to the network.
 const BUILD = Date.now().toString(36);
+// CAP=1 builds the copy that goes inside the Android app: served from the app root, no service worker (the files are already on the phone).
+const CAP = process.env.CAP === "1";
 const INDEX = `index.html?v=${BUILD}`;
 
 // The verse of the day is the biggest thing on the first screen and waits for the Quran font. Preload it so it downloads
@@ -18,13 +20,14 @@ const preloadQuranFont = {
     handler(_html: string, ctx: { bundle?: Record<string, unknown> }) {
       const file = Object.keys(ctx.bundle ?? {}).find((f) => /^amiri-quran-arabic-400-normal-.*\.woff2$/.test(f));
       if (!file) return [];
-      return [{ tag: "link", attrs: { rel: "preload", as: "font", type: "font/woff2", crossorigin: "", href: `/noor/${file}` }, injectTo: "head" as const }];
+      return [{ tag: "link", attrs: { rel: "preload", as: "font", type: "font/woff2", crossorigin: "", href: `${CAP ? "/" : "/noor/"}${file}` }, injectTo: "head" as const }];
     },
   },
 };
 
 export default defineConfig({
-  base: "/noor/",
+  resolve: CAP ? { alias: { "virtual:pwa-register": new URL("./src/pwa-stub.ts", import.meta.url).pathname } } : undefined,
+  base: CAP ? "/" : "/noor/",
   build: {
     assetsDir: "", // flat output, so the site can be uploaded without folders
     rollupOptions: {
@@ -38,7 +41,7 @@ export default defineConfig({
     react(),
     preloadQuranFont,
     tailwindcss(),
-    VitePWA({
+    ...(CAP ? [] : [VitePWA({
       registerType: "autoUpdate",
       injectRegister: false, // registered from main.tsx, a few seconds after the first screen, so the offline copy never competes with it
       manifest: {
@@ -83,6 +86,6 @@ export default defineConfig({
           },
         ],
       },
-    }),
+    })]),
   ],
 });
