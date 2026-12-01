@@ -15,11 +15,11 @@ export default function Privacy() {
     {
       h: L("ما يُرسَل إلى خدمات خارجية", "What is sent to outside services"),
       p: [
-        L("القرآن والترجمات والتفسير والصوت: يطلبها التطبيق من Al Quran Cloud (api.alquran.cloud) وملفات الصوت من cdn.islamic.network. يُرسَل رقم السورة أو الآية أو كلمة البحث التي تكتبها.", "Quran text, translations, tafsir and audio are requested from Al Quran Cloud (api.alquran.cloud) and audio files from cdn.islamic.network. The surah or ayah number, or the search word you type, is sent."),
-        L("مواقيت الصلاة والقبلة: يُرسَل إحداثيات مدينتك (أو موقعك لو اخترت \"استخدم موقعي الحالي\") إلى Aladhan (api.aladhan.com) لحساب المواقيت واتجاه القبلة.", "Prayer times and qibla: the coordinates of your chosen city (or of your location if you tap \"use my current location\") are sent to Aladhan (api.aladhan.com) to calculate times and the qibla direction."),
-        L("البحث عن مدينة: النص الذي تكتبه يُرسَل إلى Open-Meteo (geocoding-api.open-meteo.com).", "City search: the text you type is sent to Open-Meteo (geocoding-api.open-meteo.com)."),
-        L("اسم مدينتك من موقعك: لو سمحت بتحديد الموقع، تُرسَل إحداثياتك إلى BigDataCloud (api.bigdatacloud.net) لمعرفة اسم المدينة فقط.", "Your city name from your location: if you allow location, your coordinates are sent to BigDataCloud (api.bigdatacloud.net) only to get the city name."),
-        L("الأذكار وأسماء الله الحسنى وصيغ السبحة محفوظة داخل التطبيق. أسماء الله الحسنى تُطلب من Aladhan.", "Adhkar and tasbih phrases are bundled inside the app. The 99 names are requested from Aladhan."),
+        L("نص القرآن الكريم والتفسير الميسر والترجمة الإنجليزية والتجويد وأسماء الله الحسنى والأذكار: محفوظة داخل التطبيق وتعمل بدون إنترنت، ولا يُرسَل شيء عند قراءتها أو البحث فيها.", "The Quran text, Tafsir al-Muyassar, the English translation, tajweed colours, the 99 names and the adhkar are stored inside the app and work without internet. Nothing is sent when you read or search them."),
+        L("مواقيت الصلاة واتجاه القبلة والتاريخ الهجري: تُحسب على جهازك. موقعك لا يخرج من هاتفك.", "Prayer times, qibla direction and the Hijri date are calculated on your device. Your location never leaves your phone."),
+        L("الترجمات الأخرى والتفاسير غير المحفوظة، وقائمة القرّاء: تُطلب من Al Quran Cloud (api.alquran.cloud) عند اختيارها. يُرسَل رقم السورة أو الآية فقط.", "Other translations and the lists of translations and reciters are requested from Al Quran Cloud (api.alquran.cloud) when you pick them. Only the surah or ayah number is sent."),
+        L("الصوت: ملفات التلاوة تُحمَّل من cdn.islamic.network عند الاستماع أو عند تحميل سورة للاستخدام بدون نت.", "Audio: recitation files are loaded from cdn.islamic.network when you listen or when you download a surah for offline use."),
+        L("البحث عن مدينة خارج مصر: النص الذي تكتبه يُرسَل إلى Open-Meteo (geocoding-api.open-meteo.com). المدن المصرية لا ترسل شيئًا. زر \"استخدم موقعي الحالي\" لا يرسل إحداثياتك لأي جهة.", "Searching for a city outside Egypt: the text you type is sent to Open-Meteo (geocoding-api.open-meteo.com). Egyptian cities send nothing. The \"use my current location\" button sends your coordinates nowhere."),
         L("هذه الخدمات ترى عنوان الـ IP الخاص بك كأي موقع ويب، ولها سياسات خصوصية خاصة بها. نحن لا نرسل لها اسمك ولا أي بيانات شخصية أخرى. التطبيق نفسه يُستضاف على GitHub Pages، وقد يسجّل GitHub زيارات الصفحة كأي استضافة.", "These services see your IP address, like any website, and have their own privacy policies. We send them no name and no other personal data. The app itself is hosted on GitHub Pages, and GitHub may log page visits like any host."),
       ],
     },
@@ -29,7 +29,7 @@ export default function Privacy() {
     },
     {
       h: L("التواصل معنا", "Contact"),
-      p: [L(`لأي سؤال عن الخصوصية: ${CONTACT.email}`, `For any privacy question: ${CONTACT.email}`), L("آخر تحديث: ٣٠ نوفمبر ٢٠٢٦.", "Last updated: 30 November 2026.")],
+      p: [L(`لأي سؤال عن الخصوصية: ${CONTACT.email}`, `For any privacy question: ${CONTACT.email}`), L("آخر تحديث: ١ ديسمبر ٢٠٢٦.", "Last updated: 1 December 2026.")],
     },
   ];
   return (
