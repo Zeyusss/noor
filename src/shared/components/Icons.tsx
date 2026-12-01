@@ -29,6 +29,7 @@ export const IconBookmarkFill = ({ className = "size-6", on = false }: { classNa
 );
 export const HeartFill = ({ className = "size-5" }) => (<svg {...fill} className={className}><path d="M12 20.500s-7.500-4.700-7.500-10.500A4.300 4.300 0 0 1 12 7.500 4.300 4.300 0 0 1 19.500 10c0 5.800-7.500 10.500-7.500 10.500z" /></svg>);
 export const IconTrash = ({ className = "size-5" }) => (<svg {...base} className={className}><path d="M4 7h16M10 7V4h4v3M6.500 7l.8 13h9.400l.8-13M10 11v6M14 11v6" /></svg>);
+export const IconShare = ({ className = "size-5" }) => (<svg {...base} className={className}><circle cx="18" cy="5" r="2.500" /><circle cx="6" cy="12" r="2.500" /><circle cx="18" cy="19" r="2.500" /><path d="M8.200 10.800l7.600-4.600M8.200 13.200l7.600 4.600" /></svg>);
 export const IconDownload = ({ className = "size-5" }) => (<svg {...base} className={className}><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>);
 export const IconMail = ({ className = "size-5" }) => (<svg {...base} className={className}><rect x="3.500" y="5.500" width="17" height="13" rx="2.500" /><path d="M4 7.500l8 6 8-6" /></svg>);
 export const IconChat = ({ className = "size-5" }) => (<svg {...base} className={className}><path d="M5 5h14a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 19 16h-7l-4.500 3.500V16H5a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 5 5z" /></svg>);
