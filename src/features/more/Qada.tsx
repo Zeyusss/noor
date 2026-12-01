@@ -10,7 +10,7 @@ export function Qada() {
   const set = (k: (typeof FIVE)[number], v: number) => qada.set({ ...q, [k]: Math.max(0, v) });
   const total = FIVE.reduce((a, k) => a + (q[k] || 0), 0);
   return (
-    <SubPage title={L("عدّاد القضاء", "Missed prayers counter")} sub={L("اكتب عدد الصلوات اللي عليك، وكل ما تقضي صلاة دوس \"قضيت\"", "Set how many you owe and tap \"Made up\" for each one")}>
+    <SubPage title={L("عدّاد القضاء", "Missed prayers counter")} sub={L("اكتب عدد الصلوات التي عليك، وكلما قضيت صلاة اضغط \"قضيت\"", "Set how many you owe and tap \"Made up\" for each one")}>
       <ul className="mx-4 space-y-2">
         {FIVE.map((k) => (
           <li key={k} className="card flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2 px-3 py-2">
@@ -23,7 +23,7 @@ export function Qada() {
         ))}
       </ul>
       <p className="mx-6 mt-4 text-center text-sm text-muted">{L(`المجموع: ${nf(total)} صلاة`, `Total: ${nf(total)} prayers`)}</p>
-      <p className="mx-6 mt-1 text-center text-xs text-muted">{L("الأرقام بتتحفظ على جهازك فقط.", "Numbers are saved on this device only.")}</p>
+      <p className="mx-6 mt-1 text-center text-xs text-muted">{L("تُحفظ الأرقام على جهازك فقط.", "Numbers are saved on this device only.")}</p>
     </SubPage>
   );
 }
