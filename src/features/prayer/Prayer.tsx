@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { METHODS, PRAYERS, dayKey, ddmmyyyy, fetchDay, fmtLeft, fmtTime, nextPrayer, prayerStore, usePrayerStore, type Day } from "./prayer";
 import { IconPin } from "../../shared/components/Icons";
 import CityPicker from "./CityPicker";
+import { cityLabel } from "./cities";
 import { useI18n } from "../../shared/i18n/index";
 
 const nameKey = { Fajr: "pFajr", Sunrise: "pSunrise", Dhuhr: "pDhuhr", Asr: "pAsr", Maghrib: "pMaghrib", Isha: "pIsha" } as const;
@@ -43,7 +44,7 @@ export default function Prayer() {
         <h1 className="page-title pt-1">{t("prayerTitle")}</h1>
         {s.loc && (
           <span className="mx-auto mt-1 inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-card px-3 py-1 text-sm text-brown">
-            <IconPin className="size-4" />{s.loc.city ?? `${s.loc.lat.toFixed(2)}, ${s.loc.lon.toFixed(2)}`}
+            <IconPin className="size-4" />{cityLabel(s.loc, lang) ?? `${s.loc.lat.toFixed(2)}, ${s.loc.lon.toFixed(2)}`}
           </span>
         )}
         {today && <p className="mt-2 text-xs text-muted">{nf(today.hijri.day)} {lang === "ar" ? today.hijri.month.ar : today.hijri.month.en} {nf(today.hijri.year)}</p>}
