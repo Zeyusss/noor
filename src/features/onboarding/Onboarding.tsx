@@ -209,7 +209,7 @@ function Flow() {
             <button type="button" onClick={() => (first ? finish("/") : go(idx + 1))} className="min-h-11 w-full text-center text-sm font-bold text-gold-dark underline">{first ? <span dir="ltr">تخطي الإعدادات · Skip setup</span> : L("تخطي", "Skip")}</button>
           </>)}
           <p className="text-center text-xs text-muted">{first ? <><span className="block" dir="rtl">تقدر تظبط كل حاجة من جوه التطبيق بعدين: المزيد ‹ الإعدادات.</span><span className="block" dir="ltr">You can set everything inside the app later: More › Settings.</span></> : L("تقدر تغيّر أي اختيار بعدين من المزيد ‹ الإعدادات.", "You can change any choice later in More › Settings.")}</p>
-          {first && <p dir="ltr" className="pt-2 text-center text-[11px] text-muted/80">Designed &amp; Developed by Zeyad Mohamed</p>}
+          {first && <p dir="ltr" className="pt-2 text-center text-[11px] text-muted/80">© {new Date().getFullYear()} Zeyad Mohamed. All rights reserved.</p>}
         </div>
       </div>
     </div>
