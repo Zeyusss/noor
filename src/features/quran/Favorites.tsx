@@ -6,6 +6,7 @@ import { usePlayer } from "./player";
 import { HeartFill, IconPlay, IconBook, IconHeart } from "../../shared/components/Icons";
 import { useI18n } from "../../shared/i18n/index";
 import EmptyState from "../../shared/components/EmptyState";
+import { ayahCount } from "../../shared/lib/plural";
 
 export default function Favorites() {
   const { t, lang } = useI18n();
@@ -13,9 +14,9 @@ export default function Favorites() {
   const [tab, setTab] = useState<"quran" | "audio">("quran");
   const quran = [
     ...favs.ayahs.map((a) => ({ key: `a${a.surah}:${a.ayah}`, name: a.name, info: `${t("ayahWord")} ${a.ayah}`, go: () => nav(`/surah/${a.surah}#a${a.ayah}`), remove: () => favorites.toggleAyah(a) })),
-    ...favs.surahs.map((s) => ({ key: `s${s.surah}`, name: s.name, info: `${s.count} ${t("ayahCount")}`, go: () => nav(`/surah/${s.surah}`), remove: () => favorites.toggleSurah("surahs", s) })),
+    ...favs.surahs.map((s) => ({ key: `s${s.surah}`, name: s.name, info: ayahCount(s.count, lang), go: () => nav(`/surah/${s.surah}`), remove: () => favorites.toggleSurah("surahs", s) })),
   ];
-  const audio = favs.audio.map((s) => ({ key: `u${s.surah}`, name: s.name, info: `${s.count} ${t("ayahCount")}`, go: () => p.playSurah(s.surah), remove: () => favorites.toggleSurah("audio", s) }));
+  const audio = favs.audio.map((s) => ({ key: `u${s.surah}`, name: s.name, info: ayahCount(s.count, lang), go: () => p.playSurah(s.surah), remove: () => favorites.toggleSurah("audio", s) }));
   const list = tab === "quran" ? quran : audio;
   return (
     <main className="flex-1 pb-6">
