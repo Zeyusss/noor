@@ -117,8 +117,8 @@ export function ShareCorner({ input }: { input: () => Promise<CardInput> }) {
   return (
     <>
       <button disabled={busy} aria-label={L("مشاركة", "Share")} title={L("مشاركة كصورة", "Share as image")} onClick={async () => { setBusy(true); try { const r = await shareAyahCard(await input()); setMsg(r === "downloaded" ? L("تم تنزيل الصورة", "Image downloaded") : ""); } catch { setMsg(L("تعذّر عمل الصورة، حاول تاني", "Could not make the image")); } setBusy(false); setTimeout(() => setMsg(""), 2500); }}
-        className="absolute left-2 top-2 grid size-9 place-items-center rounded-full border border-gold/40 bg-white/80 text-brown shadow-sm disabled:opacity-50">
-        <IconShare className="size-4" />
+        className="absolute left-1 top-1 grid size-11 place-items-center rounded-full text-brown active:bg-beige disabled:opacity-50">
+        <IconShare className="size-5" />
       </button>
       {msg && <p role="status" className="text-xs text-muted">{msg}</p>}
     </>
@@ -162,9 +162,9 @@ export function KhatmaCard() {
   if (!plan) {
     return (
       <Link to="/khatma" className="card mx-4 mt-3 flex items-center gap-3 p-4">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-beige text-xl text-gold" aria-hidden>❖</span>
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-beige text-xl text-gold-dark" aria-hidden>❖</span>
         <span className="min-w-0 flex-1"><span className="block font-bold text-ink">{L("ابدأ ختمتك", "Start your khatma")}</span><span className="block text-xs text-muted">{L("اختار المدة ونقسملك الورد كل يوم", "Pick a duration and we split the daily reading")}</span></span>
-        <span className="text-gold" aria-hidden>‹</span>
+        <span className="text-gold-dark" aria-hidden>‹</span>
       </Link>
     );
   }
@@ -220,7 +220,7 @@ export function FavoritesCard() {
     <section className="card mx-4 mt-3 p-4" aria-label={L("المفضلة", "Favorites")}>
       <div className="flex items-center justify-between"><h2 className="text-sm font-bold text-ink">{L("المفضلة", "Favorites")}</h2><Link to="/favorites" className="text-xs font-bold text-gold-dark underline">{L("عرض الكل", "See all")}</Link></div>
       <ul className="mt-2 divide-y divide-line">
-        {items.map((i) => <li key={i.k}><Link to={i.to} className="flex min-h-11 items-center justify-between gap-3 text-sm text-ink"><span>{i.label}</span><span className="text-gold" aria-hidden>‹</span></Link></li>)}
+        {items.map((i) => <li key={i.k}><Link to={i.to} className="flex min-h-11 items-center justify-between gap-3 text-sm text-ink"><span>{i.label}</span><span className="text-gold-dark" aria-hidden>‹</span></Link></li>)}
       </ul>
     </section>
   );
