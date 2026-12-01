@@ -29,7 +29,7 @@ export function Duas() {
       <ul className="mx-4 space-y-3">
         {DUA_REFS.map(([s, a], i) => <DuaItem key={`${s}:${a}`} s={s} a={a} i={i} />)}
       </ul>
-      <p className="mx-6 mt-4 text-center text-xs text-muted">{L("النص من Al Quran Cloud API (النص العثماني). المراجع (السورة والآية) اخترتها من الآيات اللي فيها دعاء.", "Text from the Al Quran Cloud API (Uthmani). The surah and ayah references are verses that contain a supplication.")}</p>
+      <p className="mx-6 mt-4 text-center text-xs text-muted">{L("النص من Al Quran Cloud API (النص العثماني). المراجع (السورة والآية) مختارة من الآيات التي فيها دعاء.", "Text from the Al Quran Cloud API (Uthmani). The surah and ayah references are verses that contain a supplication.")}</p>
     </SubPage>
   );
 }
