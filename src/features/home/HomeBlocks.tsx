@@ -135,7 +135,7 @@ export function KhatmaCard() {
   const [state] = useAsync(() => quranService.listSurahs(), []);
   if (!plan) {
     return (
-      <Link to="/more/khatma" className="card mx-4 mt-3 flex items-center gap-3 p-4">
+      <Link to="/khatma" className="card mx-4 mt-3 flex items-center gap-3 p-4">
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-beige text-xl text-gold" aria-hidden>❖</span>
         <span className="min-w-0 flex-1"><span className="block font-bold text-ink">{L("ابدأ ختمتك", "Start your khatma")}</span><span className="block text-xs text-muted">{L("اختار المدة ونقسملك الورد كل يوم", "Pick a duration and we split the daily reading")}</span></span>
         <span className="text-gold" aria-hidden>‹</span>
@@ -155,7 +155,7 @@ export function KhatmaCard() {
   const go = inside && lr ? `/surah/${lr.surah}#a${lr.ayah}` : `/surah/${pt.from.surah}#a${pt.from.ayah}`;
   return (
     <div className="card mx-4 mt-3 p-4">
-      <Link to="/more/khatma" className="flex items-center gap-3">
+      <Link to="/khatma" className="flex items-center gap-3">
         <span className="relative size-[74px] shrink-0">
           <svg viewBox="0 0 74 74" className="size-[74px] -rotate-90" aria-hidden><circle cx="37" cy="37" r={R} fill="none" stroke="var(--beige)" strokeWidth="7" /><circle cx="37" cy="37" r={R} fill="none" stroke="var(--gold)" strokeWidth="7" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} /></svg>
           <span className="absolute inset-0 grid place-items-center text-sm font-bold text-brown">{nf(pct)}٪</span>
