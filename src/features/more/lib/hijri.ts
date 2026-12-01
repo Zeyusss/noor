@@ -11,7 +11,7 @@ export function hijri(d: Date, adj = 0) {
 }
 export const hijriLabel = (d: Date, lang: string, adj = 0) => {
   const x = new Date(d); x.setDate(x.getDate() + adj);
-  return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-ca-islamic-umalqura" : "en-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(x);
+  return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-ca-islamic-umalqura" : "en-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(x).replace(/ (?=\S+$)/, "\u00A0");
 };
 // [hijri month, hijri day, Arabic name, English name]
 export const EVENTS: [number, number, string, string][] = [
@@ -38,4 +38,3 @@ export function upcoming(adj = 0) {
   }
   return out.sort((a, b) => a.days - b.days);
 }
-
