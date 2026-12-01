@@ -105,7 +105,7 @@ function Reader({ n }: { n: number }) {
   useEffect(() => {
     if (!here || !player.playing) return;
     const id = n === 1 && player.index === 0 ? "bis" : `a${player.index + 1}`;
-    document.getElementById(id)?.scrollIntoView({ block: "center", behavior: "smooth" });
+    document.getElementById(id)?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [player.index, here, n]);
 
