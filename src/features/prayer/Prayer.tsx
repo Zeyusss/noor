@@ -1,3 +1,4 @@
+import { AlertHealthBanner } from "./NativeAlerts";
 import BackButton from "../../shared/components/BackButton";
 import { useEffect, useState } from "react";
 import { METHODS, PRAYERS, dayKey, ddmmyyyy, fetchDay, fmtLeft, fmtTime, nextPrayer, prayerStore, usePrayerStore, type Day } from "./prayer";
@@ -44,6 +45,7 @@ export default function Prayer() {
         )}
         {today && <p className="mt-2 text-xs text-muted">{nf(today.hijri.day)} {lang === "ar" ? today.hijri.month.ar : today.hijri.month.en} {nf(today.hijri.year)}</p>}
       </header>
+      <AlertHealthBanner />
 
       {!s.loc && (
         <div className="card mx-4 mt-4 p-5">
