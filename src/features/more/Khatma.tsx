@@ -75,7 +75,7 @@ export function Khatma() {
                     <span className="absolute inset-0 grid place-items-center text-xl font-bold text-brown">{nf(pct)}٪</span>
                   </div>
                   <p className="mt-2 font-bold text-ink">{L(`ختمة ${nf(plan.days)} يوم · يوم ${nf(di + 1)}`, `${plan.days}-day khatma · day ${di + 1}`)}</p>
-                  <p className="text-xs text-muted">{L(`هتخلص بإذن الله يوم ${fmt(endDate(plan))}`, `Finishing, God willing, on ${fmt(endDate(plan))}`)}</p>
+                  <p className="text-xs text-muted">{L(`ستنتهي بإذن الله يوم ${fmt(endDate(plan))}`, `Finishing, God willing, on ${fmt(endDate(plan))}`)}</p>
                   <p className="mt-2 flex flex-wrap justify-center gap-2 text-xs font-bold text-[#7a5a1e]">
                     <span className="rounded-full border border-gold/50 bg-beige px-3 py-0.5">{L(`${nf(cur)} أيام ورا بعض`, `${cur}-day streak`)}</span>
                     <span className="rounded-full border border-gold/50 bg-beige px-3 py-0.5">{L(`أطول سلسلة ${nf(best)}`, `Best ${best}`)}</span>
@@ -85,7 +85,7 @@ export function Khatma() {
                   <p className="text-xs text-muted">{L("ورد اليوم", "Today's reading")}</p>
                   <p className="mt-0.5 font-bold text-ink">{L(`${name(pt.from.surah)} ${nf(pt.from.ayah)} ← ${name(pt.to.surah)} ${nf(pt.to.ayah)} · حوالي ${nf(pagesOf(pt.count))} صفحة`, `${name(pt.from.surah)} ${pt.from.ayah} to ${name(pt.to.surah)} ${pt.to.ayah} · about ${pagesOf(pt.count)} pages`)}</p>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-beige"><div className="h-full rounded-full bg-gold" style={{ width: `${part}%` }} /></div>
-                  <p className="mt-1 text-xs text-muted">{set.has(di) ? L("خلّصت ورد اليوم ✓", "Today's reading is done ✓") : inside && lr ? L(`قريت لحد ${name(lr.surah)} ${nf(lr.ayah)} (بيتحسب تلقائي)`, `Read up to ${name(lr.surah)} ${lr.ayah} (tracked automatically)`) : L("لما توصل لآخر الورد بيتعلّم تلقائي", "It ticks by itself when you reach the end")}</p>
+                  <p className="mt-1 text-xs text-muted">{set.has(di) ? L("خلّصت ورد اليوم ✓", "Today's reading is done ✓") : inside && lr ? L(`قرأت حتى ${name(lr.surah)} ${nf(lr.ayah)} (يُحسب تلقائيًا)`, `Read up to ${name(lr.surah)} ${lr.ayah} (tracked automatically)`) : L("لما توصل لآخر الورد بيتعلّم تلقائي", "It ticks by itself when you reach the end")}</p>
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <Link to={go} className={`${btn} text-center`}>{inside ? L("كمّل القراءة", "Continue reading") : L("افتح ورد اليوم", "Open today's reading")}</Link>
                     <button className="min-h-11 rounded-full border border-brown py-2 text-sm font-semibold text-brown" onClick={() => khatma.set({ ...plan, done: set.has(di) ? plan.done.filter((x) => x !== di) : [...plan.done, di] })}>{set.has(di) ? L("تراجع", "Undo") : L("خلّصت اليوم", "Done today")}</button>
@@ -98,13 +98,13 @@ export function Khatma() {
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted" aria-label={L("دليل الألوان", "Legend")}>
                     <span className="flex items-center gap-1"><i className="grid size-4 place-items-center rounded-full bg-brown text-[9px] text-white">✓</i>{L("خلّصته", "Done")}</span>
-                    <span className="flex items-center gap-1"><i className="grid size-4 place-items-center rounded-full bg-[#f4e3c8] text-[9px] font-bold text-gold-dark">!</i>{L("فاتك", "Missed")}</span>
-                    <span className="flex items-center gap-1"><i className="size-4 rounded-full border-2 border-gold" />{L("النهاردة", "Today")}</span>
-                    <span className="flex items-center gap-1"><i className="size-4 rounded-full bg-beige" />{L("لسه", "Upcoming")}</span>
+                    <span className="flex items-center gap-1"><i className="grid size-4 place-items-center rounded-full bg-[#f4e3c8] text-[9px] font-bold text-gold-dark">!</i>{L("فاتتك", "Missed")}</span>
+                    <span className="flex items-center gap-1"><i className="size-4 rounded-full border-2 border-gold" />{L("اليوم", "Today")}</span>
+                    <span className="flex items-center gap-1"><i className="size-4 rounded-full bg-beige" />{L("قادم", "Upcoming")}</span>
                   </div>
                   {selDay >= 0 && (() => {
                     const sp = portion(counts, plan.days, selDay), d = dayDate(plan, selDay), ok = set.has(selDay), isToday = selDay === di, past = selDay < di;
-                    const status = ok ? L("خلّصته ✓", "Done ✓") : isToday ? L("النهاردة", "Today") : past ? L("فاتك", "Missed") : L("لسه ماجاش", "Upcoming");
+                    const status = ok ? L("خلّصته ✓", "Done ✓") : isToday ? L("اليوم", "Today") : past ? L("فاتتك", "Missed") : L("لم يحن بعد", "Upcoming");
                     return (
                       <div className="mt-3 rounded-2xl border border-line bg-beige/50 p-3">
                         <div className="flex items-center justify-between gap-2"><b className="text-sm text-ink">{L(`يوم ${nf(selDay + 1)} · ${fmtFull(d)}`, `Day ${selDay + 1} · ${fmtFull(d)}`)}</b><span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${ok ? "bg-brown text-white" : past && !ok ? "bg-[#f4e3c8] text-[#7a4a10]" : "bg-card text-muted"}`}>{status}</span></div>
@@ -118,8 +118,8 @@ export function Khatma() {
                   })()}
                   {missed.length > 0 && mp && (
                     <div className="mt-3 rounded-xl bg-[#f4e3c8] p-3 text-xs leading-relaxed text-[#7a4a10]">
-                      {L(`فاتك ${nf(missed.length)} ${missed.length > 2 ? "أيام" : "يوم"} (حوالي ${nf(missedPages)} صفحة).`, `You missed ${missed.length} day${missed.length > 1 ? "s" : ""} (about ${missedPages} pages).`)}
-                      <button type="button" onClick={() => setSel(missed[0])} className="ms-2 font-bold underline">{L("شوف أول يوم فاتك", "See the first missed day")}</button>
+                      {L(`فاتتك ${nf(missed.length)} ${missed.length > 2 ? "أيام" : "يوم"} (حوالي ${nf(missedPages)} صفحة).`, `You missed ${missed.length} day${missed.length > 1 ? "s" : ""} (about ${missedPages} pages).`)}
+                      <button type="button" onClick={() => setSel(missed[0])} className="ms-2 font-bold underline">{L("اعرض أول يوم فاتك", "See the first missed day")}</button>
                     </div>
                   )}
                   <details className="mt-3">
@@ -128,7 +128,7 @@ export function Khatma() {
                   </details>
                 </div>
                 <div className="card overflow-hidden">
-                  <Switch on={!!plan.remind?.on} onClick={() => setRemind(!plan.remind?.on)} label={L("فكّرني بورد اليوم", "Remind me of today's reading")} hint={isNative ? L("إشعار يومي في الوقت اللي تختاره", "A daily notification at the time you choose") : L("التذكير شغّال على تطبيق الأندرويد بس", "Reminders work in the Android app only")} />
+                  <Switch on={!!plan.remind?.on} onClick={() => setRemind(!plan.remind?.on)} label={L("فكّرني بورد اليوم", "Remind me of today's reading")} hint={isNative ? L("إشعار يومي في الوقت الذي تختاره", "A daily notification at the time you choose") : L("التذكير يعمل على تطبيق أندرويد فقط", "Reminders work in the Android app only")} />
                   {plan.remind?.on && <label className="flex items-center justify-between gap-3 border-t border-line px-4 py-3 text-sm font-semibold text-ink">{L("وقت التذكير", "Reminder time")}<input type="time" value={plan.remind.t} onChange={(e) => e.target.value && setRemind(true, e.target.value)} className="rounded-lg border border-gold/40 bg-card px-3 py-1.5" /></label>}
                 </div>
                 <details className="card p-4">
@@ -153,7 +153,7 @@ export function Khatma() {
                 {pick === "custom" && <input type="number" inputMode="numeric" min={1} max={365} value={custom} onChange={(e) => setCustom(e.target.value)} className="w-28 rounded-xl border border-gold/40 bg-card px-3 py-2 text-sm" aria-label={L("عدد الأيام", "Number of days")} />}
                 <div className="rounded-2xl border border-line bg-card p-3">
                   <p className="font-bold text-ink">{L(`${nf(days)} يوم = حوالي ${nf(pages)} صفحة في اليوم`, `${days} days = about ${pages} pages a day`)}</p>
-                  <p className="mt-1 text-xs text-muted">{pick === "ramadan" ? L(`من ${fmt(rp.start)}${hijriNote(rp.start)}. الأيام محسوبة من التقويم الهجري في التطبيق.`, `From ${fmt(rp.start)}${hijriNote(rp.start)}. Days come from the in-app Hijri calendar.`) : L(`تبدأ النهاردة وتخلص ${fmt(new Date(Date.now() + (days - 1) * 864e5))}. القرآن (${nf(total)} آية) بيتقسم بالتساوي.`, `Starts today, ends ${fmt(new Date(Date.now() + (days - 1) * 864e5))}. The Quran (${total} ayahs) is split evenly.`)}</p>
+                  <p className="mt-1 text-xs text-muted">{pick === "ramadan" ? L(`من ${fmt(rp.start)}${hijriNote(rp.start)}. الأيام محسوبة من التقويم الهجري في التطبيق.`, `From ${fmt(rp.start)}${hijriNote(rp.start)}. Days come from the in-app Hijri calendar.`) : L(`تبدأ اليوم وتنتهي ${fmt(new Date(Date.now() + (days - 1) * 864e5))}. القرآن (${nf(total)} آية) تُقسَّم بالتساوي.`, `Starts today, ends ${fmt(new Date(Date.now() + (days - 1) * 864e5))}. The Quran (${total} ayahs) is split evenly.`)}</p>
                 </div>
                 <button onClick={() => start(days, pick === "ramadan" ? "ramadan" : "days", pick === "ramadan" ? rp.start : undefined)} className={`${btn} w-full`}>{L("ابدأ الختمة", "Start the khatma")}</button>
               </div>
