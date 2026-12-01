@@ -29,7 +29,7 @@ export default function Language() {
         {options.map((o) => (
           <button key={o.l} onClick={() => pick(o.l)} aria-label={o.name}
             className="card flex w-full items-center gap-4 px-5 py-5 text-start active:scale-[.99]">
-            <span className="text-gold" aria-hidden>{lang === "ar" ? "‹" : "›"}</span>
+            <span className="text-gold-dark" aria-hidden>{lang === "ar" ? "‹" : "›"}</span>
             <span className="flex-1">
               <span className="block text-xl font-bold text-ink">{o.name}</span>
               <span className="mt-0.5 block text-sm text-muted">{o.cap}</span>
