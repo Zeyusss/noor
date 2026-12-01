@@ -46,7 +46,7 @@ export function MoreSettings() {
         <Section title={L("المواقيت", "Prayer times")} hint={L("بتتحسب على تليفونك ومكانك مش بيطلع منه.", "Calculated on your phone. Your location never leaves it.")}>
           <Row>
             <div className="flex items-center justify-between gap-3">
-              <span className="min-w-0"><span className={labelCls}>{L("المدينة", "City")}</span><span className="block truncate text-sm text-muted">{ps.loc ? (ps.loc.city ?? `${ps.loc.lat.toFixed(2)}, ${ps.loc.lon.toFixed(2)}`) : L("لسه ماتحددتش", "Not set yet")}</span></span>
+              <span className="min-w-0"><span className={labelCls}>{L("المدينة", "City")}</span><span className="block text-sm text-muted">{ps.loc ? (ps.loc.city ?? `${ps.loc.lat.toFixed(2)}, ${ps.loc.lon.toFixed(2)}`) : L("لسه ماتحددتش", "Not set yet")}</span></span>
               <button onClick={() => setPickCity((v) => !v)} className="min-h-11 shrink-0 rounded-full border border-brown px-4 text-sm font-semibold text-brown">{L("تغيير", "Change")}</button>
             </div>
             {pickCity && <div className="mt-3"><CityPicker onDone={() => setPickCity(false)} /></div>}
