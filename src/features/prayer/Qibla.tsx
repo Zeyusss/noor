@@ -108,12 +108,12 @@ export default function Qibla() {
           </div>
 
           <div className="card mx-4 mt-3 p-4 text-sm">
-            <h2 className="mb-2 font-bold text-brown">{ar ? "إزاي تستخدم البوصلة" : "How to use the compass"}</h2>
+            <h2 className="mb-2 font-bold text-brown">{ar ? "كيف تستخدم البوصلة" : "How to use the compass"}</h2>
             <ul className="space-y-1.5 text-xs leading-relaxed text-ink">
               <li>{ar ? "١. امسك الموبايل مسطّح (أفقي) وبعيد عن المعادن والمغناطيس والكفر المغناطيسي." : "1. Hold the phone flat and away from metal, magnets and magnetic cases."}</li>
               <li>{ar ? "٢. المثلث الثابت فوق هو اتجاه أعلى الموبايل. لف لحد ما رسمة الكعبة تبقى تحته." : "2. The fixed triangle on top is where the phone points. Turn until the Kaaba icon sits under it."}</li>
-              <li>{ar ? "٣. لما تبقى في الاتجاه الصح الإطار يبقى أخضر والموبايل يهتز هزّة خفيفة." : "3. When you face the right way the ring turns green and the phone buzzes briefly."}</li>
-              <li>{ar ? "٤. لو الاتجاه مش دقيق: حرّك الموبايل على شكل رقم ٨ في الهوا كذا مرة لمعايرة الحساس." : "4. If it seems off, move the phone in a figure 8 in the air a few times to calibrate the sensor."}</li>
+              <li>{ar ? "٣. عندما تكون في الاتجاه الصحيح يتحول الإطار إلى الأخضر ويهتز الهاتف اهتزازة خفيفة." : "3. When you face the right way the ring turns green and the phone buzzes briefly."}</li>
+              <li>{ar ? "٤. إذا لم يكن الاتجاه دقيقًا: حرّك الهاتف في الهواء على شكل الرقم ٨ عدة مرات لمعايرة الحساس." : "4. If it seems off, move the phone in a figure 8 in the air a few times to calibrate the sensor."}</li>
             </ul>
           </div>
         </>
