@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import type { Problem } from "./native";
 import { useL } from "../../shared/components/SubPage";
 import { btn } from "../more/ui";
 import { Collapsible, Row, Section, Switch } from "../more/settingsUi";
 import { FIVE } from "./log";
 import { usePrayerStore } from "./prayer";
-import { openAppSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, type AlertSound } from "./native";
+import { LEADS, alertProblems, openBattery, openAppSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, type AlertSound } from "./native";
 
 /** Keeps the phone's scheduled alerts in step with the saved place, method and choices. Renders nothing. */
 export function NativeAlertSync() {
@@ -70,6 +71,7 @@ export default function NativeAlerts() {
   const cur = sounds.find((x) => x[0] === p.sound);
   const sectionTitle = L("الأذان والتنبيهات", "Adhan and alerts");
   return (
+    <>
     <Section title={sectionTitle} hint={L("بيشتغل والتطبيق مقفول. المواقيت بتتسجّل في منبّه أندرويد لمدة 30 يوم وبتتجدد كل ما تفتح التطبيق.", "Works when the app is closed. Times are set in Android's alarm system for 30 days and refresh each time you open the app.")}>
       {st && st.notifications === "denied" && <Row><p className="text-xs text-[#7a4a10]">{L("الإشعارات مقفولة للتطبيق، فالأذان مش هيرن.", "Notifications are off for the app, so the adhan will not ring.")}</p><button type="button" onClick={() => openAppSettings()} className={`${btn} mt-2`}>{L("افتح إعدادات التطبيق", "Open app settings")}</button></Row>}
       {!ps.loc && <Row><p className="text-xs text-brown">{L("اختار مدينتك الأول من فوق.", "Choose your city first (above).")}</p></Row>}
@@ -80,6 +82,13 @@ export default function NativeAlerts() {
             <p className="text-sm font-semibold text-ink">{L("الصلوات", "Prayers")}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {FIVE.map((n) => <button key={n} type="button" aria-pressed={p.per[n]} onClick={() => set({ per: { ...p.per, [n]: !p.per[n] } })} className={`min-h-10 rounded-full border px-3 text-sm font-semibold ${p.per[n] ? "border-brown bg-brown text-white" : "border-gold/40 text-muted"}`}>{L(NAMES[n][0], NAMES[n][1])}</button>)}
+            </div>
+          </Row>
+          <Row>
+            <p className="text-sm font-semibold text-ink">{L("تنبيه قبل الصلاة", "Reminder before the prayer")}</p>
+            <p className="mt-0.5 text-xs text-muted">{L("إشعار هادي بصوت إشعارات تليفونك (بيحترم الصامت)، قبل الأذان بالمدة اللي تختارها. بيتبع الصلوات المختارة فوق.", "A quiet notification with your phone's own sound (it follows silent mode), ahead of the adhan. It follows the prayers chosen above.")}</p>
+            <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label={L("تنبيه قبل الصلاة", "Reminder before the prayer")}>
+              {LEADS.map((n) => <button key={n} type="button" role="radio" aria-checked={p.remind === n} onClick={() => set({ remind: n })} className={`min-h-10 rounded-full border px-3 text-sm font-semibold ${p.remind === n ? "border-brown bg-brown text-white" : "border-gold/50 text-brown"}`}>{n === 0 ? L("إيقاف", "Off") : lang === "ar" ? `${n.toLocaleString("ar-EG")} د` : `${n} min`}</button>)}
             </div>
           </Row>
           <Collapsible title={L("صوت الأذان", "Adhan voice")} summary={cur ? cur[1] : ""} defaultOpen>
@@ -121,5 +130,71 @@ export default function NativeAlerts() {
       )}
       {msg && !p.on && <Row><p role="status" className="text-xs text-brown">{msg}</p></Row>}
     </Section>
+    <KahfSection />
+    </>
+  );
+}
+
+/** Friday Al-Kahf reminder: off by default, one notification each Friday at the chosen time. */
+function KahfSection() {
+  const { L } = useL();
+  const p = normPrefs(nativePrefs.use());
+  const [msg, setMsg] = useState("");
+  const toggle = async () => {
+    if (!p.kahf) {
+      const ok = await askNotifications();
+      if (!ok) { setMsg(L("الإشعارات مقفولة للتطبيق. فعّلها من إعدادات الأندرويد > التطبيقات > نور > الإشعارات.", "Notifications are off for the app. Turn them on in Android Settings > Apps > Noor > Notifications.")); return; }
+      setMsg("");
+    }
+    nativePrefs.set({ ...p, kahf: !p.kahf });
+  };
+  return (
+    <Section title={L("تذكير الجمعة", "Friday reminder")} hint={L("إشعار واحد كل جمعة. مقفول من الأول.", "One notification each Friday. Off by default.")}>
+      <Switch on={p.kahf} label={L("تذكير بسورة الكهف يوم الجمعة", "Remind me to read Al-Kahf on Fridays")} onClick={toggle} />
+      {p.kahf && (
+        <Row>
+          <label className="block text-sm font-semibold text-ink">{L("وقت التذكير", "Reminder time")}
+            <input type="time" value={p.kahfTime} onChange={(e) => e.target.value && nativePrefs.set({ ...p, kahfTime: e.target.value })} className="mt-1 block min-h-11 rounded-xl border border-gold/50 bg-card px-3 text-base text-ink" />
+          </label>
+        </Row>
+      )}
+      {msg && <Row><p role="status" className="text-xs text-brown">{msg}</p></Row>}
+    </Section>
+  );
+}
+
+/** Banner for the prayer times screen: shows only when alerts are on and something can stop the adhan from ringing on time. */
+export function AlertHealthBanner() {
+  const { L } = useL();
+  const p = normPrefs(nativePrefs.use());
+  const [probs, setProbs] = useState<Problem[]>([]);
+  const [hideBattery, setHideBattery] = useState(() => Number(localStorage.getItem("qk.warn.battery") ?? 0) > Date.now());
+  useEffect(() => {
+    if (!isNative || !p.on) { setProbs([]); return; }
+    const run = () => alertProblems().then(setProbs).catch(() => {});
+    run();
+    const v = () => document.visibilityState === "visible" && run();
+    document.addEventListener("visibilitychange", v);
+    return () => document.removeEventListener("visibilitychange", v);
+  }, [p.on]);
+  const shown = probs.filter((x) => x !== "battery" || !hideBattery);
+  if (!isNative || !p.on || shown.length === 0) return null;
+  const later = () => { localStorage.setItem("qk.warn.battery", String(Date.now() + 14 * 86400000)); setHideBattery(true); };
+  const row = (key: Problem, text: string, label: string, act: () => void) => shown.includes(key) && (
+    <div key={key} className="flex items-center justify-between gap-3 py-1.5">
+      <p className="text-xs text-ink">{text}</p>
+      <div className="flex shrink-0 gap-2">
+        <button type="button" onClick={act} className="min-h-10 rounded-full bg-brown px-4 text-xs font-semibold text-white">{label}</button>
+        {key === "battery" && <button type="button" onClick={later} className="min-h-10 rounded-full border border-brown px-3 text-xs font-semibold text-brown">{L("لاحقًا", "Later")}</button>}
+      </div>
+    </div>
+  );
+  return (
+    <div role="alert" className="card mx-4 mt-3 border border-gold/60 bg-[#fff3d9] p-3">
+      <p className="text-sm font-bold text-brown">{L("الأذان ممكن ما يرنّش في وقته", "The adhan may not ring on time")}</p>
+      {row("notifications", L("الإشعارات مقفولة للتطبيق.", "Notifications are off for the app."), L("فتح الإعدادات", "Open settings"), () => { openAppSettings(); })}
+      {row("exact", L("المنبّهات الدقيقة مش مسموحة، فأندرويد ممكن يأخّر الأذان.", "Exact alarms are not allowed, so Android may delay the adhan."), L("سماح", "Allow"), () => { openExactSettings().catch(() => {}); })}
+      {row("battery", L("بطارية التطبيق مقيّدة. خليها \"بدون قيود\" عشان الأذان ما يتأخرش.", "Battery use is restricted. Set it to Unrestricted so the adhan is not delayed."), L("البطارية", "Battery"), () => { openBattery(); })}
+    </div>
   );
 }
