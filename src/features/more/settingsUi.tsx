@@ -31,7 +31,7 @@ export function Collapsible({ title, summary, defaultOpen = false, children }: {
     <details open={defaultOpen} className="group">
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0"><span className="block text-sm font-semibold text-ink">{title}</span>{summary && <span className="block truncate text-xs text-muted">{summary}</span>}</span>
-        <span aria-hidden className="text-gold transition-transform group-open:rotate-90 rtl:group-open:-rotate-90">‹</span>
+        <span aria-hidden className="text-gold-dark transition-transform group-open:rotate-90 rtl:group-open:-rotate-90">‹</span>
       </summary>
       <div className="border-t border-gold/20">{children}</div>
     </details>
