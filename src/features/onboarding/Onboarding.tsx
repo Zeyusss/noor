@@ -89,7 +89,7 @@ function Flow() {
   } else if (id === "features") {
     title = L("كل اللي تحتاجه يوميًا", "Everything you need every day");
     body = (<div className="space-y-2.5">{([["القرآن كامل", "Full Quran", "تجويد وتفسير وترجمة وتلاوات", "Tajweed, tafsir, translation and recitations"], ["المواقيت والأذان", "Prayer times and adhan", "القبلة وتنبيه في ميعاد كل صلاة", "Qibla and an alert at every prayer"], ["أذكار وأدعية", "Adhkar and duas", "وتسبيح وختمة", "Tasbih and khatma"], ["أوفلاين", "Offline", "حمّل القرآن واقرأ بدون نت", "Download the Quran and read without internet"]] as const).map(([a, e, sa, se]) => (
-      <div key={a} className="flex items-center gap-3 rounded-2xl border border-line bg-card p-3"><span className="text-2xl text-gold" aria-hidden>✦</span><span><span className="block text-sm font-bold text-ink">{L(a, e)}</span><span className="block text-xs text-muted">{L(sa, se)}</span></span></div>))}</div>);
+      <div key={a} className="flex items-center gap-3 rounded-2xl border border-line bg-card p-3"><span className="text-2xl text-gold-dark" aria-hidden>✦</span><span><span className="block text-sm font-bold text-ink">{L(a, e)}</span><span className="block text-xs text-muted">{L(sa, se)}</span></span></div>))}</div>);
     cta = L("يلا نظبط الإعدادات", "Let's set it up");
   } else if (id === "language") {
     title = L("اختار اللغة", "Choose your language");
