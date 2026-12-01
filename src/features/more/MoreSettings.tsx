@@ -44,10 +44,10 @@ export function MoreSettings() {
   return (
     <SubPage title={L("الإعدادات", "Settings")} sub={L("خصّص نور على مزاجك", "Make Noor yours")}>
       <div className="mx-4 space-y-6">
-        <Section title={L("المواقيت", "Prayer times")} hint={L("بتتحسب على تليفونك ومكانك مش بيطلع منه.", "Calculated on your phone. Your location never leaves it.")}>
+        <Section title={L("المواقيت", "Prayer times")} hint={L("تُحسب على هاتفك، ولا يغادر موقعك جهازك.", "Calculated on your phone. Your location never leaves it.")}>
           <Row>
             <div className="flex items-center justify-between gap-3">
-              <span className="min-w-0"><span className={labelCls}>{L("المدينة", "City")}</span><span className="block text-sm text-muted">{ps.loc ? (cityLabel(ps.loc, lang) ?? `${ps.loc.lat.toFixed(2)}, ${ps.loc.lon.toFixed(2)}`) : L("لسه ماتحددتش", "Not set yet")}</span></span>
+              <span className="min-w-0"><span className={labelCls}>{L("المدينة", "City")}</span><span className="block text-sm text-muted">{ps.loc ? (cityLabel(ps.loc, lang) ?? `${ps.loc.lat.toFixed(2)}, ${ps.loc.lon.toFixed(2)}`) : L("لم تُحدَّد بعد", "Not set yet")}</span></span>
               <button onClick={() => setPickCity((v) => !v)} className="min-h-11 shrink-0 rounded-full border border-brown px-4 text-sm font-semibold text-brown">{L("تغيير", "Change")}</button>
             </div>
             {pickCity && <div className="mt-3"><CityPicker onDone={() => setPickCity(false)} /></div>}
@@ -56,15 +56,15 @@ export function MoreSettings() {
             <label className={labelCls}>{L("طريقة الحساب", "Calculation method")}
               <select className={field} value={ps.method} onChange={(e) => prayerStore.setMethod(Number(e.target.value))}>{METHODS.map((m) => <option key={m.id} value={m.id}>{lang === "ar" ? m.ar : m.en}</option>)}</select>
             </label>
-            {methodName && <p className="mt-1 text-xs text-muted">{L("لو مش متأكد، سيبها على الافتراضي.", "If unsure, keep the default.")}</p>}
+            {methodName && <p className="mt-1 text-xs text-muted">{L("إذا لم تكن متأكدًا فاتركها على الافتراضي.", "If unsure, keep the default.")}</p>}
           </Row>
         </Section>
 
         {isNative ? <NativeAlerts /> : (
           <Section title={L("التنبيه", "Alert")}>
             <Row>
-              <p className="text-xs text-muted">{L("نغمة وإشعار جوّه التطبيق لما الوقت يدخل. بيشتغل والتطبيق مفتوح بس: صفحة الويب مبتقدرش ترنّ وهي مقفولة.", "A chime and banner inside the app when the time comes. It works only while the app is open: a web page cannot ring when closed.")}</p>
-              <button onClick={() => { const v = !alertOn.get(); alertOn.set(v); if (v) chime(); }} aria-pressed={alertOn.use()} className={`${btn} mt-3`}>{alertOn.use() ? L("شغّال، دوس للإيقاف", "On, tap to turn off") : L("فعّل التنبيه", "Turn on")}</button>
+              <p className="text-xs text-muted">{L("نغمة وإشعار داخل التطبيق عند دخول الوقت. يعمل والتطبيق مفتوح فقط: صفحة الويب لا تستطيع التنبيه وهي مغلقة.", "A chime and banner inside the app when the time comes. It works only while the app is open: a web page cannot ring when closed.")}</p>
+              <button onClick={() => { const v = !alertOn.get(); alertOn.set(v); if (v) chime(); }} aria-pressed={alertOn.use()} className={`${btn} mt-3`}>{alertOn.use() ? L("مفعّل، اضغط للإيقاف", "On, tap to turn off") : L("فعّل التنبيه", "Turn on")}</button>
             </Row>
           </Section>
         )}
@@ -97,7 +97,7 @@ export function MoreSettings() {
         </Section>
 
         <Section title={L("متقدّم", "Advanced")}>
-          <Collapsible title={L("وقت العصر والتاريخ الهجري", "Asr time and Hijri date")} summary={L("للي عايز يظبط الحساب", "Fine tuning")}>
+          <Collapsible title={L("وقت العصر والتاريخ الهجري", "Asr time and Hijri date")} summary={L("لضبط الحساب بدقة", "Fine tuning")}>
             <Row>
               <label className={labelCls}>{L("وقت العصر", "Asr time")}
                 <select className={field} value={ps.school} onChange={(e) => prayerStore.setSchool(Number(e.target.value) as 0 | 1)}>
@@ -115,17 +115,17 @@ export function MoreSettings() {
           </Collapsible>
           <Collapsible title={L("القرآن بدون نت", "Quran offline")} summary={L("حمّل نص القرآن على جهازك", "Save the Quran text on this device")}>
             <Row>
-              <p className="text-xs text-muted">{L("بينزّل نص القرآن كله (والترجمة المختارة) على جهازك. الصوت بيتحمّل من صفحة التحميلات.", "Saves the whole Quran text (and the chosen translation) on this device. Audio is downloaded from the Downloads screen.")}</p>
+              <p className="text-xs text-muted">{L("يحمّل نص القرآن كله (والترجمة المختارة) على جهازك. أما الصوت فيُحمَّل من صفحة التحميلات.", "Saves the whole Quran text (and the chosen translation) on this device. Audio is downloaded from the Downloads screen.")}</p>
               <button onClick={downloadAll} disabled={dl?.run} className={`${btn} mt-3 disabled:opacity-60`}>{dl?.run ? `${nf(dl.i)} / ${nf(114)}` : L("حمّل القرآن كله للجهاز", "Download the whole Quran")}</button>
-              {dl && !dl.run && <p className="mt-2 text-xs text-green">{dl.fail ? L("حصلت مشكلة، جرّب تاني", "Something failed, try again") : L("تمام، القرآن كله بقى على جهازك", "Done, the whole Quran is on this device")}</p>}
+              {dl && !dl.run && <p className="mt-2 text-xs text-green">{dl.fail ? L("حدثت مشكلة، حاول مرة أخرى", "Something failed, try again") : L("تم، القرآن كله الآن على جهازك", "Done, the whole Quran is on this device")}</p>}
             </Row>
           </Collapsible>
-          <Collapsible title={L("المقدمة والإعدادات الافتراضية", "Intro and defaults")} summary={L("شاهد المقدمة تاني أو استعد الافتراضي", "Replay the intro or restore defaults")}>
+          <Collapsible title={L("المقدمة والإعدادات الافتراضية", "Intro and defaults")} summary={L("شاهد المقدمة مرة أخرى أو استعد الافتراضي", "Replay the intro or restore defaults")}>
             <Row>
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => { restartOnboarding(); nav("/", { replace: true }); }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("شاهد المقدمة تاني", "Replay the intro")}</button>
+                <button type="button" onClick={() => { restartOnboarding(); nav("/", { replace: true }); }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("شاهد المقدمة مرة أخرى", "Replay the intro")}</button>
                 <button type="button" onClick={() => {
-                  if (!window.confirm(L("ترجّع المظهر وطريقة الحساب والعصر والهجري وتنبيهات الأذان للافتراضي؟ المدينة والقارئ هيفضلوا زي ما هم.", "Restore appearance, calculation method, Asr, Hijri and adhan alerts to defaults? Your city and reciter stay as they are."))) return;
+                  if (!window.confirm(L("ترجّع المظهر وطريقة الحساب والعصر والهجري وتنبيهات الأذان للافتراضي؟ تبقى المدينة والقارئ كما هما.", "Restore appearance, calculation method, Asr, Hijri and adhan alerts to defaults? Your city and reciter stay as they are."))) return;
                   setTheme("auto"); setTextScale(1); prayerStore.setMethod(defaultMethod()); prayerStore.setSchool(0); hadj.set(0); prayerStore.setAdj(0); nativePrefs.set({});
                 }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("استعادة الافتراضي", "Restore defaults")}</button>
               </div>
