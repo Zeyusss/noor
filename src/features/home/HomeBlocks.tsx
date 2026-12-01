@@ -41,7 +41,7 @@ export function NextPrayerHero() {
     return (
       <section className="hero" aria-label={L("مواقيت الصلاة", "Prayer times")}>
         <span className="block text-center text-xs opacity-80">{L("مواقيت الصلاة", "Prayer times")}</span>
-        <span className="mb-3 mt-1 block text-center text-lg font-bold">{L("اختار مدينتك لعرض المواقيت", "Pick your city to see prayer times")}</span>
+        <span className="mb-3 mt-1 block text-center text-lg font-bold">{L("اختر مدينتك لعرض المواقيت", "Pick your city to see prayer times")}</span>
         <CityPicker tone="dark" />
       </section>
     );
@@ -51,7 +51,7 @@ export function NextPrayerHero() {
       <div className="hero" role="status">
         <span className="block text-xs opacity-80">{L("الصلاة القادمة", "Next prayer")} · {cityLabel(s.loc, lang)}</span>
         {net === "failed"
-          ? (<><span className="mt-1 block text-base font-bold">{L("تعذّر تحميل المواقيت. محتاج إنترنت أول مرة.", "Could not load prayer times. Internet is needed the first time.")}</span>
+          ? (<><span className="mt-1 block text-base font-bold">{L("تعذّر تحميل المواقيت. يلزم الاتصال بالإنترنت أول مرة.", "Could not load prayer times. Internet is needed the first time.")}</span>
               <button onClick={() => setAttempt((n) => n + 1)} className="mt-3 min-h-11 rounded-full bg-white/15 px-5 py-1.5 text-sm">{L("إعادة المحاولة", "Retry")}</button></>)
           : <span className="mt-1 block text-base">{L("جارٍ تحميل المواقيت...", "Loading prayer times...")}</span>}
       </div>
@@ -69,7 +69,7 @@ export function NextPrayerHero() {
   const pct = Math.min(100, Math.max(0, ((now - prevAt) / (nextAt - prevAt)) * 100));
   return (
     <Link to="/prayer" className="hero" aria-label={L("الصلاة القادمة", "Next prayer")}>
-      <span className="h-label block">{L("الصلاة القادمة", "Next prayer")}{!hit ? L(" · بكرة", " · tomorrow") : ""}{s.loc?.city ? ` · ${cityLabel(s.loc, lang)}` : ""}</span>
+      <span className="h-label block">{L("الصلاة القادمة", "Next prayer")}{!hit ? L(" · غدًا", " · tomorrow") : ""}{s.loc?.city ? ` · ${cityLabel(s.loc, lang)}` : ""}</span>
       <span className="h-name block">{L(...NAMES[nextP])}</span>
       <span className="h-time block">{fmtTime(nextTime, lang)}</span>
       <span className="h-cd" role="timer">{L("باقي", "in")} <span dir="ltr" className="tabular-nums" style={{ unicodeBidi: "isolate" }}>{fmtClock(left, lang)}</span></span>
@@ -117,7 +117,7 @@ export function ShareCorner({ input }: { input: () => Promise<CardInput> }) {
   const [busy, setBusy] = useState(false); const [msg, setMsg] = useState("");
   return (
     <>
-      <button disabled={busy} aria-label={L("مشاركة", "Share")} title={L("مشاركة كصورة", "Share as image")} onClick={async () => { setBusy(true); try { const r = await shareAyahCard(await input()); setMsg(r === "downloaded" ? L("تم تنزيل الصورة", "Image downloaded") : ""); } catch { setMsg(L("تعذّر عمل الصورة، حاول تاني", "Could not make the image")); } setBusy(false); setTimeout(() => setMsg(""), 2500); }}
+      <button disabled={busy} aria-label={L("مشاركة", "Share")} title={L("مشاركة كصورة", "Share as image")} onClick={async () => { setBusy(true); try { const r = await shareAyahCard(await input()); setMsg(r === "downloaded" ? L("تم تنزيل الصورة", "Image downloaded") : ""); } catch { setMsg(L("تعذّر إنشاء الصورة، حاول مرة أخرى", "Could not make the image")); } setBusy(false); setTimeout(() => setMsg(""), 2500); }}
         className="absolute left-1 top-1 grid size-11 place-items-center rounded-full text-brown active:bg-beige disabled:opacity-50">
         <IconShare className="size-5" />
       </button>
@@ -164,7 +164,7 @@ export function KhatmaCard() {
     return (
       <Link to="/khatma" className="card mx-4 mt-3 flex items-center gap-3 p-4">
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-beige text-xl text-gold-dark" aria-hidden>❖</span>
-        <span className="min-w-0 flex-1"><span className="block font-bold text-ink">{L("ابدأ ختمتك", "Start your khatma")}</span><span className="block text-xs text-muted">{L("اختار المدة ونقسملك الورد كل يوم", "Pick a duration and we split the daily reading")}</span></span>
+        <span className="min-w-0 flex-1"><span className="block font-bold text-ink">{L("ابدأ ختمتك", "Start your khatma")}</span><span className="block text-xs text-muted">{L("اختر المدة ونقسّم لك الورد اليومي", "Pick a duration and we split the daily reading")}</span></span>
         <span className="text-gold-dark" aria-hidden>‹</span>
       </Link>
     );
@@ -190,7 +190,7 @@ export function KhatmaCard() {
         <span className="min-w-0 flex-1">
           <span className="block text-xs text-muted">{L(`ورد اليوم · يوم ${nf(di + 1)} من ${nf(plan.days)}`, `Today's reading · day ${di + 1} of ${plan.days}`)}</span>
           <span className="block font-bold leading-6 text-ink">{name(pt.from.surah)} {nf(pt.from.ayah)} ← {name(pt.to.surah)} {nf(pt.to.ayah)}</span>
-          <span className="block text-xs text-muted">{done ? L("خلّصت ورد اليوم ✓", "Done for today ✓") : L(`حوالي ${nf(pagesOf(pt.count))} صفحة · فاضل حوالي ${nf(left)}`, `About ${pagesOf(pt.count)} pages · about ${left} left`)}</span>
+          <span className="block text-xs text-muted">{done ? L("خلّصت ورد اليوم ✓", "Done for today ✓") : L(`حوالي ${nf(pagesOf(pt.count))} صفحة · المتبقي نحو ${nf(left)}`, `About ${pagesOf(pt.count)} pages · about ${left} left`)}</span>
         </span>
       </Link>
       <div className="mt-3 flex items-center justify-between gap-2">
