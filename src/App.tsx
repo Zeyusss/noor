@@ -2,6 +2,7 @@ import { Suspense, lazy } from "react";
 import { useEffect } from "react";
 import { Capacitor } from "@capacitor/core";
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import ErrorBoundary from "./shared/components/ErrorBoundary";
 import TabBar from "./shared/components/TabBar";
 import PrayerAlert from "./features/prayer/PrayerAlert";
 import { NativeAlertSync } from "./features/prayer/NativeAlerts";
@@ -58,7 +59,7 @@ function Shell() {
   const { pathname } = useLocation();
   return (
     <div className="app-shell">
-      <Suspense fallback={<div role="status" aria-busy="true" className="flex-1" />}><Outlet /></Suspense>
+      <ErrorBoundary key={pathname}><Suspense fallback={<div role="status" aria-busy="true" className="flex-1" />}><Outlet /></Suspense></ErrorBoundary>
       <PrayerAlert />
       <NativeAlertSync />
       <BackHandler />
