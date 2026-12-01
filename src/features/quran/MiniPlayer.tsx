@@ -19,7 +19,8 @@ export default function MiniPlayer() {
   const min = (n: number) => `${nf(n)} ${ar ? "د" : "min"}`;
   const opts: [string, number | "end" | 0][] = [[ar ? "إيقاف" : "Off", 0], [min(15), 15], [min(30), 30], [min(60), 60], [ar ? "آخر السورة" : "End of surah", "end"]];
   const choose = (v: number | "end" | 0) => { p.setSleep(v === 0 ? null : v === "end" ? { kind: "end" } : { kind: "min", at: Date.now() + v * 60000 }); setMenu(false); };
-  const pct = ((p.index + (p.duration ? p.time / p.duration : 0)) / p.surah.ayahs.length) * 100;
+  const frac = p.duration ? p.time / p.duration : 0;
+  const pct = p.full ? frac * 100 : ((p.index + frac) / p.surah.ayahs.length) * 100;
   return (
     <div className="sticky bottom-0 z-20 mt-auto border-t border-gold/30 bg-card/95 px-4 pb-[max(env(safe-area-inset-bottom),10px)] pt-2 backdrop-blur" role="region" aria-label="player">
       <div className="mb-2 h-[3px] overflow-hidden rounded-full bg-gold/20"><div className="h-full bg-gold transition-[width]" style={{ width: `${pct}%` }} /></div>
