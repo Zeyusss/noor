@@ -53,7 +53,7 @@ export default function Prayer() {
 
       {!s.loc && (
         <div className="card mx-4 mt-4 p-5">
-          <p className="mb-3 text-center text-ink">{lang === "ar" ? "اختار مدينتك لحساب مواقيت الصلاة. محتاجين اسم المدينة بس، ومفيش إذن موقع." : "Pick your city to calculate prayer times. Only the city name is needed, no location permission."}</p>
+          <p className="mb-3 text-center text-ink">{lang === "ar" ? "اختر مدينتك لحساب مواقيت الصلاة. نحتاج اسم المدينة فقط، ولا حاجة إلى إذن الموقع." : "Pick your city to calculate prayer times. Only the city name is needed, no location permission."}</p>
           <CityPicker />
         </div>
       )}
@@ -65,7 +65,7 @@ export default function Prayer() {
       {today && next && (
         <>
           <section className="pat-card mx-4 mt-3 rounded-[var(--radius-card)] px-6 py-6 text-center" aria-label={t("nextPrayer")}>
-            <p className="text-sm" style={{ color: "#dcc596" }}>{t("nextPrayer")}{next.tomorrow ? (lang === "ar" ? " · بكرة" : " · tomorrow") : ""}</p>
+            <p className="text-sm" style={{ color: "#dcc596" }}>{t("nextPrayer")}{next.tomorrow ? (lang === "ar" ? " · غدًا" : " · tomorrow") : ""}</p>
             <p className="kufi text-4xl" style={{ color: "#f0c874" }}>{t(nameKey[next.name])}</p>
             <p className="text-xl">{fmtTime(next.time, lang)}</p>
             <p className="mt-1 text-sm opacity-90">{t("inTime")} {fmtLeft(next.left, lang)}</p>
@@ -99,8 +99,8 @@ export default function Prayer() {
           {isNative ? (
             <div className="space-y-2 text-center">
               <p className="text-xs text-muted">{alertsOn
-                ? (lang === "ar" ? "تنبيهات الأذان شغّالة. الأذان بيرنّ في وقته حتى لو التطبيق مقفول. تقدر تغيّر الصوت من الإعدادات." : "Adhan alerts are on. The adhan rings on time even when the app is closed. You can change the voice in Settings.")
-                : (lang === "ar" ? "الأذان مقفول. فعّله من الإعدادات > الأذان والتنبيهات، وبيرنّ في وقته حتى لو التطبيق مقفول." : "The adhan is off. Turn it on in Settings > Adhan and alerts, and it rings on time even when the app is closed.")}</p>
+                ? (lang === "ar" ? "تنبيهات الأذان مفعّلة. يُرفع الأذان في وقته حتى لو كان التطبيق مغلقًا. يمكنك تغيير الصوت من الإعدادات." : "Adhan alerts are on. The adhan rings on time even when the app is closed. You can change the voice in Settings.")
+                : (lang === "ar" ? "الأذان غير مفعّل. فعّله من الإعدادات > الأذان والتنبيهات ليُرفع في وقته حتى لو كان التطبيق مغلقًا." : "The adhan is off. Turn it on in Settings > Adhan and alerts, and it rings on time even when the app is closed.")}</p>
               <Link to="/more/settings" className="inline-flex min-h-11 items-center justify-center rounded-full border border-gold/40 px-5 text-sm font-semibold text-brown">{alertsOn ? (lang === "ar" ? "إعدادات الأذان" : "Adhan settings") : (lang === "ar" ? "تفعيل الأذان" : "Turn on the adhan")}</Link>
             </div>
           ) : <p className="text-center text-xs text-muted">{t("prayerNoAdhan")}</p>}
