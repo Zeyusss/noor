@@ -48,12 +48,12 @@ export default function SurahList() {
           className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted" />
       </div>
 
-      <Link to={q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/search"} className="mx-4 mt-2 block text-center text-sm font-semibold text-brown underline-offset-4 hover:underline">{t("searchVerses")} {lang === "ar" ? "←" : "→"}</Link>
+      <Link to={q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/search"} className="mx-4 mt-2 flex min-h-11 items-center justify-center text-center text-sm font-semibold text-brown underline-offset-4 hover:underline">{t("searchVerses")} {lang === "ar" ? "←" : "→"}</Link>
 
       <div role="tablist" className="mx-4 mt-3 grid grid-cols-3 gap-2">
         {tabs.map(([k, label]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-            className={`rounded-full border py-2 text-sm font-semibold ${tab === k ? "border-brown bg-brown text-white" : "border-gold/30 bg-card text-brown"}`}>
+            className={`min-h-11 rounded-full border py-2 text-sm font-semibold ${tab === k ? "border-brown bg-brown text-white" : "border-gold/30 bg-card text-brown"}`}>
             {label}
           </button>
         ))}
