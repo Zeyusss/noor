@@ -2,6 +2,7 @@ import { Suspense, lazy } from "react";
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import TabBar from "./shared/components/TabBar";
 import PrayerAlert from "./features/prayer/PrayerAlert";
+import { NativeAlertSync } from "./features/prayer/NativeAlerts";
 import Home from "./features/home/Home";
 
 // Only Home is in the first download. Every other screen is its own small file, fetched the first time it is opened.
@@ -38,6 +39,7 @@ function Shell() {
     <div className="app-shell">
       <Suspense fallback={<div role="status" aria-busy="true" className="flex-1" />}><Outlet /></Suspense>
       <PrayerAlert />
+      <NativeAlertSync />
       {tabPaths.includes(pathname) && <TabBar />}
     </div>
   );
