@@ -4,6 +4,7 @@ import { useI18n } from "../../shared/i18n/index";
 import { useL } from "../../shared/components/SubPage";
 import Emblem from "../../shared/components/Emblem";
 import CityPicker from "../prayer/CityPicker";
+import { cityLabel } from "../prayer/cities";
 import { METHODS, prayerStore, usePrayerStore, defaultMethod } from "../prayer/prayer";
 import { askNotifications, batteryUnrestricted, isNative, nativePrefs, normPrefs, openBattery, openExactSettings, permissionState, stopAdhan, testAlert } from "../prayer/native";
 import { onboard } from "./onboarding";
@@ -65,7 +66,7 @@ function Flow() {
   useEffect(() => { refresh(); const v = () => document.visibilityState === "visible" && refresh(); document.addEventListener("visibilitychange", v); return () => document.removeEventListener("visibilitychange", v); }, []);
 
   const [changeCity, setChangeCity] = useState(false);
-  const city = ps.loc ? (ps.loc.city ?? `${ps.loc.lat.toFixed(2)}, ${ps.loc.lon.toFixed(2)}`) : null;
+  const city = ps.loc ? (cityLabel(ps.loc, lang) ?? `${ps.loc.lat.toFixed(2)}, ${ps.loc.lon.toFixed(2)}`) : null;
   const methodName = METHODS.find((m) => m.id === ps.method);
   const mode = themeMode.use(), scale = textScale.use(), tj = tajweedOn.use(), { reciter } = useSettings();
   const reciterName = { ar: reciter.name, en: reciter.englishName || reciter.name };
