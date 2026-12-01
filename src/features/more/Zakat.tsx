@@ -9,7 +9,7 @@ export function Zakat() {
   const nisab = gold * 85 * (24 / 21), net = money - debt;
   const fmt = (n: number) => nf(Math.round(n).toLocaleString("en"));
   return (
-    <SubPage title={L("حاسبة الزكاة", "Zakat calculator")} sub={L("زكاة المال ٢٫٥٪ لو بلغ النصاب وحال عليه الحول", "Zakat on wealth is 2.5% once it reaches the nisab and a lunar year has passed")}>
+    <SubPage title={L("حاسبة الزكاة", "Zakat calculator")} sub={L("زكاة المال ٢٫٥٪ إذا بلغ النصاب وحال عليه الحول", "Zakat on wealth is 2.5% once it reaches the nisab and a lunar year has passed")}>
       <div className="mx-4 space-y-3">
         {[[L("سعر جرام الذهب عيار ٢١ بالجنيه", "Price of one gram of 21k gold (EGP)"), g, setG], [L("إجمالي ما تملكه من نقد وذهب وفضة وأسهم للتجارة", "Total cash, gold, silver and trade shares you own"), m, setM], [L("الديون المستحقة عليك الآن", "Debts due from you now"), d, setD]].map(([label, val, set], i) => (
           <label key={i} className="block text-sm font-semibold text-ink">{label as string}
