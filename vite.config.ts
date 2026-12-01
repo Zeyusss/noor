@@ -9,6 +9,20 @@ import { VitePWA } from "vite-plugin-pwa";
 const BUILD = Date.now().toString(36);
 const INDEX = `index.html?v=${BUILD}`;
 
+// The verse of the day is the biggest thing on the first screen and waits for the Quran font. Preload it so it downloads
+// in parallel with the CSS instead of after it. The file name has a hash, so the link is added from the build output.
+const preloadQuranFont = {
+  name: "preload-quran-font",
+  transformIndexHtml: {
+    order: "post" as const,
+    handler(_html: string, ctx: { bundle?: Record<string, unknown> }) {
+      const file = Object.keys(ctx.bundle ?? {}).find((f) => /^amiri-quran-arabic-400-normal-.*\.woff2$/.test(f));
+      if (!file) return [];
+      return [{ tag: "link", attrs: { rel: "preload", as: "font", type: "font/woff2", crossorigin: "", href: `/noor/${file}` }, injectTo: "head" as const }];
+    },
+  },
+};
+
 export default defineConfig({
   base: "/noor/",
   build: {
@@ -22,6 +36,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    preloadQuranFont,
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
