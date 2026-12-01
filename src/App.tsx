@@ -1,5 +1,7 @@
 import { Suspense, lazy } from "react";
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { useEffect } from "react";
+import { Capacitor } from "@capacitor/core";
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import TabBar from "./shared/components/TabBar";
 import PrayerAlert from "./features/prayer/PrayerAlert";
 import { NativeAlertSync } from "./features/prayer/NativeAlerts";
@@ -33,6 +35,23 @@ const Zakat = lazy(() => import("./features/more/Zakat").then((m) => ({ default:
 
 const tabPaths = ["/", "/prayer", "/quran", "/qibla", "/more"];
 
+/** Android back button: go back one screen inside the app; only leave the app from the Home screen. */
+function BackHandler() {
+  const nav = useNavigate(), loc = useLocation();
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let off: (() => void) | undefined, dead = false;
+    import("@capacitor/app").then(({ App: CapApp }) => CapApp.addListener("backButton", () => {
+      const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+      if (idx > 0) nav(-1);
+      else if (loc.pathname !== "/") nav("/", { replace: true });
+      else CapApp.exitApp();
+    })).then((h) => { if (dead) h.remove(); else off = () => h.remove(); });
+    return () => { dead = true; off?.(); };
+  }, [nav, loc.pathname]);
+  return null;
+}
+
 function Shell() {
   const { pathname } = useLocation();
   return (
@@ -40,6 +59,7 @@ function Shell() {
       <Suspense fallback={<div role="status" aria-busy="true" className="flex-1" />}><Outlet /></Suspense>
       <PrayerAlert />
       <NativeAlertSync />
+      <BackHandler />
       {tabPaths.includes(pathname) && <TabBar />}
     </div>
   );
