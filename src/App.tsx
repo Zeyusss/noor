@@ -6,6 +6,7 @@ import TabBar from "./shared/components/TabBar";
 import PrayerAlert from "./features/prayer/PrayerAlert";
 import { NativeAlertSync } from "./features/prayer/NativeAlerts";
 import Home from "./features/home/Home";
+import Onboarding from "./features/onboarding/Onboarding";
 
 // Only Home is in the first download. Every other screen is its own small file, fetched the first time it is opened.
 const Language = lazy(() => import("./features/settings/Language"));
@@ -60,6 +61,7 @@ function Shell() {
       <PrayerAlert />
       <NativeAlertSync />
       <BackHandler />
+      <Onboarding />
       {tabPaths.includes(pathname) && <TabBar />}
     </div>
   );
