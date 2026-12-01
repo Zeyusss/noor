@@ -30,7 +30,7 @@ export default function Help() {
     <>
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-beige text-brown"><r.Icon /></span>
       <span className="min-w-0 flex-1"><span className="block font-bold text-ink">{r.title}</span><span className="block truncate text-xs text-muted" dir="ltr" style={{ textAlign: "start" }}>{r.sub}</span></span>
-      <IconChevron className={`size-5 text-gold ${r.expanded ? "-rotate-90" : lang === "en" ? "rotate-180" : ""}`} />
+      <IconChevron className={`size-5 text-gold-dark ${r.expanded ? "-rotate-90" : lang === "en" ? "rotate-180" : ""}`} />
     </>
   );
   return (
@@ -69,7 +69,7 @@ export default function Help() {
           <li key={f.q} className="card overflow-hidden">
             <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i} className="flex w-full items-center gap-3 px-4 py-3 text-start">
               <span className="flex-1 font-semibold text-ink">{t(f.q)}</span>
-              <IconChevron className={`size-5 shrink-0 text-gold transition-transform ${open === i ? "-rotate-90" : lang === "en" ? "rotate-180" : ""}`} />
+              <IconChevron className={`size-5 shrink-0 text-gold-dark transition-transform ${open === i ? "-rotate-90" : lang === "en" ? "rotate-180" : ""}`} />
             </button>
             {open === i && (
               <div className="border-t border-gold/20 px-4 pb-4 pt-3 text-sm leading-7 text-muted">
@@ -83,11 +83,11 @@ export default function Help() {
 
       <Link to="/privacy" className="card mx-4 mt-4 flex min-h-11 items-center justify-between px-4 text-sm font-semibold text-brown">
         <span>{lang === "ar" ? "سياسة الخصوصية" : "Privacy policy"}</span>
-        <IconChevron className={`size-5 text-gold ${lang === "en" ? "rotate-180" : ""}`} />
+        <IconChevron className={`size-5 text-gold-dark ${lang === "en" ? "rotate-180" : ""}`} />
       </Link>
       <Link to="/sources" className="card mx-4 mt-3 flex min-h-11 items-center justify-between px-4 text-sm font-semibold text-brown">
         <span>{lang === "ar" ? "المصادر والتراخيص" : "Sources and licences"}</span>
-        <IconChevron className={`size-5 text-gold ${lang === "en" ? "rotate-180" : ""}`} />
+        <IconChevron className={`size-5 text-gold-dark ${lang === "en" ? "rotate-180" : ""}`} />
       </Link>
     </main>
   );
