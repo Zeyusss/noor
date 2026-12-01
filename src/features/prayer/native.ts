@@ -6,7 +6,7 @@ import { FIVE, type Five } from "./log";
 import { prayerInstants, prayerStore } from "./prayer";
 
 export const isNative = Capacitor.isNativePlatform();
-export type AlertSound = "adhan" | "chime" | "system";
+export type AlertSound = "adhan" | "adhan2" | "chime" | "system";
 export interface NativePrefs { on: boolean; per: Record<Five, boolean>; sound: AlertSound }
 export const nativePrefs = makeStore<NativePrefs>("qk.native.alerts", { on: false, per: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }, sound: "adhan" });
 
@@ -14,7 +14,8 @@ const DAYS = 30; // scheduled ahead each time the app opens; Android keeps them 
 const NAMES: Record<Five, [string, string]> = { Fajr: ["الفجر", "Fajr"], Dhuhr: ["الظهر", "Dhuhr"], Asr: ["العصر", "Asr"], Maghrib: ["المغرب", "Maghrib"], Isha: ["العشاء", "Isha"] };
 // A channel's sound cannot change after it is created, so each sound has its own channel (a new id means a new sound file)
 const CHANNELS: Record<AlertSound, { id: string; name: [string, string]; sound?: string }> = {
-  adhan: { id: "adhan_v1", name: ["الأذان", "Adhan"], sound: "adhan.ogg" },
+  adhan: { id: "adhan_v1", name: ["الأذان (مؤذن ١)", "Adhan (voice 1)"], sound: "adhan.ogg" },
+  adhan2: { id: "adhan2_v1", name: ["الأذان (مؤذن ٢)", "Adhan (voice 2)"], sound: "adhan2.ogg" },
   chime: { id: "chime_v1", name: ["نغمة تنبيه قصيرة", "Short chime"], sound: "chime.ogg" },
   system: { id: "system_v1", name: ["صوت الإشعار العادي", "Default notification sound"] },
 };
