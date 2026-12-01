@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { quranService, type Ayah, type SurahContent } from "./quranService";
 import { settings, useSettings } from "../settings/settings";
 import { Capacitor } from "@capacitor/core";
+import { syncPlayback } from "../widget/widget";
 
 interface PlayerState {
   surah: SurahContent | null; index: number; playing: boolean; loading: boolean; error: boolean;
@@ -178,6 +179,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     M.setPositionState({ duration: s.duration, position: Math.min(el.current.currentTime, s.duration), playbackRate: rateRef.current }).catch(() => {});
   }, [s.duration, s.playing, s.index, s.surah]);
 
+  // the home-screen widget shows the controls while something is playing
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    syncPlayback({ active: !!s.surah && (s.playing || s.time > 0), playing: s.playing, title: s.surah ? `${s.surah.name} · ${s.index + 1}` : "", artist: s.surah?.edition.name ?? "" });
+  }, [s.surah, s.index, s.playing]);
   const nextRef = useRef(next); nextRef.current = next;
   const prevRef = useRef(prev); prevRef.current = prev;
   const startLoop = useCallback(async (n: number, from: number, to: number, each: number, rounds: number) => {
