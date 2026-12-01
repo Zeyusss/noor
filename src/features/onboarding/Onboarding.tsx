@@ -5,7 +5,7 @@ import { useL } from "../../shared/components/SubPage";
 import Emblem from "../../shared/components/Emblem";
 import CityPicker from "../prayer/CityPicker";
 import { cityLabel } from "../prayer/cities";
-import { METHODS, prayerStore, usePrayerStore, defaultMethod } from "../prayer/prayer";
+import { METHODS, prayerStore, usePrayerStore } from "../prayer/prayer";
 import { askNotifications, batteryUnrestricted, isNative, nativePrefs, normPrefs, openBattery, openExactSettings, permissionState, stopAdhan, testAlert } from "../prayer/native";
 import { onboard } from "./onboarding";
 import { themeMode, setTheme, textScale, setTextScale, type ThemeMode } from "../../shared/lib/theme";
@@ -89,7 +89,7 @@ function Flow() {
     cta = "ابدأ · Start";
   } else if (id === "features") {
     title = L("كل ما تحتاجه يوميًا", "Everything you need every day");
-    body = (<div className="space-y-2.5">{([["القرآن كامل", "Full Quran", "تجويد وتفسير وترجمة وتلاوات", "Tajweed, tafsir, translation and recitations"], ["المواقيت والأذان", "Prayer times and adhan", "القبلة وتنبيه في ميعاد كل صلاة", "Qibla and an alert at every prayer"], ["أذكار وأدعية", "Adhkar and duas", "وتسبيح وختمة", "Tasbih and khatma"], ["أوفلاين", "Offline", "حمّل القرآن واقرأ بدون نت", "Download the Quran and read without internet"]] as const).map(([a, e, sa, se]) => (
+    body = (<div className="space-y-2.5">{([["القرآن كامل", "Full Quran", "تجويد وتفسير وترجمة وتلاوات", "Tajweed, tafsir, translation and recitations"], ["المواقيت والأذان", "Prayer times and adhan", "القبلة وتنبيه عند موعد كل صلاة", "Qibla and an alert at every prayer"], ["أذكار وأدعية", "Adhkar and duas", "وتسبيح وختمة", "Tasbih and khatma"], ["أوفلاين", "Offline", "حمّل القرآن واقرأ بدون إنترنت", "Download the Quran and read without internet"]] as const).map(([a, e, sa, se]) => (
       <div key={a} className="flex items-center gap-3 rounded-2xl border border-line bg-card p-3"><span className="text-2xl text-gold-dark" aria-hidden>✦</span><span><span className="block text-sm font-bold text-ink">{L(a, e)}</span><span className="block text-xs text-muted">{L(sa, se)}</span></span></div>))}</div>);
     cta = L("هيا نضبط الإعدادات", "Let's set it up");
   } else if (id === "language") {
@@ -124,8 +124,8 @@ function Flow() {
       <label className="block text-sm font-bold text-ink">{L("طريقة حساب المواقيت", "Calculation method")}<Tag>{L("الأنسب لبلدك مختارة", "Best for your country is selected")}</Tag>
         <select className={field} value={ps.method} onChange={(e) => prayerStore.setMethod(Number(e.target.value))}>{METHODS.map((m) => <option key={m.id} value={m.id}>{lang === "ar" ? m.ar : m.en}</option>)}</select>
       </label>
-      <p className="text-xs text-muted">{L("وقت العصر والتاريخ الهجري تلاقيهم في الإعدادات.", "Asr time and Hijri date are in Settings.")}</p></div>);
-    ifSkip = L("ستُطلب منك الرئيسية اختيار مدينة، لأنه لا مواقيت ولا أذان دون مدينة. الحساب: " + (methodName?.ar ?? "") + ".", "the Home screen will ask you to choose a city, because there are no times or adhan without one. Method: " + (methodName?.en ?? "") + ".");
+      <p className="text-xs text-muted">{L("وقت العصر والتاريخ الهجري تجدهما في الإعدادات.", "Asr time and Hijri date are in Settings.")}</p></div>);
+    ifSkip = L("ستطلب منك الشاشة الرئيسية اختيار مدينة، لأنه لا مواقيت ولا أذان دون مدينة. الحساب: " + (methodName?.ar ?? "") + ".", "the Home screen will ask you to choose a city, because there are no times or adhan without one. Method: " + (methodName?.en ?? "") + ".");
   } else if (id === "adhan") {
     title = L("تنبيه الأذان", "Adhan alerts");
     body = (<div className="space-y-2.5">
@@ -137,16 +137,16 @@ function Flow() {
             <button type="button" onClick={() => preview(f)} aria-label={(playing === f ? L("إيقاف ", "Stop ") : L("استماع ", "Listen ")) + L(ar, en)} className="grid size-10 shrink-0 place-items-center rounded-full border border-gold/50 text-brown">{playing === f ? "■" : "▶"}</button>
           </div>))}</div>
         <div className="overflow-hidden rounded-2xl border border-line bg-card">
-          <Switch on={p.alarm} label={L("يشتغل حتى لو صامت", "Play even on silent")} hint={L("بصوت المنبّه. اضغط زر الصوت في الهاتف لإيقاف الأذان.", "Uses the alarm volume. Press a volume button to stop the adhan.")} onClick={() => setP({ alarm: !p.alarm })} />
+          <Switch on={p.alarm} label={L("يعمل حتى في وضع الصامت", "Play even on silent")} hint={L("بصوت المنبّه. اضغط زر الصوت في الهاتف لإيقاف الأذان.", "Uses the alarm volume. Press a volume button to stop the adhan.")} onClick={() => setP({ alarm: !p.alarm })} />
           <div className="border-t border-gold/20"><Switch on={p.fajr} label={L("أذان فجر خاص", "Special Fajr adhan")} onClick={() => setP({ fajr: !p.fajr })} /></div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => { stopPreview(); testAlert().catch(() => {}); }} className={btn}>{L("جرّب الأذان بعد 6 ثواني", "Test in 6 seconds")}</button>
+          <button type="button" onClick={() => { stopPreview(); testAlert().catch(() => {}); }} className={btn}>{L("جرّب الأذان بعد 6 ثوانٍ", "Test in 6 seconds")}</button>
           <button type="button" onClick={() => { stopAdhan(); stopPreview(); }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("إيقاف", "Stop")}</button>
         </div>
         <p className="text-xs text-muted">{L("يمكنك تجربة الصوت الآن والتطبيق مفتوح، أو إغلاق الشاشة والانتظار.", "You can test now with the app open, or lock the screen and wait.")}</p>
       </>)}</div>);
-    ifSkip = L("الأذان شغّال للخمس صلوات بمؤذن ١ وفجر خاص، ويشتغل حتى في الصامت.", "the adhan stays on for all five prayers with Muezzin 1 and a special Fajr, and plays even on silent.");
+    ifSkip = L("الأذان مفعّل للصلوات الخمس بصوت مؤذن ١ مع أذان فجر خاص، ويعمل حتى في وضع الصامت.", "the adhan stays on for all five prayers with Muezzin 1 and a special Fajr, and plays even on silent.");
   } else if (id === "perms") {
     title = L("ليصلك الأذان", "So the adhan reaches you");
     body = (<div className="space-y-2.5">
@@ -154,7 +154,7 @@ function Flow() {
       {permRow(L("المنبّهات الدقيقة", "Exact alarms"), L("ليُرفع الأذان في الدقيقة المحددة دون تأخير", "So the adhan rings on the exact minute"), !!perm?.exact, L("سماح", "Allow"), () => { openExactSettings().catch(() => {}); })}
       {permRow(L("البطارية بدون قيود", "Unrestricted battery"), L("حتى لا يؤخر الهاتف الأذان (شاومي وأوبو وسامسونج)", "So the phone does not delay the adhan (Xiaomi, Oppo, Samsung)"), battery, L("فتح", "Open"), () => { openBattery(); })}
       {permRow(L("الموقع", "Location"), L("لنحسب مواقيت مدينتك، ولا يغادر هاتفك", "To work out your city's times; it never leaves your phone"), !!ps.loc, L("اختر مدينة", "Pick a city"), () => go(STEPS.indexOf("place")))}
-      <p className="text-xs text-muted">{L("لو رفضت أي إذن التطبيق يكمل عادي.", "If you refuse any permission the app carries on as normal.")}</p></div>);
+      <p className="text-xs text-muted">{L("إذا رفضت أي إذن يعمل التطبيق بشكل طبيعي.", "If you refuse any permission the app carries on as normal.")}</p></div>);
     ifSkip = L("لا يُفرض أي إذن عليك. دون الإشعارات والمنبّهات لن يُرفع الأذان.", "no permission is forced. Without notifications and exact alarms the adhan will not ring.");
   } else {
     type Row = { k: string; ic: string; label: string; value: string; ok: boolean; fix?: string; act?: () => void };
@@ -175,7 +175,7 @@ function Flow() {
       <div className="flex flex-col items-center text-center">
         <span className="grid size-24 place-items-center rounded-full border border-gold/50 bg-card shadow-sm"><Emblem size={64} /></span>
         <h1 className="kufi mt-4 text-3xl text-brown">{todo === 0 ? L("تم، كل شيء جاهز", "All set") : L("جاهز تقريبًا", "Almost ready")}</h1>
-        <p className="mt-2 max-w-xs text-sm leading-7 text-muted">{todo === 0 ? L("نور مظبوط على مزاجك. تقبّل الله طاعتك.", "Noor is set up your way. May your prayers be accepted.") : L(`بقي ${nf(todo)} أمر لتكمله ليعمل كل شيء.`, `${todo} thing${todo > 1 ? "s" : ""} left to finish so everything works.`)}</p>
+        <p className="mt-2 max-w-xs text-sm leading-7 text-muted">{todo === 0 ? L("تم ضبط نور كما تريد. تقبّل الله طاعتك.", "Noor is set up your way. May your prayers be accepted.") : L((todo === 1 ? "بقي أمر واحد لتكمله ليعمل كل شيء." : todo === 2 ? "بقي أمران لتكملهما ليعمل كل شيء." : `بقيت ${nf(todo)} أمور لتكملها ليعمل كل شيء.`), `${todo} thing${todo > 1 ? "s" : ""} left to finish so everything works.`)}</p>
       </div>
       <div className="mt-5 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
         {rows.map((r) => (
