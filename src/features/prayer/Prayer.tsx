@@ -1,4 +1,6 @@
+import { Link } from "react-router-dom";
 import { AlertHealthBanner } from "./NativeAlerts";
+import { isNative, nativePrefs, normPrefs } from "./native";
 import BackButton from "../../shared/components/BackButton";
 import { useEffect, useState } from "react";
 import { METHODS, PRAYERS, dayKey, ddmmyyyy, fetchDay, fmtLeft, fmtTime, nextPrayer, prayerStore, usePrayerStore, type Day } from "./prayer";
@@ -12,6 +14,7 @@ export default function Prayer() {
   const { t, lang } = useI18n();
   const s = usePrayerStore();
   const [pick, setPick] = useState(false);
+  const alertsOn = normPrefs(nativePrefs.use()).on;
   const [net, setNet] = useState<"ok" | "loading" | "failed">("loading");
   const [, tick] = useState(0);
   useEffect(() => { const id = setInterval(() => tick((n) => n + 1), 30000); return () => clearInterval(id); }, []);
@@ -92,7 +95,14 @@ export default function Prayer() {
             {lang === "ar" ? "تغيير المدينة" : "Change city"}
           </button>
           {pick && <CityPicker onDone={() => setPick(false)} />}
-          <p className="text-center text-xs text-muted">{t("prayerNoAdhan")}</p>
+          {isNative ? (
+            <div className="space-y-2 text-center">
+              <p className="text-xs text-muted">{alertsOn
+                ? (lang === "ar" ? "تنبيهات الأذان شغّالة. الأذان بيرنّ في وقته حتى لو التطبيق مقفول. تقدر تغيّر الصوت من الإعدادات." : "Adhan alerts are on. The adhan rings on time even when the app is closed. You can change the voice in Settings.")
+                : (lang === "ar" ? "الأذان مقفول. فعّله من الإعدادات > الأذان والتنبيهات، وبيرنّ في وقته حتى لو التطبيق مقفول." : "The adhan is off. Turn it on in Settings > Adhan and alerts, and it rings on time even when the app is closed.")}</p>
+              <Link to="/more/settings" className="inline-flex min-h-11 items-center justify-center rounded-full border border-gold/40 px-5 text-sm font-semibold text-brown">{alertsOn ? (lang === "ar" ? "إعدادات الأذان" : "Adhan settings") : (lang === "ar" ? "تفعيل الأذان" : "Turn on the adhan")}</Link>
+            </div>
+          ) : <p className="text-center text-xs text-muted">{t("prayerNoAdhan")}</p>}
         </section>
       )}
     </main>
