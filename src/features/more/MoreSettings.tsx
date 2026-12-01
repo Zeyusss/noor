@@ -5,7 +5,6 @@ import { ReciterPicker } from "../quran/EditionPickers";
 import { quranService } from "../quran/quranService";
 import { alertOn, chime } from "../prayer/PrayerAlert";
 import NativeAlerts from "../prayer/NativeAlerts";
-import WidgetCard from "../widget/WidgetCard";
 import { isNative } from "../prayer/native";
 import { METHODS, prayerStore, usePrayerStore } from "../prayer/prayer";
 import { offline } from "../downloads/offline";
@@ -83,7 +82,6 @@ export function MoreSettings() {
           <button onClick={downloadAll} disabled={dl?.run} className={`${btn} mt-3 disabled:opacity-60`}>{dl?.run ? `${nf(dl.i)} / ${nf(114)}` : L("حمّل القرآن كله للجهاز", "Download the whole Quran")}</button>
           {dl && !dl.run && <p className="mt-2 text-xs text-green">{dl.fail ? L("حصلت مشكلة، جرّب تاني", "Something failed, try again") : L("تمام، القرآن كله بقى على جهازك", "Done, the whole Quran is on this device")}</p>}
         </div>
-        {isNative && <WidgetCard />}
         {isNative ? <NativeAlerts /> : (
         <div className="card p-4">
           <p className="text-sm font-semibold text-ink">{L("تنبيه وقت الصلاة", "Prayer time alert")}</p>
