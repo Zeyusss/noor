@@ -7,10 +7,12 @@ import { pinWidget, syncWidget, widgetAvailable } from "./widget";
 export default function WidgetCard() {
   const { L } = useL();
   const [msg, setMsg] = useState<"" | "asked" | "manual">("");
+  const [found, setFound] = useState<number | null>(null);
   if (!widgetAvailable) return null;
   const add = async (kind: "main" | "strip") => {
     syncWidget().catch(() => {});
     const r = await pinWidget(kind);
+    setFound(typeof r.providers === "number" ? r.providers : null);
     setMsg(r.requested ? "asked" : "manual");
   };
   return (
@@ -23,6 +25,7 @@ export default function WidgetCard() {
       </div>
       {msg === "asked" && <p className="mt-2 text-xs text-green">{L("ظهرتلك نافذة من الموبايل: اختار المكان ودوس إضافة. لو ما ظهرتش اتبع الخطوات تحت.", "Your phone should show a prompt: choose the spot and tap Add. If it does not, use the steps below.")}</p>}
       {msg === "manual" && <p className="mt-2 text-xs text-ink">{L("الموبايل ده مش بيسمح بالإضافة من التطبيق.", "This phone does not allow adding from an app.")}</p>}
+      {found !== null && <p className="mt-1 text-xs text-muted" dir="ltr">widgets registered: {found}</p>}
       <p className="mt-2 text-xs text-muted">{L("بالإيد: اضغط ضغطة طويلة على مكان فاضي في الشاشة الرئيسية، اختار «ويدجت»، دوّر على «نور» واسحبه.", "By hand: touch and hold an empty spot on the home screen, choose Widgets, find Noor and drag it.")}</p>
     </div>
   );
