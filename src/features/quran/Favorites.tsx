@@ -35,7 +35,7 @@ export default function Favorites() {
         <ul className="mx-4 mt-3 space-y-2">
           {list.map((f) => (
             <li key={f.key} className="card flex items-center gap-3 px-3 py-3">
-              <button onClick={f.remove} aria-label={t("removeFav")} className="grid size-11 place-items-center text-gold"><HeartFill /></button>
+              <button onClick={f.remove} aria-label={t("removeFav")} className="grid size-11 place-items-center text-gold-dark"><HeartFill /></button>
               <span className="flex-1">
                 <span className="block font-bold text-ink">{f.name}</span>
                 <span className="block text-xs text-muted">{f.info}</span>
