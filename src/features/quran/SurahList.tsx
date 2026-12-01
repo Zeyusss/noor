@@ -78,12 +78,12 @@ export default function SurahList() {
                           {ayahCount(s.numberOfAyahs, lang)} · {s.revelationType === "Meccan" ? t("meccan") : t("medinan")}
                         </span>
                       </span>
-                      <span className="text-gold" aria-hidden>{lang === "ar" ? "‹" : "›"}</span>
+                      <span className="text-gold-dark" aria-hidden>{lang === "ar" ? "‹" : "›"}</span>
                     </Link>
                     {(() => { const on = favs.surahs.some((f) => f.surah === s.number); return (
                       <button aria-label={on ? t("removeFav") : t("addFav")} aria-pressed={on}
                         onClick={() => favorites.toggleSurah("surahs", { surah: s.number, name: s.name, count: s.numberOfAyahs })}
-                        className="grid size-11 place-items-center text-gold"><IconBookmarkFill className="size-5" on={on} /></button>); })()}
+                        className="grid size-11 place-items-center text-gold-dark"><IconBookmarkFill className="size-5" on={on} /></button>); })()}
                   </li>
                 ))}
               </ul>
