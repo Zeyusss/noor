@@ -11,7 +11,7 @@ import { useI18n } from "../../shared/i18n/index";
 import { hadj, hijriLabel } from "../more/lib/hijri";
 import { memorized, useMemorized } from "../quran/memorized";
 import AdhkarCard from "../adhkar/AdhkarCard";
-import { DayNote, DuaCard, KhatmaCard, NextPrayerHero, SurahOfDay, WeekCard } from "./HomeBlocks";
+import { DayNote, DuaCard, FavoritesCard, KhatmaCard, NextPrayerHero, SurahOfDay, WeekCard } from "./HomeBlocks";
 
 // One random ayah per day. The number is random, the text always comes from the API.
 function dailyAyahNumber() {
@@ -109,6 +109,7 @@ export default function Home() {
 
       <WeekCard />
       <KhatmaCard />
+      <FavoritesCard />
       <DuaCard />
 
       <div className="mt-3"><VerseOfDay /></div>
