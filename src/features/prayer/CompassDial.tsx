@@ -1,15 +1,15 @@
 // Ornate gold compass. The dial turns with the device; the needle sits at the Qibla bearing on the dial.
-export default function CompassDial({ heading, qibla, labels }: { heading: number; qibla: number; labels: [string, string, string, string] }) {
+export default function CompassDial({ heading, qibla, labels, aligned = false }: { heading: number; qibla: number; labels: [string, string, string, string]; aligned?: boolean }) {
   const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
   return (
-    <svg viewBox="-110 -110 220 220" className="mx-auto w-full max-w-[300px] drop-shadow-[0_10px_18px_rgba(138,100,32,0.25)]" role="img" aria-label="compass">
+    <svg viewBox="-112 -116 224 228" className="mx-auto w-full max-w-[300px] drop-shadow-[0_10px_18px_rgba(138,100,32,0.25)]" role="img" aria-label="compass">
       <defs>
         <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#f0d28e" /><stop offset=".5" stopColor="var(--gold)" /><stop offset="1" stopColor="var(--gold-dark)" />
         </linearGradient>
         <radialGradient id="face" cx=".5" cy=".4" r=".7"><stop offset="0" stopColor="var(--dial-1)" /><stop offset="1" stopColor="var(--dial-2)" /></radialGradient>
       </defs>
-      <circle r="106" fill="url(#ring)" />
+      <circle r="106" fill={aligned ? "#2f7a4f" : "url(#ring)"} style={{ transition: "fill .3s" }} />
       <circle r="99" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="1" />
       <circle r="94" fill="url(#face)" />
       <g transform={`rotate(${-heading})`} style={{ transition: "transform .25s linear" }}>
@@ -29,6 +29,8 @@ export default function CompassDial({ heading, qibla, labels }: { heading: numbe
           <rect x="-5.500" y="-72" width="11" height="11" rx="1.500" fill="#2b2118" stroke="var(--gold)" strokeWidth="1.200" transform="translate(0 -4)" />
         </g>
       </g>
+      {/* fixed marker: the top of the phone. When the Kaaba mark sits under it, you face the Qibla */}
+      <path d="M0 -112L-7 -99H7z" fill={aligned ? "#2f7a4f" : "var(--gold-dark)"} stroke="var(--card)" strokeWidth="1.500" strokeLinejoin="round" />
       <circle r="6.500" fill="var(--card)" stroke="var(--gold-dark)" strokeWidth="2" />
     </svg>
   );
