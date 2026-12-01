@@ -6,7 +6,7 @@
   --bg: #f7f1e7;
   --card: #fcf8f0;
   --gold: #c79a4b;
-  --gold-dark: #a97c30;
+  --gold-dark: #7d5a1b;
   --brown: #4c3423;
   --text: #3a2a1d;
   --muted: #675642;
@@ -46,6 +46,7 @@
 }
 
 html, body, #root { height: 100%; }
+html { font-size: calc(16px * var(--text-scale, 1)); }
 body {
   margin: 0;
   background: #e9dcc9;
