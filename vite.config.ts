@@ -25,6 +25,16 @@ const preloadQuranFont = {
   },
 };
 
+// The font packages list a woff copy next to every woff2. Every browser and Android WebView this app supports reads woff2, so the woff copies are dropped.
+const woff2Only = {
+  name: "woff2-only",
+  enforce: "pre" as const,
+  transform(code: string, id: string) {
+    if (!/@fontsource\/.*\.css$/.test(id)) return null;
+    return { code: code.replace(/,\s*url\([^)]*\.woff\)\s*format\(['"]woff['"]\)/g, ""), map: null };
+  },
+};
+
 export default defineConfig({
   resolve: CAP ? { alias: { "virtual:pwa-register": new URL("./src/pwa-stub.ts", import.meta.url).pathname } } : undefined,
   base: CAP ? "/" : "/noor/",
@@ -40,6 +50,7 @@ export default defineConfig({
   plugins: [
     react(),
     preloadQuranFont,
+    woff2Only,
     tailwindcss(),
     ...(CAP ? [] : [VitePWA({
       registerType: "autoUpdate",
