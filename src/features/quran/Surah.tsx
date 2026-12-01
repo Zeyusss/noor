@@ -10,7 +10,7 @@ import { usePlayer } from "./player";
 import { favorites, useFavorites } from "./favorites";
 import MiniPlayer from "./MiniPlayer";
 import { makeStore } from "../../shared/lib/store";
-import { IconBookmarkFill, IconPlay, IconCheck, IconLoop } from "../../shared/components/Icons";
+import { IconBookmarkFill, IconPlay, IconCheck } from "../../shared/components/Icons";
 import MemorizePanel from "./MemorizePanel";
 import { memorized, useMemorized } from "./memorized";
 import { TranslationPicker, ReciterPicker } from "./EditionPickers";
@@ -146,18 +146,19 @@ function Reader({ n }: { n: number }) {
             className="hbtn"><Gear /></button>
         </div>
         {ready && <p className="mt-2 text-xs text-muted">{info}</p>}
-        {ready && (
-          <button onClick={() => { setMemo((v) => !v); if (memo) setHide(false); }} aria-expanded={memo}
-            className={`mx-auto mt-2 inline-flex items-center gap-1.5 rounded-full border min-h-11 px-4 py-1.5 text-sm font-semibold ${memo ? "border-brown bg-brown text-white" : "border-gold/40 text-brown"}`}>
-            <IconLoop className="size-4" />{t("memTitle")}
-          </button>
-        )}
-        {ready && !memo && (
-          <button onClick={() => mushafMode.set(!mushaf)} aria-pressed={mushaf}
-            className={`mx-1 mt-2 inline-flex items-center gap-1.5 rounded-full border min-h-11 px-4 py-1.5 text-sm font-semibold ${mushaf ? "border-brown bg-brown text-white" : "border-gold/40 text-brown"}`}>
-            {lang === "ar" ? "وضع المصحف" : "Mushaf mode"}
-          </button>
-        )}
+        {ready && (() => {
+          const mode = memo ? "memo" : mushaf ? "mushaf" : "normal";
+          const pick = (m: string) => { if (m === mode) return; if (memo) setHide(false); setMemo(m === "memo"); mushafMode.set(m === "mushaf"); setShownAyah(null); };
+          const opts: [string, string][] = [["normal", lang === "ar" ? "عادي" : "Normal"], ["mushaf", lang === "ar" ? "مصحف" : "Mushaf"], ["memo", lang === "ar" ? "حفظ" : "Memorize"]];
+          return (
+            <div role="radiogroup" aria-label={lang === "ar" ? "وضع القراءة" : "Reading mode"} className="mx-auto mt-3 flex max-w-xs gap-1 rounded-full border border-gold/40 bg-beige p-1">
+              {opts.map(([k, label]) => (
+                <button key={k} type="button" role="radio" aria-checked={mode === k} onClick={() => pick(k)}
+                  className={`min-h-11 flex-1 rounded-full px-2 text-sm font-bold transition-colors ${mode === k ? "bg-brown text-white shadow-sm" : "text-brown"}`}>{label}</button>
+              ))}
+            </div>
+          );
+        })()}
         {panel && (
           <div className="card mx-1 mt-3 space-y-3 p-4 text-start">
             <TranslationPicker />
