@@ -95,7 +95,7 @@ function Reader({ n }: { n: number }) {
   const player = usePlayer();
   const favs = useFavorites();
   useEffect(() => { player.prepare(n); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [n, settings.get().reciter.id]);
-  const here = player.surah?.number === n;
+  const here = player.surah?.number === n && !player.full;
   // follow the ayah that is playing
   useEffect(() => {
     if (!here || !player.playing) return;
