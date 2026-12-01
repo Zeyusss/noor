@@ -5,6 +5,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigat
 import TabBar from "./shared/components/TabBar";
 import PrayerAlert from "./features/prayer/PrayerAlert";
 import { NativeAlertSync } from "./features/prayer/NativeAlerts";
+import { WidgetSync } from "./features/widget/WidgetSync";
 import Home from "./features/home/Home";
 
 // Only Home is in the first download. Every other screen is its own small file, fetched the first time it is opened.
@@ -59,6 +60,7 @@ function Shell() {
       <Suspense fallback={<div role="status" aria-busy="true" className="flex-1" />}><Outlet /></Suspense>
       <PrayerAlert />
       <NativeAlertSync />
+      <WidgetSync />
       <BackHandler />
       {tabPaths.includes(pathname) && <TabBar />}
     </div>
