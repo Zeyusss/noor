@@ -69,6 +69,7 @@ export const quranService = {
   getTranslation: (n: number, edition = "en.sahih") => cached<SurahContent>(`/surah/${n}/${edition}`),
   // choices for the pickers
   listTranslations: () => cached<EditionMeta[]>("/edition?format=text&type=translation"),
+  listFullReciters: () => cached<EditionMeta[]>("/edition?format=audio&language=ar"),
   listReciters: () => cached<EditionMeta[]>("/edition?format=audio&type=versebyverse"),
   // search: Arabic words go against the plain (no marks) text, anything else against the chosen translation
   async search(word: string, edition: string, signal?: AbortSignal): Promise<SearchHit[]> {
