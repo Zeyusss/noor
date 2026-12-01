@@ -16,6 +16,7 @@ import { TranslationPicker, ReciterPicker } from "./EditionPickers";
 import { shareAyahCard, shareWithTranslation } from "./shareCard";
 import { TajweedText, TajweedLegend, tajweedOn } from "./tajweed";
 import { useSettings, settings, FONT_STEPS } from "../settings/settings";
+import { ayahCount } from "../../shared/lib/plural";
 
 // The translation is optional: if it cannot be loaded (for example offline and not downloaded), the Arabic still opens.
 async function load(n: number, translation: string | null) {
@@ -124,8 +125,8 @@ function Reader({ n }: { n: number }) {
   const info = useMemo(() => {
     if (!ready) return "";
     const kind = ready.ar.revelationType === "Meccan" ? t("meccan") : t("medinan");
-    return `${t("juzLabel")} ${ready.ar.ayahs[0].juz} | ${ready.ar.numberOfAyahs} ${t("versesWord")} | ${kind}`;
-  }, [ready, t]);
+    return `${t("juzLabel")} ${ready.ar.ayahs[0].juz} | ${ayahCount(ready.ar.numberOfAyahs, lang)} | ${kind}`;
+  }, [ready, t, lang]);
 
   return (
     <main className="flex min-h-full flex-1 flex-col">
