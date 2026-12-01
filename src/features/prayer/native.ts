@@ -63,7 +63,7 @@ export async function syncAlerts(): Promise<number> {
   if (!isNative) return 0;
   const { LN } = await plugin(), p = normPrefs(nativePrefs.get());
   // alerts made by earlier test builds went through the notification system; clear any that are left
-  try { const pending = await LN.getPending(); if (pending.notifications.length) await LN.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) }); } catch { /* nothing pending */ }
+  try { const pending = (await LN.getPending()).notifications.filter((n) => n.id < 1900000000); if (pending.length) await LN.cancel({ notifications: pending.map((n) => ({ id: n.id })) }); } catch { /* nothing pending */ }
   const s = prayerStore.get();
   if (!p.on || !s.loc) { await Native.cancelAll().catch(() => {}); return 0; }
   const st = await permissionState();
