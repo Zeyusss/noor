@@ -46,6 +46,13 @@ export default function Qibla() {
   }
   const heading = raw === null ? 0 : unwrapped.current;
   const ready = loc.status === "ready" ? loc : null;
+  const live = compass.status === "live" && raw !== null && !!ready;
+  const diff = live && ready ? ((ready.qibla - raw! + 540) % 360) - 180 : null; // + means turn right
+  const aligned = diff !== null && Math.abs(diff) <= 3;
+  const wasAligned = useRef(false);
+  useEffect(() => { if (aligned && !wasAligned.current) navigator.vibrate?.(40); wasAligned.current = aligned; }, [aligned]);
+  const ar = lang === "ar";
+  const nf = (n: number) => Math.round(n).toLocaleString(ar ? "ar-EG" : "en-US", { useGrouping: false });
 
   return (
     <main className="flex-1 pb-6">
@@ -65,7 +72,7 @@ export default function Qibla() {
       )}
 
       <section className="px-6">
-        <CompassDial heading={heading} qibla={ready?.qibla ?? 0} labels={lang === "ar" ? ["شمال", "شرق", "جنوب", "غرب"] : ["N", "E", "S", "W"]} />
+        <CompassDial aligned={aligned} heading={heading} qibla={ready?.qibla ?? 0} labels={lang === "ar" ? ["شمال", "شرق", "جنوب", "غرب"] : ["N", "E", "S", "W"]} />
       </section>
 
       {ready && (
@@ -88,7 +95,25 @@ export default function Qibla() {
             {compass.status === "denied" && (<><p className="mb-3 text-ink">{t("compassDenied")}</p><button onClick={compass.start} className="rounded-full bg-brown px-6 py-2 text-white">{t("retry")}</button></>)}
             {compass.status === "unsupported" && (<><p className="mb-3 text-ink">{t("compassUnsupported")}</p><button onClick={compass.start} className="rounded-full bg-brown px-6 py-2 text-white">{t("retry")}</button></>)}
             {compass.status === "idle" && <p className="text-muted">{t("compassNeeds")}</p>}
-            {compass.status === "live" && <p className="text-muted">{t("faceHint")}</p>}
+            {compass.status === "live" && diff !== null && (
+              <div>
+                <p className={`text-base font-bold ${aligned ? "text-green" : "text-ink"}`}>
+                  {aligned ? (ar ? "✓ أنت في اتجاه القبلة" : "✓ You are facing the Qibla")
+                    : diff > 0 ? (ar ? `لف يمينًا ${nf(diff)}°` : `Turn right ${nf(diff)}°`) : (ar ? `لف يسارًا ${nf(-diff)}°` : `Turn left ${nf(-diff)}°`)}
+                </p>
+                <p className="mt-1 text-xs text-muted" dir="ltr">{ar ? "اتجاه الموبايل" : "Phone heading"} {nf(raw!)}° · {ar ? "القبلة" : "Qibla"} {nf(ready!.qibla)}°</p>
+              </div>
+            )}
+          </div>
+
+          <div className="card mx-4 mt-3 p-4 text-sm">
+            <h2 className="mb-2 font-bold text-brown">{ar ? "إزاي تستخدم البوصلة" : "How to use the compass"}</h2>
+            <ul className="space-y-1.5 text-xs leading-relaxed text-ink">
+              <li>{ar ? "١. امسك الموبايل مسطّح (أفقي) وبعيد عن المعادن والمغناطيس والكفر المغناطيسي." : "1. Hold the phone flat and away from metal, magnets and magnetic cases."}</li>
+              <li>{ar ? "٢. المثلث الثابت فوق هو اتجاه أعلى الموبايل. لف لحد ما علامة الكعبة (المربع الغامق) تبقى تحته." : "2. The fixed triangle on top is where the phone points. Turn until the Kaaba mark (dark square) sits under it."}</li>
+              <li>{ar ? "٣. لما تبقى في الاتجاه الصح الإطار يبقى أخضر والموبايل يهتز هزّة خفيفة." : "3. When you face the right way the ring turns green and the phone buzzes briefly."}</li>
+              <li>{ar ? "٤. لو الاتجاه مش دقيق: حرّك الموبايل على شكل رقم ٨ في الهوا كذا مرة لمعايرة الحساس." : "4. If it seems off, move the phone in a figure 8 in the air a few times to calibrate the sensor."}</li>
+            </ul>
           </div>
         </>
       )}
