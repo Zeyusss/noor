@@ -28,6 +28,7 @@ export default function MiniPlayer() {
   const pill = "inline-flex min-h-11 min-w-16 items-center justify-center gap-1.5 rounded-full border px-3 text-sm font-bold";
   return (
     <div className="sticky bottom-0 z-20 mt-auto border-t border-gold/40 bg-card pb-[max(env(safe-area-inset-bottom),6px)] shadow-[0_-6px_18px_rgba(80,52,20,0.12)]" role="region" aria-label="player">
+      <span className="sr-only" role="status" aria-live="polite">{p.error ? t("audioError") : `${p.playing ? (ar ? "قيد التشغيل" : "Playing") : (ar ? "متوقف مؤقتًا" : "Paused")}: ${p.surah.name}`}</span>
       <div className="h-1 bg-gold/20" aria-hidden><div className="h-full bg-gold-dark transition-[width]" style={{ width: `${pct}%` }} /></div>
       {open && (
         <div className="flex flex-wrap items-center justify-center gap-2 px-4 pt-2">
