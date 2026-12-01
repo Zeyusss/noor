@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { CalculationMethod, CalculationParameters, Coordinates, HighLatitudeRule, Madhab, PrayerTimes } from "adhan";
 
-// Prayer times come from the free Aladhan API. Times are for display only: there are no alarms.
+// Prayer times are calculated on the device with adhan-js (MIT, github.com/batoulapps/adhan-js): no request, works offline,
+// and the location never leaves the phone. Times can differ from other sources by a minute or two; check with the local mosque.
 export const METHODS = [
   { id: 5, ar: "الهيئة المصرية العامة للمساحة", en: "Egyptian General Authority of Survey" },
   { id: 4, ar: "جامعة أم القرى، مكة المكرمة", en: "Umm Al-Qura University, Makkah" },
@@ -13,7 +15,7 @@ export const METHODS = [
 export const PRAYERS = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"] as const;
 export type PrayerName = (typeof PRAYERS)[number];
 export interface Day { timings: Record<PrayerName, string>; hijri: { day: string; month: { ar: string; en: string }; year: string }; tz: string }
-export interface Loc { lat: number; lon: number; city?: string | null }
+export interface Loc { lat: number; lon: number; city?: string | null; tz?: string }
 interface Store { loc: Loc | null; method: number; school: 0 | 1; adj: -1 | 0 | 1; days: Record<string, Day> } // days keyed "lat,lon,method,DD-MM-YYYY"
 
 const KEY = "qk.prayer";
@@ -48,20 +50,49 @@ export function usePrayerStore() {
 
 const r2 = (n: number) => n.toFixed(2);
 // the Asr school and the Hijri adjustment are part of the key, so changing them never shows stale times
-export const dayKey = (loc: Loc, method: number, ddmmyyyy: string) => `${r2(loc.lat)},${r2(loc.lon)},${method}${store.school ? ",s1" : ""}${store.adj ? `,a${store.adj}` : ""},${ddmmyyyy}`;
+export const dayKey = (loc: Loc, method: number, ddmmyyyy: string) => `L${r2(loc.lat)},${r2(loc.lon)},${method}${store.school ? ",s1" : ""}${store.adj ? `,a${store.adj}` : ""},${ddmmyyyy}`;
 export function ddmmyyyy(offsetDays = 0): string {
   const d = new Date(); d.setDate(d.getDate() + offsetDays);
   return `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}`;
 }
 
-export async function fetchDay(loc: Loc, method: number, date: string, signal?: AbortSignal): Promise<Day> {
-  const res = await fetch(`https://api.aladhan.com/v1/timings/${date}?latitude=${loc.lat}&longitude=${loc.lon}&method=${method}&school=${store.school}&adjustment=${store.adj}`, { signal });
-  const json = await res.json();
-  if (!res.ok || json.code !== 200) throw new Error("prayer");
-  const t = json.data.timings as Record<string, string>;
-  const timings = Object.fromEntries(PRAYERS.map((p) => [p, /\d{1,2}:\d{2}/.exec(t[p])?.[0] ?? ""])) as Record<PrayerName, string>;
-  const h = json.data.date.hijri;
-  const day: Day = { timings, hijri: { day: h.day, month: h.month, year: h.year }, tz: json.data.meta.timezone };
+// The same method numbers as before (Aladhan ids), mapped to the adhan-js calculation parameters
+function params(method: number): CalculationParameters {
+  switch (method) {
+    case 4: return CalculationMethod.UmmAlQura();
+    case 3: return CalculationMethod.MuslimWorldLeague();
+    case 1: return CalculationMethod.Karachi();
+    case 2: return CalculationMethod.NorthAmerica();
+    case 13: return CalculationMethod.Turkey();
+    case 8: { const p = CalculationMethod.Other(); p.fajrAngle = 19.5; p.ishaInterval = 90; return p; } // Gulf region
+    default: return CalculationMethod.Egyptian();
+  }
+}
+const hhmm = (d: Date, tz: string) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(d).replace(/^24/, "00");
+const deviceTz = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+/** Compute one day on the device. `date` is DD-MM-YYYY. */
+export function computeDay(loc: Loc, method: number, date: string, school: 0 | 1 = store.school, adj: number = store.adj): Day {
+  const [dd, mm, yy] = date.split("-").map(Number);
+  const tz = loc.tz || deviceTz();
+  const coords = new Coordinates(loc.lat, loc.lon);
+  const p = params(method);
+  p.madhab = school ? Madhab.Hanafi : Madhab.Shafi;
+  if (Math.abs(loc.lat) > 48) p.highLatitudeRule = HighLatitudeRule.recommended(coords);
+  const t = new PrayerTimes(coords, new Date(yy, mm - 1, dd, 12), p);
+  const at = { Fajr: t.fajr, Sunrise: t.sunrise, Dhuhr: t.dhuhr, Asr: t.asr, Maghrib: t.maghrib, Isha: t.isha };
+  const timings = Object.fromEntries(PRAYERS.map((n) => [n, hhmm(at[n], tz)])) as Record<PrayerName, string>;
+  const h = (lang: string) => new Intl.DateTimeFormat(`${lang}-u-ca-islamic-umalqura-nu-latn`, { day: "numeric", month: "long", year: "numeric" });
+  const when = new Date(yy, mm - 1, dd + adj, 12);
+  const part = (lang: string, k: string) => h(lang).formatToParts(when).find((x) => x.type === k)?.value ?? "";
+  const hd = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", year: "numeric" }).formatToParts(when);
+  const hijri = { day: hd.find((x) => x.type === "day")!.value, month: { ar: part("ar", "month"), en: part("en", "month") }, year: (hd.find((x) => x.type === "year")?.value ?? "").replace(/\D/g, "") };
+  return { timings, hijri, tz };
+}
+
+// Kept async so every screen that waited for the old network call works unchanged. It never touches the network now.
+export async function fetchDay(loc: Loc, method: number, date: string, _signal?: AbortSignal): Promise<Day> {
+  const day = computeDay(loc, method, date);
   prayerStore.putDay(dayKey(loc, method, date), day);
   return day;
 }
