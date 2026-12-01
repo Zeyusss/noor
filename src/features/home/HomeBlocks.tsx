@@ -199,7 +199,7 @@ export function KhatmaCard() {
       <div className="mt-3 grid grid-cols-[3fr_2fr] gap-2">
         <Link to={go} className="flex min-h-12 flex-col items-center justify-center rounded-full bg-brown px-3 py-1.5 text-white">
           <span className="text-sm font-bold leading-5">{inside && lr ? L("كمّل القراءة", "Continue reading") : L("افتح ورد اليوم", "Open today's reading")}</span>
-          {inside && lr && <span className="max-w-full truncate text-[11px] leading-4 opacity-80">{name(lr.surah)} · {L("آية", "ayah")} {nf(lr.ayah)}</span>}
+          {inside && lr && <span className="max-w-full text-[11px] leading-4 opacity-80">{name(lr.surah)} · {L("آية", "ayah")} {nf(lr.ayah)}</span>}
         </Link>
         <button type="button" onClick={() => khatma.set({ ...plan, done: done ? plan.done.filter((x) => x !== di) : [...plan.done, di] })} className="min-h-12 rounded-full border-[1.5px] border-brown px-2 text-sm font-bold text-brown">{done ? L("تراجع", "Undo") : L("خلّصت اليوم", "Done today")}</button>
       </div>
