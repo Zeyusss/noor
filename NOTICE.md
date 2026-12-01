@@ -1,9 +1,9 @@
 # Notices and credits
 
-The MIT license in `LICENSE` covers the code and the original artwork in this
-repository: the lattice pattern, the star emblem and the icons are SVG paths
-drawn for this project. Everything below belongs to other people and keeps its
-own terms.
+The code and the original artwork in this repository (the lattice pattern, the
+star emblem and the icons, which are SVG paths drawn for this project) are
+All rights reserved, Copyright (c) 2026 Zeyad Mohamed. See `LICENSE`. Everything
+below belongs to other people and keeps its own terms.
 
 ## Quran text, translations, tafsir and audio (loaded at run time)
 
@@ -17,6 +17,29 @@ None of this is stored in the repository. The app asks for it when you read.
   project does not host or redistribute them.
 - Please read the terms on those sites before you fork this project and send
   real traffic to their servers.
+
+## Adhan sounds (Android app, files in `public/adhan/`)
+
+All five adhan recordings come from Wikimedia Commons. Only the loudness was
+levelled and the files were compressed (Ogg Vorbis) to save space. The files
+keep the license of their source; for CC BY and CC BY-SA that means the
+credit below must stay, and the CC BY-SA recordings stay under CC BY-SA.
+
+- `muezzin1.ogg`: "Beautiful adhan", by Adam-synagda. CC0.
+  <https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg>
+- `muezzin2.ogg`: "Azan", by Andrewler. CC BY-SA 4.0.
+  <https://commons.wikimedia.org/wiki/File:Azan.ogg>
+- `muezzin3.ogg`: "The Adhan - Muslim Call to Prayer - Aaqib Azeez", uploaded by
+  Atcovi. CC BY-SA 4.0.
+  <https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3>
+- `haram.ogg`: "Adhan, Great Mosque of Mecca - Jan 21, 2013", uploaded by Seyfula
+  Islam. CC BY 3.0. It is a re-upload from YouTube and the rights of the
+  original recording are not verified.
+  <https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm>
+- `fajr.ogg`: "Eid al-Fitr Fajr azan at Malmö Mosque - 19 August 2012", by the
+  Islamic Center Malmö (Besim Azemi). CC BY 3.0.
+  <https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm>
+- `chime.ogg`: a short tone made for this project.
 
 ## Adhkar and tasbih phrases
 
