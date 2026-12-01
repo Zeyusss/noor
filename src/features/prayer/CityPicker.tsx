@@ -38,7 +38,7 @@ export default function CityPicker({ onDone, tone = "card", compact = false }: {
         </ul>
       )}
       {!shown && (
-        <div className={compact ? "-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1" : "mt-3 flex flex-wrap gap-1.5"}>
+        <div className={compact ? "mt-3 flex flex-wrap gap-1.5" : "mt-3 flex flex-wrap gap-1.5"}>
           {EGYPT.map((c) => <button key={c.sub} onClick={() => pick(c)} className={`min-h-11 rounded-full px-4 py-1.5 text-sm ${compact ? "shrink-0" : ""} ${chip}`}>{lang === "ar" ? c.name : c.sub}</button>)}
         </div>
       )}
