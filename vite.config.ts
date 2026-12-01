@@ -2,6 +2,10 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { readFileSync } from "node:fs";
+
+// The version shown in More comes from package.json, so it always matches the build.
+const APP_VERSION: string = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
 
 // index.html is the only precached file without a hash in its name. GitHub Pages lets browsers keep it for 10 minutes,
 // so a new service worker could precache the OLD index.html from the HTTP cache. A per-build query string makes
@@ -36,6 +40,7 @@ const woff2Only = {
 };
 
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
   resolve: CAP ? { alias: { "virtual:pwa-register": new URL("./src/pwa-stub.ts", import.meta.url).pathname } } : undefined,
   base: CAP ? "/" : "/noor/",
   build: {
