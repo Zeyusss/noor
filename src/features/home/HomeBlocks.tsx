@@ -68,13 +68,17 @@ export function NextPrayerHero() {
   const nextAt = now + left;
   const pct = Math.min(100, Math.max(0, ((now - prevAt) / (nextAt - prevAt)) * 100));
   return (
+    <>
+    {/* Spoken once per prayer (and once in the last minute), not every second: the visible countdown is a silent timer */}
+    <span className="sr-only" role="status" aria-live="polite">{left <= 60 ? L(`باقي أقل من دقيقة على ${NAMES[nextP][0]}`, `Less than a minute until ${NAMES[nextP][1]}`) : L(`الصلاة القادمة ${NAMES[nextP][0]} الساعة ${fmtTime(nextTime, lang)}`, `Next prayer ${NAMES[nextP][1]} at ${fmtTime(nextTime, lang)}`)}</span>
     <Link to="/prayer" className="hero" aria-label={L("الصلاة القادمة", "Next prayer")}>
       <span className="h-label block">{L("الصلاة القادمة", "Next prayer")}{!hit ? L(" · غدًا", " · tomorrow") : ""}{s.loc?.city ? ` · ${cityLabel(s.loc, lang)}` : ""}</span>
       <span className="h-name block">{L(...NAMES[nextP])}</span>
       <span className="h-time block">{fmtTime(nextTime, lang)}</span>
-      <span className="h-cd" role="timer">{L("باقي", "in")} <span dir="ltr" className="tabular-nums" style={{ unicodeBidi: "isolate" }}>{fmtClock(left, lang)}</span></span>
+      <span className="h-cd" role="timer" aria-live="off">{L("باقي", "in")} <span dir="ltr" className="tabular-nums" style={{ unicodeBidi: "isolate" }}>{fmtClock(left, lang)}</span></span>
       <span className="h-prog block"><span style={{ width: `${pct}%` }} /></span>
     </Link>
+    </>
   );
 }
 
