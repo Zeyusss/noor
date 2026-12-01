@@ -29,7 +29,7 @@ export default function Help() {
   const inner = (r: (typeof rows)[number]) => (
     <>
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-beige text-brown"><r.Icon /></span>
-      <span className="min-w-0 flex-1"><span className="block font-bold text-ink">{r.title}</span><span className="block truncate text-xs text-muted" dir="ltr" style={{ textAlign: "start" }}>{r.sub}</span></span>
+      <span className="min-w-0 flex-1"><span className="block font-bold text-ink">{r.title}</span><span className="block text-xs text-muted" dir="ltr" style={{ textAlign: "start" }}>{r.sub}</span></span>
       <IconChevron className={`size-5 text-gold-dark ${r.expanded ? "-rotate-90" : lang === "en" ? "rotate-180" : ""}`} />
     </>
   );
