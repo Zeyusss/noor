@@ -9,6 +9,7 @@ import { offline } from "../downloads/offline";
 import CityPicker from "../prayer/CityPicker";
 import { hadj } from "./lib/hijri";
 import { field, btn } from "./ui";
+import { tajweedOn } from "../quran/tajweed";
 import { themeMode, setTheme, type ThemeMode } from "../../shared/lib/theme";
 
 export function MoreSettings() {
@@ -17,6 +18,7 @@ export function MoreSettings() {
   const [pickCity, setPickCity] = useState(false);
   const adj = hadj.use();
   const mode = themeMode.use();
+  const tj = tajweedOn.use();
   const [dl, setDl] = useState<{ i: number; fail: number; run: boolean } | null>(null);
   async function downloadAll() {
     setDl({ i: 0, fail: 0, run: true });
@@ -47,6 +49,12 @@ export function MoreSettings() {
           <p className="text-sm text-muted">{ps.loc ? (ps.loc.city ?? `${ps.loc.lat.toFixed(2)}, ${ps.loc.lon.toFixed(2)}`) : L("لسه ماتحددتش", "Not set yet")}</p>
           <button onClick={() => setPickCity((v) => !v)} className={`${btn} mt-3`}>{L("تغيير المدينة", "Change city")}</button>
           {pickCity && <div className="mt-3"><CityPicker onDone={() => setPickCity(false)} /></div>}
+        </div>
+        <div className="card p-4">
+          <button role="switch" aria-checked={tj} onClick={() => tajweedOn.set(!tj)} className="flex min-h-11 w-full items-center justify-between gap-3 text-start">
+            <span><span className="block text-sm font-semibold text-ink">{L("ألوان التجويد", "Tajweed colours")}</span><span className="block text-xs text-muted">{L("تلوين أحكام التلاوة في صفحة السورة", "Colour the recitation rules in the surah page")}</span></span>
+            <span aria-hidden className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${tj ? "bg-brown" : "bg-beige"}`}><span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${tj ? "start-[22px]" : "start-0.5"}`} /></span>
+          </button>
         </div>
         <label className="block text-sm font-semibold text-ink">{L("طريقة الحساب", "Calculation method")}
           <select className={field} value={ps.method} onChange={(e) => prayerStore.setMethod(Number(e.target.value))}>{METHODS.map((m) => <option key={m.id} value={m.id}>{lang === "ar" ? m.ar : m.en}</option>)}</select>
