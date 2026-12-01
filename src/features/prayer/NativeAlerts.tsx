@@ -4,7 +4,7 @@ import { btn } from "../more/ui";
 import { Collapsible, Row, Section, Switch } from "../more/settingsUi";
 import { FIVE } from "./log";
 import { usePrayerStore } from "./prayer";
-import { askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, type AlertSound } from "./native";
+import { openAppSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, type AlertSound } from "./native";
 
 /** Keeps the phone's scheduled alerts in step with the saved place, method and choices. Renders nothing. */
 export function NativeAlertSync() {
@@ -71,6 +71,7 @@ export default function NativeAlerts() {
   const sectionTitle = L("الأذان والتنبيهات", "Adhan and alerts");
   return (
     <Section title={sectionTitle} hint={L("بيشتغل والتطبيق مقفول. المواقيت بتتسجّل في منبّه أندرويد لمدة 30 يوم وبتتجدد كل ما تفتح التطبيق.", "Works when the app is closed. Times are set in Android's alarm system for 30 days and refresh each time you open the app.")}>
+      {st && st.notifications === "denied" && <Row><p className="text-xs text-[#7a4a10]">{L("الإشعارات مقفولة للتطبيق، فالأذان مش هيرن.", "Notifications are off for the app, so the adhan will not ring.")}</p><button type="button" onClick={() => openAppSettings()} className={`${btn} mt-2`}>{L("افتح إعدادات التطبيق", "Open app settings")}</button></Row>}
       {!ps.loc && <Row><p className="text-xs text-brown">{L("اختار مدينتك الأول من فوق.", "Choose your city first (above).")}</p></Row>}
       {sw(p.on, L("تفعيل تنبيهات الصلاة", "Prayer alerts"), toggleMain)}
       {p.on && (
