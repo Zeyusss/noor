@@ -4,6 +4,8 @@ import { useAsync } from "../../shared/hooks/useAsync";
 import AsyncView from "../../shared/components/AsyncView";
 import Emblem from "../../shared/components/Emblem";
 import { IconBook, IconHeadphones, IconHeart, IconLibrary, IconBookmark, IconCheck, OpenQuran } from "../../shared/components/Icons";
+import { shareAyahCard } from "../quran/shareCard";
+import { useState } from "react";
 import { useI18n } from "../../shared/i18n/index";
 import { hadj, hijriLabel } from "../more/lib/hijri";
 import { memorized, useMemorized } from "../quran/memorized";
@@ -21,8 +23,9 @@ function dailyAyahNumber() {
 }
 
 function VerseOfDay() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [state, retry] = useAsync(() => ayahService.getAyah(dailyAyahNumber()), []);
+  const [busy, setBusy] = useState(false); const [msg, setMsg] = useState("");
   return (
     <section className="card mx-4 border-gold/60 p-4 text-center" style={{ borderColor: "color-mix(in srgb, var(--gold) 60%, transparent)" }}>
       <h2 className="mb-2 text-sm font-semibold text-brown">{t("verseOfDay")}</h2>
@@ -31,6 +34,9 @@ function VerseOfDay() {
           <>
             <p lang="ar" dir="rtl" className="quran-text text-[22px] leading-[2.1] text-ink">{a.text}</p>
             <p className="mt-2 text-xs text-muted">{a.surah.name} · {t("ayahWord")} {a.numberInSurah}</p>
+            <button disabled={busy} onClick={async () => { setBusy(true); try { const r = await shareAyahCard({ text: a.text, surahName: a.surah.name, ayah: a.numberInSurah }); setMsg(r === "downloaded" ? (lang === "ar" ? "تم تنزيل الصورة" : "Image downloaded") : ""); } catch { setMsg(lang === "ar" ? "تعذّر عمل الصورة، حاول تاني" : "Could not make the image"); } setBusy(false); setTimeout(() => setMsg(""), 2500); }}
+              className="mt-1 min-h-11 rounded-full border border-gold/40 px-4 text-xs font-bold text-brown disabled:opacity-50">{lang === "ar" ? "مشاركة كصورة" : "Share as image"}</button>
+            {msg && <p role="status" className="text-xs text-muted">{msg}</p>}
           </>
         )}
       </AsyncView>
