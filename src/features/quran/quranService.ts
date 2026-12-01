@@ -71,6 +71,7 @@ export const quranService = {
 export interface AyahWithSurah extends Ayah { surah: SurahMeta }
 export const ayahService = {
   getAyah: (global: number) => cached<AyahWithSurah>(`/ayah/${global}/quran-uthmani`),
+  getAyahIn: (global: number, edition: string) => cached<AyahWithSurah>(`/ayah/${global}/${edition}`),
   getAyahRef: (surah: number, ayah: number) => cached<AyahWithSurah>(`/ayah/${surah}:${ayah}/quran-uthmani`),
 };
 
