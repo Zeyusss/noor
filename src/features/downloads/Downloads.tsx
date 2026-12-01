@@ -65,7 +65,7 @@ export default function Downloads() {
                   className="w-full rounded-xl border border-gold/40 bg-card px-3 py-2.5 text-ink">
                   {all.map((s) => <option key={s.number} value={s.number}>{s.number}. {lang === "ar" ? s.name : s.englishName}</option>)}
                 </select>
-                <p className="mt-2 text-xs text-muted">{t("dlUses")}: {currentEdition("text").name || t("noTranslation")} · {currentEdition("audio").name} · {currentEdition("full").name}</p>
+                <p className="mt-2 text-xs text-muted">{t("dlUses")} <bdi>{currentEdition("text").name || t("noTranslation")}</bdi> · <bdi>{[...new Set([currentEdition("audio").name, currentEdition("full").name])].join(" · ")}</bdi></p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   {(["text", "audio", "full"] as const).map((k) => {
                     const id = idOfItem(meta.number, k, currentEdition(k).id); const have = items.some((i) => i.id === id); const job = jobs[id];
