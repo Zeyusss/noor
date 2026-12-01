@@ -100,9 +100,9 @@ export default function Qibla() {
               <div>
                 <p className={`text-base font-bold ${aligned ? "text-green" : "text-ink"}`}>
                   {aligned ? (ar ? "✓ أنت في اتجاه القبلة" : "✓ You are facing the Qibla")
-                    : diff > 0 ? (ar ? `لف يمينًا ${nf(diff)}°` : `Turn right ${nf(diff)}°`) : (ar ? `لف يسارًا ${nf(-diff)}°` : `Turn left ${nf(-diff)}°`)}
+                    : diff > 0 ? (ar ? `أدر الهاتف يمينًا ${nf(diff)}°` : `Turn right ${nf(diff)}°`) : (ar ? `أدر الهاتف يسارًا ${nf(-diff)}°` : `Turn left ${nf(-diff)}°`)}
                 </p>
-                <p className="mt-1 text-xs text-muted" dir="ltr">{ar ? "اتجاه الموبايل" : "Phone heading"} {nf(raw!)}° · {ar ? "القبلة" : "Qibla"} {nf(ready!.qibla)}°</p>
+                <p className="mt-1 text-xs text-muted" dir="ltr">{ar ? "اتجاه الهاتف" : "Phone heading"} {nf(raw!)}° · {ar ? "القبلة" : "Qibla"} {nf(ready!.qibla)}°</p>
               </div>
             )}
           </div>
@@ -110,8 +110,8 @@ export default function Qibla() {
           <div className="card mx-4 mt-3 p-4 text-sm">
             <h2 className="mb-2 font-bold text-brown">{ar ? "كيف تستخدم البوصلة" : "How to use the compass"}</h2>
             <ul className="space-y-1.5 text-xs leading-relaxed text-ink">
-              <li>{ar ? "١. امسك الموبايل مسطّح (أفقي) وبعيد عن المعادن والمغناطيس والكفر المغناطيسي." : "1. Hold the phone flat and away from metal, magnets and magnetic cases."}</li>
-              <li>{ar ? "٢. المثلث الثابت فوق هو اتجاه أعلى الموبايل. لف لحد ما رسمة الكعبة تبقى تحته." : "2. The fixed triangle on top is where the phone points. Turn until the Kaaba icon sits under it."}</li>
+              <li>{ar ? "١. أمسك الهاتف مسطّحًا (أفقيًا) وبعيدًا عن المعادن والمغناطيس والغطاء المغناطيسي." : "1. Hold the phone flat and away from metal, magnets and magnetic cases."}</li>
+              <li>{ar ? "٢. المثلث الثابت في الأعلى يمثل اتجاه أعلى الهاتف. أدر الهاتف حتى تصبح رسمة الكعبة تحته." : "2. The fixed triangle on top is where the phone points. Turn until the Kaaba icon sits under it."}</li>
               <li>{ar ? "٣. عندما تكون في الاتجاه الصحيح يتحول الإطار إلى الأخضر ويهتز الهاتف اهتزازة خفيفة." : "3. When you face the right way the ring turns green and the phone buzzes briefly."}</li>
               <li>{ar ? "٤. إذا لم يكن الاتجاه دقيقًا: حرّك الهاتف في الهواء على شكل الرقم ٨ عدة مرات لمعايرة الحساس." : "4. If it seems off, move the phone in a figure 8 in the air a few times to calibrate the sensor."}</li>
             </ul>
