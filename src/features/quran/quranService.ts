@@ -47,6 +47,8 @@ function cached<T>(path: string): Promise<T> {
 
 export const quranService = {
   listSurahs: () => cached<SurahMeta[]>("/surah"),
+  // Tajweed edition: the same surah with rule markers. Only used to colour the default text, never shown by itself.
+  getTajweed: (n: number) => cached<SurahContent>(`/surah/${n}/quran-tajweed`),
   getArabic: (n: number) => cached<SurahContent>(`/surah/${n}/quran-uthmani`),
   // per-ayah audio: every ayah carries its own `audio` URL from the API
   getAudio: (n: number, edition = "ar.alafasy") => cached<SurahContent>(`/surah/${n}/${edition}`),
