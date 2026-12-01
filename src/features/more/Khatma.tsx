@@ -49,7 +49,7 @@ export function Khatma() {
             const selDay = sel !== null && sel >= 0 && sel < plan.days ? sel : di;
             const dayBtn = (k: number, big: boolean) => {
               const d = k >= 0 ? dayDate(plan, k) : null, ok = set.has(k), today = k === di, miss = k >= 0 && k < di && !ok, on = k === selDay;
-              const circle = ok ? "bg-brown text-white" : today ? "border-2 border-gold text-gold" : miss ? "bg-[#f4e3c8] font-bold text-[#a97c30]" : "bg-beige text-muted";
+              const circle = ok ? "bg-brown text-white" : today ? "border-2 border-gold text-gold-dark" : miss ? "bg-[#f4e3c8] font-bold text-gold-dark" : "bg-beige text-muted";
               if (!d) return <span key={k} className="flex-1" />;
               const wd = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en", { weekday: "short" }).format(d), dn = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en", { day: "numeric", month: "short" }).format(d);
               return (
@@ -98,7 +98,7 @@ export function Khatma() {
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted" aria-label={L("دليل الألوان", "Legend")}>
                     <span className="flex items-center gap-1"><i className="grid size-4 place-items-center rounded-full bg-brown text-[9px] text-white">✓</i>{L("خلّصته", "Done")}</span>
-                    <span className="flex items-center gap-1"><i className="grid size-4 place-items-center rounded-full bg-[#f4e3c8] text-[9px] font-bold text-[#a97c30]">!</i>{L("فاتك", "Missed")}</span>
+                    <span className="flex items-center gap-1"><i className="grid size-4 place-items-center rounded-full bg-[#f4e3c8] text-[9px] font-bold text-gold-dark">!</i>{L("فاتك", "Missed")}</span>
                     <span className="flex items-center gap-1"><i className="size-4 rounded-full border-2 border-gold" />{L("النهاردة", "Today")}</span>
                     <span className="flex items-center gap-1"><i className="size-4 rounded-full bg-beige" />{L("لسه", "Upcoming")}</span>
                   </div>
