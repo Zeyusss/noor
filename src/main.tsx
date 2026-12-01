@@ -8,6 +8,7 @@ import "@fontsource/amiri-quran/400.css";
 import { registerSW } from "virtual:pwa-register";
 import "./styles/index.css";
 import App from "./App";
+import ErrorBoundary from "./shared/components/ErrorBoundary";
 import { I18nProvider } from "./shared/i18n/index";
 import { PlayerProvider } from "./features/quran/player";
 import { initTheme } from "./shared/lib/theme";
@@ -15,7 +16,7 @@ import { initTheme } from "./shared/lib/theme";
 initTheme();
 
 createRoot(document.getElementById("root")!).render(
-  <StrictMode><I18nProvider><PlayerProvider><App /></PlayerProvider></I18nProvider></StrictMode>,
+  <StrictMode><ErrorBoundary home={false}><I18nProvider><PlayerProvider><App /></PlayerProvider></I18nProvider></ErrorBoundary></StrictMode>,
 );
 
 // Save the offline copy only after the first screen is up and the page has finished loading.
