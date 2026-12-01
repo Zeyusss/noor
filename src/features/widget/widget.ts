@@ -7,7 +7,7 @@ import { prayerInstants, prayerStore } from "../prayer/prayer";
 interface NoorWidgetPlugin {
   setData(o: { lang: string; city: string; prayers: { k: string; at: number }[]; duas: { day: number; text: string; ref: string }[] }): Promise<void>;
   setPlayback(o: { active: boolean; playing: boolean; title: string; artist: string }): Promise<void>;
-  pin(o: { kind: "main" | "strip" }): Promise<{ supported: boolean; requested: boolean }>;
+  pin(o: { kind: "main" | "strip" }): Promise<{ supported: boolean; requested: boolean; providers?: number }>;
 }
 const Native = registerPlugin<NoorWidgetPlugin>("NoorWidget");
 export const widgetAvailable = Capacitor.isNativePlatform();
