@@ -85,6 +85,10 @@ export default function Help() {
         <span>{lang === "ar" ? "سياسة الخصوصية" : "Privacy policy"}</span>
         <IconChevron className={`size-5 text-gold ${lang === "en" ? "rotate-180" : ""}`} />
       </Link>
+      <Link to="/sources" className="card mx-4 mt-3 flex min-h-11 items-center justify-between px-4 text-sm font-semibold text-brown">
+        <span>{lang === "ar" ? "المصادر والتراخيص" : "Sources and licences"}</span>
+        <IconChevron className={`size-5 text-gold ${lang === "en" ? "rotate-180" : ""}`} />
+      </Link>
     </main>
   );
 }
