@@ -1,5 +1,6 @@
 // Builds a story-size PNG card (9:16) for one ayah, in the app's night look: warm black, gold glow, large calligraphy. The ayah text, translation, surah name and
 // number are passed in from the API data already on screen; nothing is typed here. Everything is drawn on the phone, nothing is uploaded.
+import { Capacitor } from "@capacitor/core";
 import { makeStore } from "../../shared/lib/store";
 
 const W = 1080, BASE_H = 1920;
@@ -100,6 +101,17 @@ export async function shareAyahCard(input: CardInput): Promise<"shared" | "downl
   const blob = await renderCard(input);
   const name = `noor-ayah-${input.ayah}.png`;
   const file = new File([blob], name, { type: "image/png" });
+  // Inside the Android app the WebView has no file sharing, so the PNG is written to the app cache and handed to Android's own share sheet
+  // (that sheet is where "save" and every other choice live).
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const [{ Filesystem, Directory }, { Share }] = await Promise.all([import("@capacitor/filesystem"), import("@capacitor/share")]);
+      const data = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+      const w = await Filesystem.writeFile({ path: name, data, directory: Directory.Cache });
+      await Share.share({ files: [w.uri], dialogTitle: input.surahName });
+      return "shared";
+    } catch (e) { if (/cancel|dismiss/i.test(String((e as Error)?.message))) return "cancelled"; throw e; }
+  }
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file] }); return "shared"; }
     catch (e) { if ((e as DOMException).name === "AbortError") return "cancelled"; /* share failed: fall back to download */ }
