@@ -15,3 +15,7 @@ npm run build
 ```
 
 Pushing to `main` deploys to GitHub Pages through the workflow in `.github/workflows`.
+
+## License
+
+All rights reserved, Copyright (c) 2026 Zeyad Mohamed. See `LICENSE`. Third-party credits are in `NOTICE.md`.
