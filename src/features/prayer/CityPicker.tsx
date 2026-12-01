@@ -43,7 +43,7 @@ export default function CityPicker({ onDone, tone = "card", compact = false }: {
         </div>
       )}
       <button disabled={busy} onClick={() => { setBusy(true); setMsg(""); locateMe(lang).then(() => onDone?.()).catch((e) => setMsg(e.message === "denied" ? L("اتمنع إذن الموقع. اختار مدينتك من فوق.", "Location was denied. Pick your city above.") : L("تعذّر تحديد موقعك. اختار مدينتك من فوق.", "Could not get your location. Pick your city above."))).finally(() => setBusy(false)); }}
-        className="mt-3 block w-full text-center text-xs underline opacity-80 disabled:opacity-50">{busy ? L("جارٍ التحديد...", "Locating...") : L("أو استخدم موقعي الحالي (اختياري)", "Or use my current location (optional)")}</button>
+        className="mt-3 block min-h-11 w-full text-center text-xs underline opacity-80 disabled:opacity-50">{busy ? L("جارٍ التحديد...", "Locating...") : L("أو استخدم موقعي الحالي (اختياري)", "Or use my current location (optional)")}</button>
       {msg && <p role="alert" className="mt-1 text-center text-xs opacity-80">{msg}</p>}
     </div>
   );
