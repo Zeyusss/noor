@@ -10,7 +10,7 @@ export default function More() {
     [L("العبادة والأذكار", "Worship and remembrance"), [
       ["/more/adhkar", L("الأذكار", "Adhkar"), L("صباح ومساء ونوم وبعد الصلاة", "Morning, evening, sleep and after prayer"), "ذكر"],
       ["/more/tasbih", L("السبحة", "Tasbih"), L("عدّاد أذكار بتصفير وهزّة خفيفة", "Dhikr counter with a light buzz"), "سبح"],
-      ["/more/khatma", L("خطة الختمة", "Khatma plan"), L("اختم القرآن في المدة اللي تناسبك", "Finish the Quran in the time that suits you"), "ختم"],
+      ["/khatma", L("خطة الختمة", "Khatma plan"), L("اختم القرآن في المدة اللي تناسبك", "Finish the Quran in the time that suits you"), "ختم"],
       ["/more/qada", L("عدّاد القضاء", "Missed prayers counter"), L("صلوات فاتتك وبتقضيها", "Prayers you are making up"), "قضاء"],
       ["/more/names", L("أسماء الله الحسنى", "Names of Allah"), L("٩٩ اسم، واسم لكل يوم", "99 names, one for each day"), "٩٩"],
       ["/more/duas", L("أدعية من القرآن", "Quran supplications"), L(`${DUA_REFS.length} دعاء`, `${DUA_REFS.length} duas`), "دعاء"],
