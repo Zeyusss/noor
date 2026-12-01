@@ -10,6 +10,7 @@ writeFileSync(out + "surahs.json", JSON.stringify(load("surah")));
 writeFileSync(out + "layout.json", JSON.stringify({ juz: base.surahs.map((s) => s.ayahs.map((a) => a.juz)), page: base.surahs.map((s) => s.ayahs.map((a) => a.page)) }));
 // Each edition is saved as several small files (a group of whole surahs each, under 230 KB), so every file stays small enough to review and to commit.
 const LIMIT = 230 * 1024;
+const NOTICE = "Tanzil Quran Text. Copyright (C) 2007-2021 Tanzil Project. License: Creative Commons Attribution 3.0. Source: https://tanzil.net . Permission is granted to copy and distribute verbatim copies of this text, but CHANGING IT IS NOT ALLOWED. The source (Tanzil Project) must be clearly indicated with a link to tanzil.net, and this notice shall be reproduced in all files containing a substantial portion of the text. Full notice: NOTICE.txt";
 for (const id of ["quran-uthmani", "quran-tajweed", "ar.muyassar", "en.sahih"]) {
   const d = load(id), e = d.edition;
   const parts = []; let cur = { from: 0, text: [] }, size = 0;
@@ -19,6 +20,6 @@ for (const id of ["quran-uthmani", "quran-tajweed", "ar.muyassar", "en.sahih"]) 
     cur.text.push(text); size += n;
   });
   parts.push(cur);
-  parts.forEach((p, i) => writeFileSync(out + `${id}.${String(i).padStart(2, "0")}.json`, JSON.stringify(i === 0 ? { edition: { identifier: e.identifier, name: e.name, englishName: e.englishName }, ...p } : p)));
+  parts.forEach((p, i) => writeFileSync(out + `${id}.${String(i).padStart(2, "0")}.json`, JSON.stringify(i === 0 ? { edition: { identifier: e.identifier, name: e.name, englishName: e.englishName }, ...(id.startsWith("quran-") ? { notice: NOTICE } : {}), ...p } : p)));
 }
 writeFileSync(out + "asma.json", JSON.stringify(load("asma")));
