@@ -13,8 +13,8 @@ export function Qada() {
     <SubPage title={L("عدّاد القضاء", "Missed prayers counter")} sub={L("اكتب عدد الصلوات اللي عليك، وكل ما تقضي صلاة دوس \"قضيت\"", "Set how many you owe and tap \"Made up\" for each one")}>
       <ul className="mx-4 space-y-2">
         {FIVE.map((k) => (
-          <li key={k} className="card flex items-center gap-1.5 px-3 py-2">
-            <span className="w-14 shrink-0 font-bold text-ink">{L(...names[k])}</span>
+          <li key={k} className="card flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2 px-3 py-2">
+            <span className="min-w-14 shrink-0 font-bold text-ink">{L(...names[k])}</span>
             <button aria-label="-" onClick={() => set(k, (q[k] || 0) - 1)} className="size-11 shrink-0 rounded-full border border-line text-xl text-brown">−</button>
             <b className="counter-num min-w-10 flex-1 text-center text-2xl text-ink" dir="ltr">{q[k] || 0}</b>
             <button aria-label="+" onClick={() => set(k, (q[k] || 0) + 1)} className="size-11 shrink-0 rounded-full border border-line text-xl text-brown">+</button>
