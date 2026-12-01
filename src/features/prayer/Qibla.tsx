@@ -4,6 +4,7 @@ import { qiblaService } from "../quran/quranService";
 import { useCompass } from "./useCompass";
 import CompassDial from "./CompassDial";
 import CityPicker from "./CityPicker";
+import { cityLabel } from "./cities";
 import { usePrayerStore } from "./prayer";
 import { useI18n, type Key } from "../../shared/i18n/index";
 
@@ -33,7 +34,7 @@ export default function Qibla() {
     qiblaService.bearing(lat, lon).then((q) => live && setQibla(q));
     return () => { live = false; };
   }, [lat, lon]);
-  const loc: Loc = ps.loc ? (qibla === null ? { status: "loading" } : { status: "ready", lat: ps.loc.lat, lon: ps.loc.lon, qibla, city: ps.loc.city ?? null }) : { status: "none" };
+  const loc: Loc = ps.loc ? (qibla === null ? { status: "loading" } : { status: "ready", lat: ps.loc.lat, lon: ps.loc.lon, qibla, city: cityLabel(ps.loc, lang) }) : { status: "none" };
   const [change, setChange] = useState(false);
   const compass = useCompass();
   const unwrapped = useRef(0);
@@ -80,7 +81,7 @@ export default function Qibla() {
           <div className="mx-4 mt-5 grid grid-cols-2 gap-3">
             <div className="card p-3 text-center">
               <p className="text-xs text-muted">{t("dirCard")}</p>
-              <p className="text-xl font-bold text-ink" dir="ltr">{Math.round(ready.qibla)}°</p>
+              <p className="text-xl font-bold text-ink" dir="ltr">{nf(ready.qibla)}°</p>
               <p className="text-xs text-brown">{t(dirName(ready.qibla))}</p>
             </div>
             <div className="card p-3 text-center">
