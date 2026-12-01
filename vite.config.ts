@@ -27,7 +27,7 @@ export default defineConfig({
       registerType: "autoUpdate",
       injectRegister: false, // registered from main.tsx, a few seconds after the first screen, so the offline copy never competes with it
       manifest: {
-        name: "نور",
+        name: "نور · Noor",
         short_name: "نور",
         lang: "ar",
         dir: "rtl",
