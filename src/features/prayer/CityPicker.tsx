@@ -28,13 +28,13 @@ export default function CityPicker({ onDone, tone = "card", compact = false }: {
     <div className="text-start">
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L("ابحث عن مدينتك", "Search for your city")} aria-label={L("ابحث عن مدينتك", "Search for your city")}
         className={`w-full rounded-xl border px-3 py-2.5 ${field}`} />
-      {err && <p role="alert" className="mt-2 text-xs opacity-80">{L("البحث محتاج إنترنت. اختار من المدن تحت.", "Search needs internet. Pick one of the cities below.")}</p>}
+      {err && <p role="alert" className="mt-2 text-xs opacity-80">{L("البحث يحتاج إلى إنترنت. اختر من المدن في الأسفل.", "Search needs internet. Pick one of the cities below.")}</p>}
       {shown && (
         <ul className={`mt-2 space-y-1 ${compact ? "max-h-44 overflow-y-auto" : ""}`}>
           {shown.map((c, i) => (
             <li key={i}><button onClick={() => pick(c)} className={`w-full rounded-xl px-3 py-2 text-start text-sm ${chip}`}>{c.name}{c.sub && <span className="ms-2 text-xs opacity-70">{c.sub}</span>}</button></li>
           ))}
-          {!shown.length && !err && <li className="py-2 text-center text-xs opacity-80">{L("مفيش نتائج", "No results")}</li>}
+          {!shown.length && !err && <li className="py-2 text-center text-xs opacity-80">{L("لا توجد نتائج", "No results")}</li>}
         </ul>
       )}
       {!shown && (
@@ -42,7 +42,7 @@ export default function CityPicker({ onDone, tone = "card", compact = false }: {
           {EGYPT.map((c) => <button key={c.sub} onClick={() => pick(c)} className={`min-h-11 rounded-full px-4 py-1.5 text-sm ${compact ? "shrink-0" : ""} ${chip}`}>{lang === "ar" ? c.name : c.sub}</button>)}
         </div>
       )}
-      <button disabled={busy} onClick={() => { setBusy(true); setMsg(""); locateMe(lang).then(() => onDone?.()).catch((e) => setMsg(e.message === "denied" ? L("اتمنع إذن الموقع. اختار مدينتك من فوق.", "Location was denied. Pick your city above.") : L("تعذّر تحديد موقعك. اختار مدينتك من فوق.", "Could not get your location. Pick your city above."))).finally(() => setBusy(false)); }}
+      <button disabled={busy} onClick={() => { setBusy(true); setMsg(""); locateMe(lang).then(() => onDone?.()).catch((e) => setMsg(e.message === "denied" ? L("تم رفض إذن الموقع. اختر مدينتك من الأعلى.", "Location was denied. Pick your city above.") : L("تعذّر تحديد موقعك. اختر مدينتك من الأعلى.", "Could not get your location. Pick your city above."))).finally(() => setBusy(false)); }}
         className="mt-3 block min-h-11 w-full text-center text-xs underline opacity-80 disabled:opacity-50">{busy ? L("جارٍ التحديد...", "Locating...") : L("أو استخدم موقعي الحالي (اختياري)", "Or use my current location (optional)")}</button>
       {msg && <p role="alert" className="mt-1 text-center text-xs opacity-80">{msg}</p>}
     </div>
