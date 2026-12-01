@@ -29,6 +29,16 @@ const km = (a: Loc, b: { lat: number; lon: number }) => {
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(h));
 };
+/** The saved city in the language of the screen: a city picked in Arabic shows as "Cairo" in English and the other way round. Cities outside the bundled list keep the name they were saved with. */
+export function cityLabel(l: Loc | null | undefined, lang: string): string | null {
+  const c = l?.city;
+  if (!c) return null;
+  const hit = EGYPT.find((e) => e.name === c || e.sub === c);
+  if (hit) return lang === "ar" ? hit.name : hit.sub;
+  if (c === "موقعك الحالي" || c === "Current location") return lang === "ar" ? "موقعك الحالي" : "Current location";
+  return c;
+}
+
 /** Name for a position without asking any server: the nearest city of the bundled list when one is within 40 km. */
 export function nearestCityName(l: Loc, lang: string): string {
   let best: City | null = null, d = 40;
