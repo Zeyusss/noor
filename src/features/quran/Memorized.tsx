@@ -8,6 +8,7 @@ import OrnamentNumber from "../../shared/components/OrnamentNumber";
 import { useI18n } from "../../shared/i18n/index";
 import EmptyState from "../../shared/components/EmptyState";
 import { IconCheck } from "../../shared/components/Icons";
+import { ayahCount } from "../../shared/lib/plural";
 
 export default function Memorized() {
   const { t, lang } = useI18n();
@@ -47,7 +48,7 @@ export default function Memorized() {
                           <OrnamentNumber n={s.number} size={40} />
                           <span className="min-w-0 flex-1">
                             <span className="block font-bold text-ink">{lang === "ar" ? s.name : s.englishName}</span>
-                            <span className="block text-xs text-muted">{nf(n)} / {nf(s.numberOfAyahs)} {t("ayat")}</span>
+                            <span className="block text-xs text-muted">{nf(n)} / {ayahCount(s.numberOfAyahs, lang, nf)}</span>
                             <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-beige"><span className="block h-full bg-gold" style={{ width: `${p}%` }} /></span>
                           </span>
                         </Link>
