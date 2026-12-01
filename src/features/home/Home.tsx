@@ -3,15 +3,12 @@ import { ayahService, lastRead } from "../quran/quranService";
 import { useAsync } from "../../shared/hooks/useAsync";
 import AsyncView from "../../shared/components/AsyncView";
 import Emblem from "../../shared/components/Emblem";
-import { IconBook, IconHeadphones, IconDua, IconBeads, IconBookmark, IconCheck } from "../../shared/components/Icons";
-import { shareAyahCard, shareWithTranslation } from "../quran/shareCard";
-import { useState } from "react";
-import { settings } from "../settings/settings";
+import { IconHeadphones, IconDua, IconBeads, IconBookmark, IconCheck, OpenQuran } from "../../shared/components/Icons";
 import { useI18n } from "../../shared/i18n/index";
 import { hadj, hijriLabel } from "../more/lib/hijri";
 import { memorized, useMemorized } from "../quran/memorized";
 import AdhkarCard from "../adhkar/AdhkarCard";
-import { DayNote, DuaCard, FavoritesCard, KhatmaCard, NextPrayerHero, SurahOfDay, WeekCard } from "./HomeBlocks";
+import { DayNote, DuaCard, FavoritesCard, KhatmaCard, NextPrayerHero, ShareCorner, SurahOfDay, WeekCard, cardTranslation } from "./HomeBlocks";
 
 // One random ayah per day. The number is random, the text always comes from the API.
 function dailyAyahNumber() {
@@ -24,20 +21,17 @@ function dailyAyahNumber() {
 }
 
 function VerseOfDay() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const [state, retry] = useAsync(() => ayahService.getAyah(dailyAyahNumber()), []);
-  const [busy, setBusy] = useState(false); const [msg, setMsg] = useState("");
   return (
-    <section className="card mx-4 border-gold/60 p-4 text-center" style={{ borderColor: "color-mix(in srgb, var(--gold) 60%, transparent)" }}>
+    <section className="card relative mx-4 border-gold/60 p-4 text-center" style={{ borderColor: "color-mix(in srgb, var(--gold) 60%, transparent)" }}>
       <h2 className="mb-2 text-sm font-semibold text-brown">{t("verseOfDay")}</h2>
       <AsyncView state={state} retry={retry}>
         {(a) => (
           <>
             <p lang="ar" dir="rtl" className="quran-text text-[22px] leading-[2.1] text-ink">{a.text}</p>
             <p className="mt-2 text-xs text-muted">{a.surah.name} · {t("ayahWord")} {a.numberInSurah}</p>
-            <button disabled={busy} onClick={async () => { setBusy(true); try { const tid = settings.get().translation; let tr = null; if (tid && shareWithTranslation.get()) { try { tr = { text: (await ayahService.getAyahIn(dailyAyahNumber(), tid.id)).text, dir: tid.dir === "rtl" ? "rtl" as const : "ltr" as const }; } catch { /* no translation: card without it */ } } const r = await shareAyahCard({ text: a.text, surahName: a.surah.name, ayah: a.numberInSurah, translation: tr }); setMsg(r === "downloaded" ? (lang === "ar" ? "تم تنزيل الصورة" : "Image downloaded") : ""); } catch { setMsg(lang === "ar" ? "تعذّر عمل الصورة، حاول تاني" : "Could not make the image"); } setBusy(false); setTimeout(() => setMsg(""), 2500); }}
-              className="mt-1 min-h-11 rounded-full border border-gold/40 px-4 text-xs font-bold text-brown disabled:opacity-50">{lang === "ar" ? "مشاركة كصورة" : "Share as image"}</button>
-            {msg && <p role="status" className="text-xs text-muted">{msg}</p>}
+            <ShareCorner input={async () => ({ text: a.text, surahName: a.surah.name, ayah: a.numberInSurah, translation: await cardTranslation(a.number) })} />
           </>
         )}
       </AsyncView>
@@ -45,8 +39,11 @@ function VerseOfDay() {
   );
 }
 
+const IconQibla = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M12 5.5l2.4 6.5h-4.8z" fill="currentColor" /><path d="M12 18.5l-2.4-6.5h4.8z" opacity=".4" /></svg>
+);
 const tiles = [
-  { to: "/quran", label: "surahs", Icon: IconBook },
+  { to: "/qibla", label: ["القبلة", "Qibla"], Icon: IconQibla },
   { to: "/audio", label: "audio", Icon: IconHeadphones },
   { to: "/more/duas", label: ["الأدعية", "Duas"], Icon: IconDua },
   { to: "/more/adhkar", label: ["الأذكار", "Adhkar"], Icon: IconBeads },
@@ -116,12 +113,12 @@ export default function Home() {
       <DayNote />
       <SurahOfDay />
 
-      <Link to="/qibla" className="pat-card mx-4 mt-3 flex items-center justify-between rounded-[var(--radius-card)] px-6 py-6">
+      <Link to="/quran" className="pat-card mx-4 mt-3 flex items-center justify-between rounded-[var(--radius-card)] px-6 py-6">
         <span>
-          <span className="block text-2xl font-bold">{lang === "ar" ? "القبلة" : "Qibla"}</span>
-          <span className="mt-1 block text-xs opacity-90">{lang === "ar" ? "اعرف اتجاه الكعبة من مكانك" : "Find the direction of the Kaaba from where you are"}</span>
+          <span className="block text-2xl font-bold">{t("bannerTitle")}</span>
+          <span className="mt-1 block text-xs opacity-90">{t("bannerSub")}</span>
         </span>
-        <svg viewBox="0 0 64 64" className="h-16 w-20 drop-shadow-lg" fill="none" aria-hidden><circle cx="32" cy="32" r="26" stroke="currentColor" strokeWidth="2.5" opacity=".9" /><circle cx="32" cy="32" r="21" stroke="currentColor" strokeWidth="1" strokeDasharray="2 4" opacity=".7" /><path d="M32 10l6 22H26z" fill="currentColor" /><path d="M32 54l-6-22h12z" fill="currentColor" opacity=".35" /><circle cx="32" cy="32" r="3" fill="var(--gold)" /></svg>
+        <OpenQuran className="h-16 w-24 drop-shadow-lg" />
       </Link>
     </main>
   );
