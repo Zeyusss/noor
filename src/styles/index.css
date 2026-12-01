@@ -168,3 +168,11 @@ button, a { cursor: pointer; }
 .tj-bg-g { background: var(--tj-g); } .tj-bg-q { background: var(--tj-q); } .tj-bg-f { background: var(--tj-f); } .tj-bg-c { background: var(--tj-c); }
 .tj-bg-i { background: var(--tj-i); } .tj-bg-a { background: var(--tj-a); } .tj-bg-u { background: var(--tj-u); } .tj-bg-w { background: var(--tj-w); }
 .tj-bg-d { background: var(--tj-d); } .tj-bg-s { background: var(--tj-s); }
+
+/* Keyboard focus on every control, not just .hbtn. */
+:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 2px; }
+/* The switch track in dark mode: "on" was too close to "off". */
+:root[data-theme="dark"] [role="switch"][aria-checked="true"] > span[aria-hidden] { background-color: var(--gold); }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
