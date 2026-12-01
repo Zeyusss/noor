@@ -12,7 +12,7 @@ export function Calendar() {
         {ev.map((e) => (
           <div key={e.ar} className="flex items-center justify-between px-4 py-3">
             <span><b className="block text-ink">{L(e.ar, e.en)}</b><span className="text-xs text-muted">{e.date.toLocaleDateString(lang === "ar" ? "ar-EG" : "en", { weekday: "long", day: "numeric", month: "long" })}</span></span>
-            <span className="text-sm font-semibold text-brown">{e.days === 0 ? L("النهاردة", "Today") : L(`بعد ${nf(e.days)} يوم`, `in ${e.days} days`)}</span>
+            <span className="text-sm font-semibold text-brown">{e.days === 0 ? L("اليوم", "Today") : L(`بعد ${nf(e.days)} يوم`, `in ${e.days} days`)}</span>
           </div>
         ))}
       </section>
@@ -21,7 +21,7 @@ export function Calendar() {
           <option value={0}>{L("من غير تعديل", "No adjustment")}</option><option value={1}>{L("يوم زيادة", "+1 day")}</option><option value={-1}>{L("يوم نقص", "-1 day")}</option>
         </select>
       </label>
-      <p className="mx-6 mt-3 text-center text-xs text-muted">{L("التاريخ الهجري محسوب بتقويم أم القرى على جهازك. في مصر ممكن يختلف يوم عن إعلان دار الإفتاء، وتقدر تعدّله من هنا.", "The Hijri date uses the Umm al-Qura calendar on your device. In Egypt it can differ by a day from the Dar al-Ifta announcement, so you can adjust it here.")}</p>
+      <p className="mx-6 mt-3 text-center text-xs text-muted">{L("التاريخ الهجري محسوب بتقويم أم القرى على جهازك. في مصر قد يختلف يومًا عن إعلان دار الإفتاء، ويمكنك تعديله من هنا.", "The Hijri date uses the Umm al-Qura calendar on your device. In Egypt it can differ by a day from the Dar al-Ifta announcement, so you can adjust it here.")}</p>
     </SubPage>
   );
 }
