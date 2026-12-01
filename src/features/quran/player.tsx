@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { quranService, type Ayah, type SurahContent } from "./quranService";
 import { settings, useSettings } from "../settings/settings";
+import { Capacitor } from "@capacitor/core";
 
 interface PlayerState {
   surah: SurahContent | null; index: number; playing: boolean; loading: boolean; error: boolean;
@@ -141,12 +142,44 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   // lock-screen controls where the browser supports them
   useEffect(() => {
-    if (!("mediaSession" in navigator) || !s.surah) return;
+    if (Capacitor.isNativePlatform() || !("mediaSession" in navigator) || !s.surah) return;
     navigator.mediaSession.metadata = new MediaMetadata({ title: `${s.surah.name} · ${s.index + 1}`, artist: s.surah.edition.englishName });
     navigator.mediaSession.setActionHandler("nexttrack", next);
     navigator.mediaSession.setActionHandler("previoustrack", prev);
   }, [s.surah, s.index, next, prev]);
 
+  // Android: media notification + lock screen controls, and a foreground service that keeps playback alive with the screen off
+  const sessionRef = useRef<{ M: import("@capgo/capacitor-media-session").MediaSessionPlugin } | null>(null);
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let dead = false;
+    import("@capgo/capacitor-media-session").then((m) => {
+      if (dead) return;
+      const M = m.MediaSession; sessionRef.current = { M };
+      const a = el.current;
+      M.setActionHandler({ action: "play" }, () => { a.play().catch(() => {}); }).catch(() => {});
+      M.setActionHandler({ action: "pause" }, () => { a.pause(); }).catch(() => {});
+      M.setActionHandler({ action: "nexttrack" }, () => nextRef.current()).catch(() => {});
+      M.setActionHandler({ action: "previoustrack" }, () => prevRef.current()).catch(() => {});
+      M.setActionHandler({ action: "seekto" }, (d) => { if (d.seekTime != null) a.currentTime = d.seekTime; }).catch(() => {});
+    }).catch(() => {});
+    return () => { dead = true; };
+  }, []);
+  useEffect(() => {
+    const M = sessionRef.current?.M; if (!M || !s.surah) return;
+    M.setMetadata({ title: `${s.surah.name} · آية ${s.index + 1}`, artist: s.surah.edition.name || s.surah.edition.englishName, album: "نور" }).catch(() => {});
+  }, [s.surah, s.index]);
+  useEffect(() => {
+    const M = sessionRef.current?.M; if (!M || !s.surah) return;
+    M.setPlaybackState({ playbackState: s.playing ? "playing" : "paused" }).catch(() => {});
+  }, [s.playing, s.surah, s.index]);
+  useEffect(() => {
+    const M = sessionRef.current?.M; if (!M || !s.surah || !isFinite(s.duration) || s.duration <= 0) return;
+    M.setPositionState({ duration: s.duration, position: Math.min(el.current.currentTime, s.duration), playbackRate: rateRef.current }).catch(() => {});
+  }, [s.duration, s.playing, s.index, s.surah]);
+
+  const nextRef = useRef(next); nextRef.current = next;
+  const prevRef = useRef(prev); prevRef.current = prev;
   const startLoop = useCallback(async (n: number, from: number, to: number, each: number, rounds: number) => {
     const d = await load(n); if (!d) return;
     setLoopBoth({ surah: n, from, to, each, rounds, eachDone: 1, roundDone: 1 });
