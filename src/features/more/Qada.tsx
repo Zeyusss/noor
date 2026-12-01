@@ -15,14 +15,14 @@ export function Qada() {
         {FIVE.map((k) => (
           <li key={k} className="card flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2 px-3 py-2">
             <span className="min-w-14 shrink-0 font-bold text-ink">{L(...names[k])}</span>
-            <button aria-label="-" onClick={() => set(k, (q[k] || 0) - 1)} className="size-11 shrink-0 rounded-full border border-line text-xl text-brown">−</button>
-            <b className="counter-num min-w-10 flex-1 text-center text-2xl text-ink" dir="ltr">{q[k] || 0}</b>
-            <button aria-label="+" onClick={() => set(k, (q[k] || 0) + 1)} className="size-11 shrink-0 rounded-full border border-line text-xl text-brown">+</button>
+            <button aria-label={L("نقص واحدة", "Subtract one")} onClick={() => set(k, (q[k] || 0) - 1)} className="size-11 shrink-0 rounded-full border border-line text-xl text-brown">−</button>
+            <b className="counter-num min-w-10 flex-1 text-center text-2xl text-ink" dir="ltr">{nf(q[k] || 0)}</b>
+            <button aria-label={L("زوّد واحدة", "Add one")} onClick={() => set(k, (q[k] || 0) + 1)} className="size-11 shrink-0 rounded-full border border-line text-xl text-brown">+</button>
             <button onClick={() => set(k, (q[k] || 0) - 1)} disabled={!q[k]} className={`${btn} px-4 disabled:border disabled:border-line disabled:bg-beige disabled:text-muted`}>{L("قضيت", "Made up")}</button>
           </li>
         ))}
       </ul>
-      <p className="mx-6 mt-4 text-center text-sm text-muted">{L(`المجموع: ${nf(total)} صلاة`, `Total: ${total} prayers`)}</p>
+      <p className="mx-6 mt-4 text-center text-sm text-muted">{L(`المجموع: ${nf(total)} صلاة`, `Total: ${nf(total)} prayers`)}</p>
       <p className="mx-6 mt-1 text-center text-xs text-muted">{L("الأرقام بتتحفظ على جهازك فقط.", "Numbers are saved on this device only.")}</p>
     </SubPage>
   );
