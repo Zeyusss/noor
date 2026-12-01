@@ -9,6 +9,7 @@ import { useI18n } from "../../shared/i18n/index";
 import { usePlayer } from "./player";
 import { favorites, useFavorites } from "./favorites";
 import MiniPlayer from "./MiniPlayer";
+import { makeStore } from "../../shared/lib/store";
 import { IconBookmarkFill, IconPlay, IconCheck, IconLoop } from "../../shared/components/Icons";
 import MemorizePanel from "./MemorizePanel";
 import { memorized, useMemorized } from "./memorized";
@@ -45,6 +46,8 @@ const Gear = () => (
   </svg>
 );
 
+const mushafMode = makeStore<boolean>("qk.mushaf", false);
+
 export default function Surah() {
   const { id } = useParams();
   const n = Number(id);
@@ -58,6 +61,7 @@ function Reader({ n }: { n: number }) {
   const { translation, fontStep } = useSettings();
   const [state, retry] = useAsync(() => load(n, translation?.id ?? null), [n, translation?.id]);
   const tj = tajweedOn.use();
+  const mushaf = mushafMode.use();
   // colours are optional: the plain text always shows, and this only adds the markers when they arrive
   const [tjState, tjRetry] = useAsync(() => (tj ? Promise.all([quranService.getTajweed(n), quranService.getTajweed(1)]) : Promise.resolve(null)), [n, tj]);
   const tjData = tjState.status === "ready" ? tjState.data : null;
@@ -148,6 +152,12 @@ function Reader({ n }: { n: number }) {
             <IconLoop className="size-4" />{t("memTitle")}
           </button>
         )}
+        {ready && !memo && (
+          <button onClick={() => mushafMode.set(!mushaf)} aria-pressed={mushaf}
+            className={`mx-1 mt-2 inline-flex items-center gap-1.5 rounded-full border min-h-11 px-4 py-1.5 text-sm font-semibold ${mushaf ? "border-brown bg-brown text-white" : "border-gold/40 text-brown"}`}>
+            {lang === "ar" ? "وضع المصحف" : "Mushaf mode"}
+          </button>
+        )}
         {panel && (
           <div className="card mx-1 mt-3 space-y-3 p-4 text-start">
             <TranslationPicker />
@@ -197,6 +207,16 @@ function Reader({ n }: { n: number }) {
                 {bisEn && <p lang={translation?.lang} dir={translation?.dir} className="mt-1 text-sm text-muted">{bisEn}</p>}
               </div>
             )}
+            {mushaf && !memo ? (
+              <div lang="ar" dir="rtl" className="quran-text mx-4 mb-4 rounded-2xl border border-gold/30 bg-card/70 px-4 py-3 text-justify text-ink" style={{ fontSize: Math.round(size * 0.82), lineHeight: 2.1 }}>
+                {ar.ayahs.filter((a) => !(n === 1 && a.numberInSurah === 1)).map((a) => (
+                  <span key={a.number} id={`a${a.numberInSurah}`} data-ayah={a.numberInSurah} className={`scroll-mt-4 rounded-md transition-colors ${here && player.index === a.numberInSurah - 1 && (player.playing || player.time > 0) ? "bg-gold/25" : ""}`}>
+                    <TajweedText text={stripBismillah(a, n, bismillah)} marked={tjData?.[0].ayahs[a.numberInSurah - 1]?.text} />{" "}
+                    <span className="inline-block align-middle"><OrnamentNumber n={a.numberInSurah.toLocaleString("ar-EG")} size={Math.round(size * 1.15)} /></span>{" "}
+                  </span>
+                ))}
+              </div>
+            ) : (
             <ol className="mx-4">
               {ar.ayahs.filter((a) => !(n === 1 && a.numberInSurah === 1)).map((a, i) => (
                 <li key={a.number} id={`a${a.numberInSurah}`} data-ayah={a.numberInSurah} className={`scroll-mt-4 rounded-xl px-2 py-5 transition-colors ${i ? "border-t border-gold/30" : ""} ${here && player.index === a.numberInSurah - 1 && (player.playing || player.time > 0) ? "bg-gold/15" : ""}`}>
@@ -226,6 +246,7 @@ function Reader({ n }: { n: number }) {
                 </li>
               ))}
             </ol>
+            )}
           </>
         )}
       </AsyncView>
