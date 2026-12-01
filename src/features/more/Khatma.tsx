@@ -19,6 +19,8 @@ export function Khatma() {
   const [state, retry] = useAsync(() => quranService.listSurahs(), []);
   const [pick, setPick] = useState<number | "ramadan" | "custom">(30);
   const [custom, setCustom] = useState("45");
+  const [sel, setSel] = useState<number | null>(null);
+  const fmtFull = (d: Date) => new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en", { weekday: "long", day: "numeric", month: "long" }).format(d);
   const fmt = (d: Date) => new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en", { day: "numeric", month: "long" }).format(d);
   return (
     <SubPage title={L("خطة الختمة", "Khatma plan")}>
@@ -44,6 +46,20 @@ export function Khatma() {
             const part = inside ? Math.round(((hp - fromPos + 1) / (endPos - fromPos + 1)) * 100) : set.has(di) ? 100 : 0;
             const go = inside && lr ? `/surah/${lr.surah}#a${lr.ayah}` : `/surah/${pt.from.surah}#a${pt.from.ayah}`;
             const week = [6, 5, 4, 3, 2, 1, 0].map((b) => di - b);
+            const selDay = sel !== null && sel >= 0 && sel < plan.days ? sel : di;
+            const dayBtn = (k: number, big: boolean) => {
+              const d = k >= 0 ? dayDate(plan, k) : null, ok = set.has(k), today = k === di, miss = k >= 0 && k < di && !ok, on = k === selDay;
+              const circle = ok ? "bg-brown text-white" : today ? "border-2 border-gold text-gold" : miss ? "bg-[#f4e3c8] font-bold text-[#a97c30]" : "bg-beige text-muted";
+              if (!d) return <span key={k} className="flex-1" />;
+              const wd = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en", { weekday: "short" }).format(d), dn = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en", { day: "numeric", month: "short" }).format(d);
+              return (
+                <button key={k} type="button" onClick={() => setSel(k)} aria-pressed={on} aria-label={`${L("يوم", "Day")} ${k + 1} ${dn}`} className={big ? `flex-1 rounded-xl py-1 text-center ${on ? "bg-beige" : ""}` : `rounded-lg py-1 text-center ${on ? "ring-2 ring-brown" : ""}`}>
+                  {big && <span className="block text-[11px] font-semibold text-ink">{wd}</span>}
+                  <span className={`mx-auto my-1 grid ${big ? "size-8 text-sm" : "size-7 text-[11px]"} place-items-center rounded-full ${circle}`}>{ok ? "✓" : miss ? "!" : big ? "" : nf(k + 1)}</span>
+                  {big && <span className="block text-[10px] text-muted">{dn}</span>}
+                </button>
+              );
+            };
             const mp = missed.length ? portion(counts, plan.days, missed[0]) : null;
             const missedPages = missed.reduce((a, k) => a + pagesOf(portion(counts, plan.days, k).count), 0);
             const R = 44, C = 2 * Math.PI * R;
@@ -76,17 +92,40 @@ export function Khatma() {
                   </div>
                 </div>
                 <div className="card p-4">
-                  <p className="text-xs text-muted">{L("آخر ٧ أيام", "Last 7 days")}</p>
-                  <div className="mt-2 flex justify-between">
-                    {week.map((k) => { const d = k >= 0 ? dayDate(plan, k) : null, ok = set.has(k), today = k === di, miss = k >= 0 && k < di && !ok;
-                      return (<div key={k} className="flex-1 text-center text-[11px] text-muted"><span className={`mx-auto mb-1 grid size-8 place-items-center rounded-full text-sm ${ok ? "bg-brown text-white" : today ? "border-2 border-gold text-gold" : miss ? "bg-[#f4e3c8] font-bold text-[#a97c30]" : "bg-beige text-muted"}`}>{ok ? "✓" : miss ? "!" : ""}</span>{d ? new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en", { weekday: "narrow" }).format(d) : "–"}</div>); })}
+                  <div className="flex items-center justify-between"><p className="text-sm font-bold text-ink">{L("أيامك", "Your days")}</p><span className="text-xs text-muted">{L("اضغط على يوم تشوف ورده", "Tap a day to see its reading")}</span></div>
+                  <div className="mt-3 flex justify-between gap-1">
+                    {week.map((k) => dayBtn(k, true))}
                   </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted" aria-label={L("دليل الألوان", "Legend")}>
+                    <span className="flex items-center gap-1"><i className="grid size-4 place-items-center rounded-full bg-brown text-[9px] text-white">✓</i>{L("خلّصته", "Done")}</span>
+                    <span className="flex items-center gap-1"><i className="grid size-4 place-items-center rounded-full bg-[#f4e3c8] text-[9px] font-bold text-[#a97c30]">!</i>{L("فاتك", "Missed")}</span>
+                    <span className="flex items-center gap-1"><i className="size-4 rounded-full border-2 border-gold" />{L("النهاردة", "Today")}</span>
+                    <span className="flex items-center gap-1"><i className="size-4 rounded-full bg-beige" />{L("لسه", "Upcoming")}</span>
+                  </div>
+                  {selDay >= 0 && (() => {
+                    const sp = portion(counts, plan.days, selDay), d = dayDate(plan, selDay), ok = set.has(selDay), isToday = selDay === di, past = selDay < di;
+                    const status = ok ? L("خلّصته ✓", "Done ✓") : isToday ? L("النهاردة", "Today") : past ? L("فاتك", "Missed") : L("لسه ماجاش", "Upcoming");
+                    return (
+                      <div className="mt-3 rounded-2xl border border-line bg-beige/50 p-3">
+                        <div className="flex items-center justify-between gap-2"><b className="text-sm text-ink">{L(`يوم ${nf(selDay + 1)} · ${fmtFull(d)}`, `Day ${selDay + 1} · ${fmtFull(d)}`)}</b><span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${ok ? "bg-brown text-white" : past && !ok ? "bg-[#f4e3c8] text-[#7a4a10]" : "bg-card text-muted"}`}>{status}</span></div>
+                        <p className="mt-1 text-sm text-ink">{L(`${name(sp.from.surah)} ${nf(sp.from.ayah)} ← ${name(sp.to.surah)} ${nf(sp.to.ayah)} · حوالي ${nf(pagesOf(sp.count))} صفحة`, `${name(sp.from.surah)} ${sp.from.ayah} to ${name(sp.to.surah)} ${sp.to.ayah} · about ${pagesOf(sp.count)} pages`)}</p>
+                        <div className="mt-2 grid grid-cols-2 gap-2">
+                          <Link to={`/surah/${sp.from.surah}#a${sp.from.ayah}`} className="grid min-h-10 place-items-center rounded-full border border-brown text-sm font-semibold text-brown">{L("افتح الورد", "Open reading")}</Link>
+                          {selDay <= di && <button type="button" onClick={() => khatma.set({ ...plan, done: ok ? plan.done.filter((x) => x !== selDay) : [...plan.done, selDay] })} className="min-h-10 rounded-full bg-brown text-sm font-semibold text-white">{ok ? L("شيل علامة الخلاص", "Unmark as done") : L("علّمه خلّصته", "Mark as done")}</button>}
+                        </div>
+                      </div>
+                    );
+                  })()}
                   {missed.length > 0 && mp && (
                     <div className="mt-3 rounded-xl bg-[#f4e3c8] p-3 text-xs leading-relaxed text-[#7a4a10]">
                       {L(`فاتك ${nf(missed.length)} ${missed.length > 2 ? "أيام" : "يوم"} (حوالي ${nf(missedPages)} صفحة).`, `You missed ${missed.length} day${missed.length > 1 ? "s" : ""} (about ${missedPages} pages).`)}
-                      <Link to={`/surah/${mp.from.surah}#a${mp.from.ayah}`} className="ms-2 font-bold underline">{L("افتح أول ورد فاتك", "Open the first one you missed")}</Link>
+                      <button type="button" onClick={() => setSel(missed[0])} className="ms-2 font-bold underline">{L("شوف أول يوم فاتك", "See the first missed day")}</button>
                     </div>
                   )}
+                  <details className="mt-3">
+                    <summary className="cursor-pointer text-sm font-bold text-brown">{L(`كل أيام الختمة (${nf(plan.days)})`, `All ${plan.days} days`)}</summary>
+                    <div className="mt-2 grid grid-cols-7 gap-1.5">{Array.from({ length: plan.days }, (_, k) => dayBtn(k, false))}</div>
+                  </details>
                 </div>
                 <div className="card overflow-hidden">
                   <Switch on={!!plan.remind?.on} onClick={() => setRemind(!plan.remind?.on)} label={L("فكّرني بورد اليوم", "Remind me of today's reading")} hint={isNative ? L("إشعار يومي في الوقت اللي تختاره", "A daily notification at the time you choose") : L("التذكير شغّال على تطبيق الأندرويد بس", "Reminders work in the Android app only")} />
