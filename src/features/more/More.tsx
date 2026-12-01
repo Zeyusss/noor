@@ -28,6 +28,7 @@ export default function More() {
       ["/downloads", L("التحميلات", "Downloads"), L("القراءة والاستماع بدون إنترنت", "Read and listen offline"), "⇩"],
       ["/more/settings", L("الإعدادات", "Settings"), L("المدينة وطريقة الحساب والقارئ", "Location, calculation method and reciter"), "⚙"],
       ["/help", L("المساعدة والدعم", "Help and support"), L("تواصل معنا", "Contact us"), "؟"],
+      ["/sources", L("المصادر والتراخيص", "Sources and licences"), L("من أين جاء القرآن والبيانات", "Where the Quran and data come from"), "مصادر"],
       ["/privacy", L("سياسة الخصوصية", "Privacy policy"), L("إيه اللي بيتحفظ وإيه اللي بيتبعت", "What is stored and what is sent"), "أمان"],
     ]],
   ];
