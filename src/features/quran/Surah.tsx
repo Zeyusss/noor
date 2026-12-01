@@ -13,7 +13,7 @@ import { IconBookmarkFill, IconPlay, IconCheck, IconLoop } from "../../shared/co
 import MemorizePanel from "./MemorizePanel";
 import { memorized, useMemorized } from "./memorized";
 import { TranslationPicker, ReciterPicker } from "./EditionPickers";
-import { shareAyahCard } from "./shareCard";
+import { shareAyahCard, shareWithTranslation } from "./shareCard";
 import { TajweedText, TajweedLegend, tajweedOn } from "./tajweed";
 import { useSettings, settings, FONT_STEPS } from "../settings/settings";
 
@@ -78,10 +78,11 @@ function Reader({ n }: { n: number }) {
     setTimeout(() => setNote(""), 2000);
   };
   const [sharing, setSharing] = useState(false);
-  const shareAyah = async (text: string, ay: number, name: string) => {
+  const shareTr = shareWithTranslation.use();
+  const shareAyah = async (text: string, ay: number, name: string, tr: string | undefined) => {
     if (sharing) return; setSharing(true);
     try {
-      const r = await shareAyahCard({ text, surahName: name, ayah: ay });
+      const r = await shareAyahCard({ text, surahName: name, ayah: ay, translation: shareTr && tr && translation ? { text: tr, dir: translation.dir === "rtl" ? "rtl" : "ltr" } : null });
       setNote(r === "downloaded" ? (lang === "ar" ? "تم تنزيل الصورة" : "Image downloaded") : r === "shared" ? (lang === "ar" ? "تمت المشاركة" : "Shared") : "");
     } catch { setNote(lang === "ar" ? "تعذّر عمل الصورة، حاول تاني" : "Could not make the image, try again"); }
     setSharing(false); setTimeout(() => setNote(""), 2500);
@@ -154,6 +155,12 @@ function Reader({ n }: { n: number }) {
               <span><span className="block text-sm">{lang === "ar" ? "ألوان التجويد" : "Tajweed colours"}</span><span className="block text-xs text-muted">{lang === "ar" ? "تلوين أحكام التلاوة في النص" : "Colour the recitation rules in the text"}</span></span>
               <span aria-hidden className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${tj ? "bg-brown" : "bg-beige"}`}><span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${tj ? "start-[22px]" : "start-0.5"}`} /></span>
             </button>
+            {translation && (
+              <button role="switch" aria-checked={shareTr} onClick={() => shareWithTranslation.set(!shareTr)} className="flex min-h-11 w-full items-center justify-between gap-3 text-start">
+                <span><span className="block text-sm">{lang === "ar" ? "الترجمة في صورة المشاركة" : "Translation on the share image"}</span></span>
+                <span aria-hidden className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${shareTr ? "bg-brown" : "bg-beige"}`}><span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${shareTr ? "start-[22px]" : "start-0.5"}`} /></span>
+              </button>
+            )}
             <div>
               <p className="mb-2 text-sm">{t("fontSize")}</p>
               <div className="flex items-center gap-3" dir="ltr">
@@ -203,7 +210,7 @@ function Reader({ n }: { n: number }) {
                       className={`grid size-11 place-items-center rounded-full ${mem[n]?.includes(a.numberInSurah) ? "text-green" : ""}`}><IconCheck className="size-[18px]" on={!!mem[n]?.includes(a.numberInSurah)} /></button>
                     <button aria-label={t("tafsir")} aria-pressed={taf.open.includes(a.numberInSurah)} onClick={() => toggleTaf(a.numberInSurah)} className={`grid h-11 place-items-center rounded-full px-2 text-xs font-bold ${taf.open.includes(a.numberInSurah) ? "text-green" : ""}`}>{t("tafsir")}</button>
                     <button aria-label={t("copy")} onClick={() => copyAyah(stripBismillah(a, n, bismillah), a.numberInSurah, ar.name)} className="grid h-11 place-items-center rounded-full px-2 text-xs font-bold">{t("copy")}</button>
-                    <button aria-label={lang === "ar" ? "مشاركة كصورة" : "Share as image"} disabled={sharing} onClick={() => shareAyah(stripBismillah(a, n, bismillah), a.numberInSurah, ar.name)} className="grid h-11 place-items-center rounded-full px-2 text-xs font-bold disabled:opacity-50">{lang === "ar" ? "مشاركة" : "Share"}</button>
+                    <button aria-label={lang === "ar" ? "مشاركة كصورة" : "Share as image"} disabled={sharing} onClick={() => shareAyah(stripBismillah(a, n, bismillah), a.numberInSurah, ar.name, en?.ayahs[a.numberInSurah - 1]?.text)} className="grid h-11 place-items-center rounded-full px-2 text-xs font-bold disabled:opacity-50">{lang === "ar" ? "مشاركة" : "Share"}</button>
                     {(() => { const on = favs.ayahs.some((f) => f.surah === n && f.ayah === a.numberInSurah); return (
                       <button aria-label={on ? t("removeFav") : t("addFav")} aria-pressed={on} onClick={() => favorites.toggleAyah({ surah: n, ayah: a.numberInSurah, name: ar.name })} className="grid size-11 place-items-center rounded-full"><IconBookmarkFill className="size-[18px]" on={on} /></button>); })()}
                   </div>
