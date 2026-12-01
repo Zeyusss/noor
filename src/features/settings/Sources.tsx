@@ -23,7 +23,7 @@ const ROWS: Row[] = [
   { h: ["أسماء الله الحسنى", "Names of Allah"], p: ["القائمة منسوخة من واجهة AlAdhan (Islamic Network) ومحفوظة داخل التطبيق.", "The list was copied from the AlAdhan API (Islamic Network) and is stored inside the app."], links: [["aladhan.com", "https://aladhan.com"]] },
   { h: ["الأذكار", "Adhkar"], p: ["نصوص حصن المسلم للشيخ سعيد بن علي بن وهف القحطاني، من موقع hisnmuslim.com، منسوخة كما هي ومحفوظة داخل التطبيق.", "Hisn al-Muslim texts by Sheikh Sa'id bin Ali bin Wahf al-Qahtani, from hisnmuslim.com, copied as they are and stored inside the app."], links: [["hisnmuslim.com", "https://hisnmuslim.com"]] },
   { h: ["المدن", "Cities"], p: ["أسماء ومواقع المدن المصرية محفوظة داخل التطبيق، وبيانات المدن من GeoNames عبر Open-Meteo (رخصة CC BY 4.0). البحث عن مدينة خارج مصر يرسل النص الذي تكتبه إلى Open-Meteo.", "Egyptian city names and positions are stored inside the app. City data is from GeoNames through Open-Meteo (CC BY 4.0). Searching for a city outside Egypt sends the text you type to Open-Meteo."], links: [["open-meteo.com", "https://open-meteo.com/"], ["geonames.org", "https://www.geonames.org/"]] },
-  { h: ["الخطوط", "Fonts"], p: ["Cairo (حقوق Cairo Project Authors) وAmiri Quran (حقوق Amiri Project Authors، خالد حسني). الخطان برخصة SIL Open Font License 1.1 وهي تسمح بالاستخدام والتضمين مجانًا.", "Cairo (Copyright Cairo Project Authors) and Amiri Quran (Copyright Amiri Project Authors, Khaled Hosny). Both are under the SIL Open Font License 1.1, which allows free use and embedding."], links: [["OFL 1.1", "https://openfontlicense.org/open-font-license-official-text/"]] },
+  { h: ["الخطوط", "Fonts"], p: ["Cairo (حقوق Cairo Project Authors) وAmiri Quran (حقوق Amiri Project Authors، خالد حسني) وNoto Kufi Arabic (حقوق Google LLC 2019، يُستخدم في العناوين والشعار). الخطوط الثلاثة برخصة SIL Open Font License 1.1 وهي تسمح بالاستخدام والتضمين مجانًا.", "Cairo (Copyright Cairo Project Authors), Amiri Quran (Copyright Amiri Project Authors, Khaled Hosny) and Noto Kufi Arabic (Copyright 2019 Google LLC, used for titles and the logo). All three are under the SIL Open Font License 1.1, which allows free use and embedding."], links: [["OFL 1.1", "https://openfontlicense.org/open-font-license-official-text/"], ["Noto Kufi Arabic", "https://fonts.google.com/noto/specimen/Noto+Kufi+Arabic"]] },
 ];
 
 export default function Sources() {
@@ -46,7 +46,7 @@ export default function Sources() {
         </section>
         <section className="card p-4">
           <h2 className="mb-2 font-bold text-brown">{L("خطوط: نص الترخيص", "Fonts: licence text")}</h2>
-          <p className="text-sm leading-7 text-ink" dir="ltr">SIL OPEN FONT LICENSE Version 1.1. Cairo and Amiri Quran are licensed under this licence. Full text: <a href="https://openfontlicense.org/open-font-license-official-text/" target="_blank" rel="noopener noreferrer" className="text-brown underline">openfontlicense.org</a></p>
+          <p className="text-sm leading-7 text-ink" dir="ltr">SIL OPEN FONT LICENSE Version 1.1. Cairo, Amiri Quran and Noto Kufi Arabic are licensed under this licence. Full text: <a href="https://openfontlicense.org/open-font-license-official-text/" target="_blank" rel="noopener noreferrer" className="text-brown underline">openfontlicense.org</a></p>
         </section>
       </div>
     </SubPage>
