@@ -1,34 +1,49 @@
-// Prayer alerts for the Android app. Times are calculated on the phone and handed to Android's own alarm scheduler,
-// so they ring when the app is closed. In the browser (web app) none of this runs: see PrayerAlert.tsx.
-import { Capacitor } from "@capacitor/core";
+// Prayer alerts for the Android app. Times are calculated on the phone and handed to a small native part (NoorAdhan) that sets
+// Android alarms. When one fires it plays the adhan itself, on the alarm audio stream if the user chose that, so it also
+// sounds when the phone is on silent or vibrate. In the browser (web app) none of this runs: see PrayerAlert.tsx.
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { makeStore } from "../../shared/lib/store";
 import { FIVE, type Five } from "./log";
 import { prayerInstants, prayerStore } from "./prayer";
 
-export const isNative = Capacitor.isNativePlatform();
-export type AlertSound = "adhan" | "adhan2" | "chime" | "system";
-export interface NativePrefs { on: boolean; per: Record<Five, boolean>; sound: AlertSound }
-export const nativePrefs = makeStore<NativePrefs>("qk.native.alerts", { on: false, per: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }, sound: "adhan" });
+interface Item { id: number; at: number; sound: string; title: string; body: string }
+interface NoorAdhanPlugin {
+  schedule(o: { items: Item[]; alarmStream: boolean }): Promise<{ count: number; exact: boolean }>;
+  cancelAll(): Promise<void>;
+  test(o: { item: Item; alarmStream: boolean }): Promise<void>;
+  stop(): Promise<void>;
+}
+const Native = registerPlugin<NoorAdhanPlugin>("NoorAdhan");
 
-const DAYS = 30; // scheduled ahead each time the app opens; Android keeps them after a restart
-const NAMES: Record<Five, [string, string]> = { Fajr: ["الفجر", "Fajr"], Dhuhr: ["الظهر", "Dhuhr"], Asr: ["العصر", "Asr"], Maghrib: ["المغرب", "Maghrib"], Isha: ["العشاء", "Isha"] };
-// A channel's sound cannot change after it is created, so each sound has its own channel (a new id means a new sound file)
-const CHANNELS: Record<AlertSound, { id: string; name: [string, string]; sound?: string }> = {
-  adhan: { id: "adhan_v1", name: ["الأذان (مؤذن ١)", "Adhan (voice 1)"], sound: "adhan.ogg" },
-  adhan2: { id: "adhan2_v1", name: ["الأذان (مؤذن ٢)", "Adhan (voice 2)"], sound: "adhan2.ogg" },
-  chime: { id: "chime_v1", name: ["نغمة تنبيه قصيرة", "Short chime"], sound: "chime.ogg" },
-  system: { id: "system_v1", name: ["صوت الإشعار العادي", "Default notification sound"] },
+export const isNative = Capacitor.isNativePlatform();
+export type AlertSound = "muezzin1" | "muezzin2" | "muezzin3" | "haram" | "chime" | "system";
+export interface NativePrefs { on: boolean; per: Record<Five, boolean>; sound: AlertSound; fajr: boolean; alarm: boolean }
+const DEFAULTS: NativePrefs = { on: false, per: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }, sound: "muezzin1", fajr: true, alarm: true };
+export const nativePrefs = makeStore<Omit<Partial<NativePrefs>, "sound"> & { sound?: string }>("qk.native.alerts", DEFAULTS);
+/** Saved choices with defaults filled in. Earlier test builds saved "adhan" and "adhan2" as the sound name. */
+export const normPrefs = (p: Omit<Partial<NativePrefs>, "sound"> & { sound?: string }): NativePrefs => {
+  const legacy = p.sound === "adhan" || p.sound === "adhan2" ? "muezzin1" : p.sound;
+  const ok = ["muezzin1", "muezzin2", "muezzin3", "haram", "chime", "system"].includes(legacy ?? "");
+  return { on: !!p.on, per: { ...DEFAULTS.per, ...(p.per ?? {}) }, sound: (ok ? legacy : "muezzin1") as AlertSound, fajr: p.fajr ?? true, alarm: p.alarm ?? true };
 };
+export const isAdhanVoice = (s: AlertSound) => s === "muezzin1" || s === "muezzin2" || s === "muezzin3" || s === "haram";
+
+const DAYS = 30; // scheduled ahead each time the app opens; the phone keeps them after a restart
+const NAMES: Record<Five, [string, string]> = { Fajr: ["الفجر", "Fajr"], Dhuhr: ["الظهر", "Dhuhr"], Asr: ["العصر", "Asr"], Maghrib: ["المغرب", "Maghrib"], Isha: ["العشاء", "Isha"] };
 // The plugin object is wrapped on purpose: returning a Capacitor plugin straight from a promise makes JS call .then() on it, which it does not have
 const plugin = async () => ({ LN: (await import("@capacitor/local-notifications")).LocalNotifications });
 const lang = () => (localStorage.getItem("qk.lang") === "en" ? "en" : "ar");
 const pad = (n: number) => String(n).padStart(2, "0");
 const idFor = (d: Date, i: number) => Number(`${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`) * 10 + i;
 
-async function ensureChannel(sound: AlertSound) {
-  const { LN } = await plugin(), c = CHANNELS[sound], l = lang() === "ar" ? 0 : 1;
-  await LN.createChannel({ id: c.id, name: c.name[l], description: l ? "Prayer time alerts" : "تنبيهات أوقات الصلاة", importance: 5, visibility: 1, vibration: true, ...(c.sound ? { sound: c.sound } : {}) });
+function text(name: Five | null, city: string, at: Date, l: number) {
+  const time = at.toLocaleTimeString(l ? "en" : "ar-EG", { hour: "numeric", minute: "2-digit" });
+  const place = [city, time].filter(Boolean).join(" · ");
+  return l
+    ? { title: name ? `It is now time for the ${NAMES[name][1]} adhan` : "Noor adhan test", body: `${place} · May Allah accept from you` }
+    : { title: name ? `حان الآن موعد أذان ${NAMES[name][0]}` : "تجربة أذان نور", body: `${place} · تقبل الله` };
 }
+const soundFor = (p: NativePrefs, name: Five | null) => (name === "Fajr" && p.fajr && isAdhanVoice(p.sound) ? "fajr" : p.sound);
 
 export async function permissionState(): Promise<{ notifications: "granted" | "denied" | "prompt"; exact: boolean }> {
   const { LN } = await plugin();
@@ -43,36 +58,30 @@ export async function openExactSettings() { const { LN } = await plugin(); await
 /** Replace every pending alert with the next DAYS days of the enabled prayers. */
 export async function syncAlerts(): Promise<number> {
   if (!isNative) return 0;
-  const { LN } = await plugin(), p = nativePrefs.get();
-  const pending = await LN.getPending();
-  if (pending.notifications.length) await LN.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
+  const { LN } = await plugin(), p = normPrefs(nativePrefs.get());
+  // alerts made by earlier test builds went through the notification system; clear any that are left
+  try { const pending = await LN.getPending(); if (pending.notifications.length) await LN.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) }); } catch { /* nothing pending */ }
   const s = prayerStore.get();
-  if (!p.on || !s.loc) return 0;
+  if (!p.on || !s.loc) { await Native.cancelAll().catch(() => {}); return 0; }
   const st = await permissionState();
   if (st.notifications !== "granted") return 0;
-  await ensureChannel(p.sound);
-  const ch = CHANNELS[p.sound].id, l = lang() === "ar" ? 0 : 1, now = Date.now(), list = [];
+  const l = lang() === "ar" ? 0 : 1, now = Date.now(), items: Item[] = [];
   for (let d = 0; d < DAYS; d++) {
     const day = new Date(); day.setDate(day.getDate() + d);
     const inst = prayerInstants(s.loc, s.method, day);
     for (let i = 0; i < FIVE.length; i++) {
       const name = FIVE[i], at = inst[name];
       if (!p.per[name] || at.getTime() <= now + 5000) continue;
-      list.push({
-        id: idFor(day, i), channelId: ch, smallIcon: "ic_stat_noor", iconColor: "#C79A4B", autoCancel: true,
-        title: l ? `Time for ${NAMES[name][1]}` : `حان وقت صلاة ${NAMES[name][0]}`,
-        body: [s.loc.city, at.toLocaleTimeString(l ? "en" : "ar-EG", { hour: "numeric", minute: "2-digit" })].filter(Boolean).join(" · "),
-        schedule: { at, allowWhileIdle: true }, isExactNotification: st.exact,
-      });
+      items.push({ id: idFor(day, i), at: at.getTime(), sound: soundFor(p, name), ...text(name, s.loc.city ?? "", at, l) });
     }
   }
-  if (list.length) await LN.schedule({ notifications: list });
-  return list.length;
+  const r = await Native.schedule({ items, alarmStream: p.alarm });
+  return r.count;
 }
 
-/** A test alert a few seconds from now, with the chosen sound. */
+/** A test alert 6 seconds from now with the chosen sound. It can be run again and again. */
 export async function testAlert() {
-  const { LN } = await plugin(), p = nativePrefs.get(), l = lang() === "ar" ? 0 : 1;
-  await ensureChannel(p.sound);
-  await LN.schedule({ notifications: [{ id: 999999999, channelId: CHANNELS[p.sound].id, smallIcon: "ic_stat_noor", iconColor: "#C79A4B", title: l ? "Noor test alert" : "تجربة تنبيه نور", body: l ? "This is how the prayer alert sounds." : "كده هيكون صوت تنبيه الصلاة.", schedule: { at: new Date(Date.now() + 6000), allowWhileIdle: true }, isExactNotification: false }] });
+  const p = normPrefs(nativePrefs.get()), l = lang() === "ar" ? 0 : 1, at = new Date(Date.now() + 6000);
+  await Native.test({ item: { id: 1, at: at.getTime(), sound: p.sound, ...text(null, prayerStore.get().loc?.city ?? "", at, l) }, alarmStream: p.alarm });
 }
+export const stopAdhan = () => Native.stop().catch(() => {});
