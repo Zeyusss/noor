@@ -19,10 +19,10 @@ export function Zakat() {
         {gold > 0 && money > 0 && (
           <div className="card p-4 text-center">
             {net >= nisab ? (<><p className="text-sm text-muted">{L("الزكاة المستحقة", "Zakat due")}</p><p className="text-3xl font-bold text-brown">{fmt(net * 0.025)} {L("جنيه", "EGP")}</p><p className="text-xs text-muted">{L("النصاب", "Nisab")} {fmt(nisab)} {L("جنيه", "EGP")}</p></>)
-              : <p className="text-ink">{L(`مالك بعد الدين أقل من النصاب (${fmt(nisab)} جنيه)، فمفيش زكاة عليك حاليًا.`, `Your wealth after debts is below the nisab (${fmt(nisab)} EGP), so no zakat is due now.`)}</p>}
+              : <p className="text-ink">{L(`مالك بعد الدين أقل من النصاب (${fmt(nisab)} جنيه)، فلا زكاة عليك حاليًا.`, `Your wealth after debts is below the nisab (${fmt(nisab)} EGP), so no zakat is due now.`)}</p>}
           </div>
         )}
-        <p className="text-xs text-muted">{L("النصاب = ما يعادل ٨٥ جرام ذهب عيار ٢٤، يعني حوالي ٩٧ جرام عيار ٢١. اكتب السعر الحالي من محل الصاغة. للفتوى الشخصية اسأل أهل العلم.", "Nisab = the value of 85 g of 24k gold, about 97 g of 21k. Enter today's price from a jeweller. For a personal ruling ask a scholar.")}</p>
+        <p className="text-xs text-muted">{L("النصاب = ما يعادل ٨٥ جرام ذهب عيار ٢٤، أي نحو ٩٧ جرامًا من عيار ٢١. اكتب السعر الحالي من محل الصاغة. للفتوى الشخصية اسأل أهل العلم.", "Nisab = the value of 85 g of 24k gold, about 97 g of 21k. Enter today's price from a jeweller. For a personal ruling ask a scholar.")}</p>
       </div>
     </SubPage>
   );
