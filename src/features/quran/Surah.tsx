@@ -85,7 +85,7 @@ function Reader({ n }: { n: number }) {
     try {
       const r = await shareAyahCard({ text, surahName: name, ayah: ay, translation: shareTr && tr && translation ? { text: tr, dir: translation.dir === "rtl" ? "rtl" : "ltr" } : null });
       setNote(r === "downloaded" ? (lang === "ar" ? "تم تنزيل الصورة" : "Image downloaded") : r === "shared" ? (lang === "ar" ? "تمت المشاركة" : "Shared") : "");
-    } catch { setNote(lang === "ar" ? "تعذّر عمل الصورة، حاول تاني" : "Could not make the image, try again"); }
+    } catch { setNote(lang === "ar" ? "تعذّر إنشاء الصورة، حاول مرة أخرى" : "Could not make the image, try again"); }
     setSharing(false); setTimeout(() => setNote(""), 2500);
   };
   const [hide, setHide] = useState(false);
