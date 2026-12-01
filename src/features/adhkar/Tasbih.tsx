@@ -18,7 +18,7 @@ export default function Tasbih() {
     T.set({ ...s, c: c >= target ? 0 : c, tot: s.tot + 1, i: s.i });
   };
   return (
-    <SubPage title={L("السبحة", "Tasbih")} sub={L("اضغط على الدايرة للعدّ", "Tap the circle to count")}>
+    <SubPage title={L("السبحة", "Tasbih")} sub={L("اضغط على الدائرة للعدّ", "Tap the circle to count")}>
       <div className="px-4 text-center">
         <p lang="ar" dir="rtl" className="quran-text mb-4 min-h-[3.2rem] text-[30px] leading-[1.6] text-brown">{PHRASES[s.i]}</p>
         <button onClick={tap} aria-label={L("عدّ", "Count")} className="relative mx-auto grid size-[270px] place-items-center rounded-full border border-line bg-card shadow-card active:scale-[.98]">
