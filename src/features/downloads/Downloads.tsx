@@ -113,7 +113,7 @@ export default function Downloads() {
               <span className="quran-text text-[13px] leading-tight">{i.name.replace("سُورَةُ", "").trim()}</span>
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-bold text-ink">{nameOf(i)}</span>
+              <span className="block font-bold text-ink">{nameOf(i)}</span>
               <span className="block text-xs text-muted">{i.kind === "text" ? t("kindText") : i.kind === "full" ? t("kindFull") : t("kindAudio")}{i.editionName ? ` (${i.editionName})` : ""} · {ayahCount(i.count, lang, (n) => n.toLocaleString(lang === "ar" ? "ar-EG" : "en"))} · {i.kind === "audio" ? "≈ " : ""}{fmtBytes(i.bytes, lang)}</span>
             </span>
             <button onClick={() => offline.remove(i)} aria-label={`${t("deleteLbl")} ${nameOf(i)}`} className="grid size-11 place-items-center rounded-full border border-gold/40 text-brown"><IconTrash /></button>
