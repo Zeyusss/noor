@@ -13,6 +13,7 @@ import { IconBookmarkFill, IconPlay, IconCheck, IconLoop } from "../../shared/co
 import MemorizePanel from "./MemorizePanel";
 import { memorized, useMemorized } from "./memorized";
 import { TranslationPicker, ReciterPicker } from "./EditionPickers";
+import { TajweedText, TajweedLegend, tajweedOn } from "./tajweed";
 import { useSettings, settings, FONT_STEPS } from "../settings/settings";
 
 // The translation is optional: if it cannot be loaded (for example offline and not downloaded), the Arabic still opens.
@@ -54,6 +55,10 @@ function Reader({ n }: { n: number }) {
   const { hash } = useLocation();
   const { translation, fontStep } = useSettings();
   const [state, retry] = useAsync(() => load(n, translation?.id ?? null), [n, translation?.id]);
+  const tj = tajweedOn.use();
+  // colours are optional: the plain text always shows, and this only adds the markers when they arrive
+  const [tjState, tjRetry] = useAsync(() => (tj ? Promise.all([quranService.getTajweed(n), quranService.getTajweed(1)]) : Promise.resolve(null)), [n, tj]);
+  const tjData = tjState.status === "ready" ? tjState.data : null;
   const size = FONT_STEPS[fontStep]; const setStep = (v: number) => settings.set({ fontStep: Math.max(0, Math.min(FONT_STEPS.length - 1, v)) });
   const [panel, setPanel] = useState(false);
   const [memo, setMemo] = useState(false);
@@ -135,6 +140,10 @@ function Reader({ n }: { n: number }) {
           <div className="card mx-1 mt-3 space-y-3 p-4 text-start">
             <TranslationPicker />
             <ReciterPicker />
+            <button role="switch" aria-checked={tj} onClick={() => tajweedOn.set(!tj)} className="flex min-h-11 w-full items-center justify-between gap-3 text-start">
+              <span><span className="block text-sm">{lang === "ar" ? "ألوان التجويد" : "Tajweed colours"}</span><span className="block text-xs text-muted">{lang === "ar" ? "تلوين أحكام التلاوة في النص" : "Colour the recitation rules in the text"}</span></span>
+              <span aria-hidden className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${tj ? "bg-brown" : "bg-beige"}`}><span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${tj ? "start-[22px]" : "start-0.5"}`} /></span>
+            </button>
             <div>
               <p className="mb-2 text-sm">{t("fontSize")}</p>
               <div className="flex items-center gap-3" dir="ltr">
@@ -147,6 +156,18 @@ function Reader({ n }: { n: number }) {
         )}
       </header>
 
+      {tj && (
+        <div className="card mx-4 mb-2 px-3 py-2">
+          {tjState.status === "error" ? (
+            <p role="status" className="text-xs text-muted">{lang === "ar" ? "تعذّر تحميل ألوان التجويد، النص الأصلي ظاهر." : "Could not load tajweed colours, plain text is shown."} <button onClick={tjRetry} className="font-bold text-brown underline">{t("retry")}</button></p>
+          ) : (
+            <details>
+              <summary className="min-h-9 cursor-pointer py-1 text-xs font-bold text-brown">{lang === "ar" ? "دليل ألوان التجويد" : "Tajweed colour guide"}{tjState.status !== "ready" && <span className="ms-2 font-normal text-muted">{t("loading")}</span>}</summary>
+              <div className="pb-2 pt-1"><TajweedLegend lang={lang} /></div>
+            </details>
+          )}
+        </div>
+      )}
       <AsyncView state={state} retry={retry}>
         {({ ar, en, bismillah, bisEn, missing }) => (
           <>
@@ -154,7 +175,7 @@ function Reader({ n }: { n: number }) {
             {missing && <p role="status" className="card mx-4 mb-2 px-3 py-2 text-center text-xs text-muted">{t("transMissing")}</p>}
             {n !== 9 && (
               <div id="bis" className={`bis-frame mx-4 my-4 px-4 py-4 text-center ${here && n === 1 && player.index === 0 && player.playing ? "bg-gold/20" : "bg-card/70"}`}>
-                <p lang="ar" dir="rtl" className="quran-text text-[26px] leading-[2] text-ink">{bismillah}</p>
+                <p lang="ar" dir="rtl" className="quran-text text-[26px] leading-[2] text-ink"><TajweedText text={bismillah} marked={tjData?.[1].ayahs[0]?.text} /></p>
                 {bisEn && <p lang={translation?.lang} dir={translation?.dir} className="mt-1 text-sm text-muted">{bisEn}</p>}
               </div>
             )}
@@ -163,7 +184,7 @@ function Reader({ n }: { n: number }) {
                 <li key={a.number} id={`a${a.numberInSurah}`} data-ayah={a.numberInSurah} className={`scroll-mt-4 rounded-xl px-2 py-5 transition-colors ${i ? "border-t border-gold/30" : ""} ${here && player.index === a.numberInSurah - 1 && (player.playing || player.time > 0) ? "bg-gold/15" : ""}`}>
                   <p lang="ar" dir="rtl" className={`quran-text text-right text-ink transition-[filter] ${hide && shownAyah !== a.numberInSurah ? "cursor-pointer select-none blur-md" : ""}`} style={{ fontSize: size, lineHeight: 2.1 }}
                     onClick={hide ? () => setShownAyah(shownAyah === a.numberInSurah ? null : a.numberInSurah) : undefined}>
-                    {stripBismillah(a, n, bismillah)}{" "}
+                    <TajweedText text={stripBismillah(a, n, bismillah)} marked={tjData?.[0].ayahs[a.numberInSurah - 1]?.text} />{" "}
                     <span className="inline-block align-middle"><OrnamentNumber n={a.numberInSurah.toLocaleString("ar-EG")} size={Math.round(size * 1.15)} /></span>
                   </p>
                   <div className="mt-1 flex items-center gap-1 text-brown" dir="ltr">
