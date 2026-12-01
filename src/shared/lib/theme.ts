@@ -1,3 +1,4 @@
+import { Capacitor, SystemBars, SystemBarsStyle } from "@capacitor/core";
 import { makeStore } from "./store";
 
 export type ThemeMode = "auto" | "light" | "dark";
@@ -17,6 +18,8 @@ function apply() {
   const root = document.documentElement;
   root.dataset.theme = dark ? "dark" : "light";
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#17110d" : "#C79A4B");
+  // Android: the status and navigation bar icons follow the app theme, not the phone theme (light icons on a light page are invisible)
+  if (Capacitor.isNativePlatform()) SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {});
 }
 
 /** Call once before the first render. */
