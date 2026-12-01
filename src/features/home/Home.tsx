@@ -3,7 +3,7 @@ import { ayahService, lastRead } from "../quran/quranService";
 import { useAsync } from "../../shared/hooks/useAsync";
 import AsyncView from "../../shared/components/AsyncView";
 import Emblem from "../../shared/components/Emblem";
-import { IconBook, IconHeadphones, IconHeart, IconLibrary, IconBookmark, IconCheck, OpenQuran } from "../../shared/components/Icons";
+import { IconBook, IconHeadphones, IconDua, IconBeads, IconBookmark, IconCheck, OpenQuran } from "../../shared/components/Icons";
 import { shareAyahCard, shareWithTranslation } from "../quran/shareCard";
 import { useState } from "react";
 import { settings } from "../settings/settings";
@@ -48,8 +48,8 @@ function VerseOfDay() {
 const tiles = [
   { to: "/quran", label: "surahs", Icon: IconBook },
   { to: "/audio", label: "audio", Icon: IconHeadphones },
-  { to: "/favorites", label: "favorites", Icon: IconHeart },
-  { to: "/downloads", label: "library", Icon: IconLibrary },
+  { to: "/more/duas", label: ["الأدعية", "Duas"], Icon: IconDua },
+  { to: "/more/adhkar", label: ["الأذكار", "Adhkar"], Icon: IconBeads },
 ] as const;
 
 export default function Home() {
@@ -102,7 +102,7 @@ export default function Home() {
         {tiles.map(({ to, label, Icon }) => (
           <Link key={to} to={to} className="card flex flex-col items-center gap-2 px-1 py-3 text-gold">
             <Icon className="size-7" />
-            <span className="text-xs font-semibold text-ink">{t(label)}</span>
+            <span className="text-xs font-semibold text-ink">{typeof label === "string" ? t(label) : label[lang === "ar" ? 0 : 1]}</span>
           </Link>
         ))}
       </nav>
