@@ -1,0 +1,35 @@
+Quran data in this folder (quran-uthmani.*.json, quran-tajweed.*.json)
+
+The Arabic Quran text is the Tanzil Quran Text, copied verbatim (no verse string is changed) through the
+Al Quran Cloud API (api.alquran.cloud) by scripts/build-quran-data.mjs. The tajweed files hold the same text
+with rule markers added by that API.
+
+Tanzil Quran Text
+Copyright (C) 2007-2021 Tanzil Project
+License: Creative Commons Attribution 3.0
+Source: https://tanzil.net  (updates: http://tanzil.net/updates/)
+
+This copy of the Quran text is carefully produced, highly
+verified and continuously monitored by a group of specialists
+in Tanzil Project.
+
+TERMS OF USE:
+
+- Permission is granted to copy and distribute verbatim copies
+  of this text, but CHANGING IT IS NOT ALLOWED.
+
+- This Quran text can be used in any website or application,
+  provided that its source (Tanzil Project) is clearly indicated,
+  and a link is made to tanzil.net to enable users to keep
+  track of changes.
+
+- This copyright notice shall be included in all verbatim copies
+  of the text, and shall be reproduced appropriately in all files
+  derived from or containing substantial portion of this text.
+
+Other data here and where it comes from:
+- ar.muyassar.*.json: Tafsir al-Muyassar, King Fahd Glorious Quran Printing Complex (via Al Quran Cloud).
+- en.sahih.*.json: Saheeh International translation (via Al Quran Cloud).
+- asma.json: the 99 names, from the AlAdhan API (Islamic Network).
+- surahs.json, layout.json: surah list, juz and page of every ayah, from Al Quran Cloud.
+Credits: https://alquran.cloud/credits
