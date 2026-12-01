@@ -88,15 +88,15 @@ function Flow() {
       <p className="mt-4 max-w-xs text-base leading-8 text-muted"><span className="block" dir="rtl">القرآن ومواقيت الصلاة والأذان والأذكار، في مكان واحد.</span><span className="mt-2 block" dir="ltr">The Quran, prayer times, adhan and daily remembrance, all in one place.</span></p></div>);
     cta = "ابدأ · Start";
   } else if (id === "features") {
-    title = L("كل اللي تحتاجه يوميًا", "Everything you need every day");
+    title = L("كل ما تحتاجه يوميًا", "Everything you need every day");
     body = (<div className="space-y-2.5">{([["القرآن كامل", "Full Quran", "تجويد وتفسير وترجمة وتلاوات", "Tajweed, tafsir, translation and recitations"], ["المواقيت والأذان", "Prayer times and adhan", "القبلة وتنبيه في ميعاد كل صلاة", "Qibla and an alert at every prayer"], ["أذكار وأدعية", "Adhkar and duas", "وتسبيح وختمة", "Tasbih and khatma"], ["أوفلاين", "Offline", "حمّل القرآن واقرأ بدون نت", "Download the Quran and read without internet"]] as const).map(([a, e, sa, se]) => (
       <div key={a} className="flex items-center gap-3 rounded-2xl border border-line bg-card p-3"><span className="text-2xl text-gold-dark" aria-hidden>✦</span><span><span className="block text-sm font-bold text-ink">{L(a, e)}</span><span className="block text-xs text-muted">{L(sa, se)}</span></span></div>))}</div>);
-    cta = L("يلا نظبط الإعدادات", "Let's set it up");
+    cta = L("هيا نضبط الإعدادات", "Let's set it up");
   } else if (id === "language") {
-    title = L("اختار اللغة", "Choose your language");
+    title = L("اختر اللغة", "Choose your language");
     body = (<div className="space-y-2.5" role="radiogroup">
       {([["ar", "العربية", true], ["en", "English", false]] as const).map(([l, n, d]) => <button key={l} type="button" role="radio" aria-checked={lang === l} onClick={() => setLang(l)} className={`w-full text-start ${sel(lang === l)}`}>{radio(lang === l)}<span className="text-sm font-bold text-ink">{n}{d && <Tag>{L("افتراضي", "Default")}</Tag>}</span></button>)}
-      <p className="text-xs text-muted">{L("تقدر تغيّرها بعدين من الإعدادات.", "You can change it later in Settings.")}</p></div>);
+      <p className="text-xs text-muted">{L("يمكنك تغييرها لاحقًا من الإعدادات.", "You can change it later in Settings.")}</p></div>);
     ifSkip = L("العربية.", "Arabic.");
   } else if (id === "look") {
     title = L("المظهر والقراءة", "Look and reading");
@@ -115,21 +115,21 @@ function Flow() {
       <div className="rounded-2xl border border-line bg-card"><Switch on={tj} onClick={() => tajweedOn.set(!tj)} label={L("ألوان التجويد", "Tajweed colours")} hint={L("تلوين أحكام التلاوة في صفحة السورة", "Colour the recitation rules in the surah page")} /></div></div>);
     ifSkip = L("المظهر تلقائي، وألوان التجويد حسب الافتراضي.", "Appearance follows your device; tajweed colours stay at their default.");
   } else if (id === "place") {
-    title = L("أنت فين؟", "Where are you?");
+    title = L("أين أنت؟", "Where are you?");
     body = (<div className="space-y-4">
-      <p className="text-xs leading-relaxed text-muted">{L("عشان نحسب مواقيت الصلاة. الموقع بيفضل على تليفونك.", "To work out prayer times. Your location stays on your phone.")}</p>
+      <p className="text-xs leading-relaxed text-muted">{L("لنحسب مواقيت الصلاة. يبقى الموقع على هاتفك.", "To work out prayer times. Your location stays on your phone.")}</p>
       {city && !changeCity ? (
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-brown bg-brown/5 p-3"><span className="text-sm font-bold text-ink">✓ {city}</span><button type="button" onClick={() => setChangeCity(true)} className="min-h-10 rounded-full border border-brown px-4 text-sm font-semibold text-brown">{L("تغيير", "Change")}</button></div>
       ) : <div className="rounded-2xl border border-line bg-card p-3"><CityPicker onDone={() => setChangeCity(false)} /></div>}
       <label className="block text-sm font-bold text-ink">{L("طريقة حساب المواقيت", "Calculation method")}<Tag>{L("الأنسب لبلدك مختارة", "Best for your country is selected")}</Tag>
-        <select className={field} value={ps.method} onChange={(e) => prayerStore.setMethod(Number(e.target.value))}>{METHODS.map((m) => <option key={m.id} value={m.id}>{lang === "ar" ? m.ar : m.en}{m.id === defaultMethod() ? ` (${L("افتراضي", "default")})` : ""}</option>)}</select>
+        <select className={field} value={ps.method} onChange={(e) => prayerStore.setMethod(Number(e.target.value))}>{METHODS.map((m) => <option key={m.id} value={m.id}>{lang === "ar" ? m.ar : m.en}</option>)}</select>
       </label>
       <p className="text-xs text-muted">{L("وقت العصر والتاريخ الهجري تلاقيهم في الإعدادات.", "Asr time and Hijri date are in Settings.")}</p></div>);
-    ifSkip = L("هنطلب منك تختار مدينة من الرئيسية، لأن مفيش مواقيت ولا أذان من غير مدينة. الحساب: " + (methodName?.ar ?? "") + ".", "the Home screen will ask you to choose a city, because there are no times or adhan without one. Method: " + (methodName?.en ?? "") + ".");
+    ifSkip = L("ستُطلب منك الرئيسية اختيار مدينة، لأنه لا مواقيت ولا أذان دون مدينة. الحساب: " + (methodName?.ar ?? "") + ".", "the Home screen will ask you to choose a city, because there are no times or adhan without one. Method: " + (methodName?.en ?? "") + ".");
   } else if (id === "adhan") {
     title = L("تنبيه الأذان", "Adhan alerts");
     body = (<div className="space-y-2.5">
-      <div className="overflow-hidden rounded-2xl border border-line bg-card"><Switch on={p.on} label={L("فعّل تنبيهات الأذان", "Turn on adhan alerts")} hint={L("لكل الصلوات الخمس. تقدر تختار صلوات من الإعدادات.", "For all five prayers. Pick prayers in Settings.")} onClick={() => setP({ on: !p.on })} /></div>
+      <div className="overflow-hidden rounded-2xl border border-line bg-card"><Switch on={p.on} label={L("فعّل تنبيهات الأذان", "Turn on adhan alerts")} hint={L("لكل الصلوات الخمس. يمكنك اختيار صلوات محددة من الإعدادات.", "For all five prayers. Pick prayers in Settings.")} onClick={() => setP({ on: !p.on })} /></div>
       {p.on && (<>
         <div className="space-y-2" role="radiogroup">{VOICES.map(([f, ar, en]) => (
           <div key={f} className={sel(p.sound === f)}>
@@ -137,45 +137,45 @@ function Flow() {
             <button type="button" onClick={() => preview(f)} aria-label={(playing === f ? L("إيقاف ", "Stop ") : L("استماع ", "Listen ")) + L(ar, en)} className="grid size-10 shrink-0 place-items-center rounded-full border border-gold/50 text-brown">{playing === f ? "■" : "▶"}</button>
           </div>))}</div>
         <div className="overflow-hidden rounded-2xl border border-line bg-card">
-          <Switch on={p.alarm} label={L("يشتغل حتى لو صامت", "Play even on silent")} hint={L("بصوت المنبّه. دوس زر الصوت في التليفون يوقف الأذان.", "Uses the alarm volume. Press a volume button to stop the adhan.")} onClick={() => setP({ alarm: !p.alarm })} />
+          <Switch on={p.alarm} label={L("يشتغل حتى لو صامت", "Play even on silent")} hint={L("بصوت المنبّه. اضغط زر الصوت في الهاتف لإيقاف الأذان.", "Uses the alarm volume. Press a volume button to stop the adhan.")} onClick={() => setP({ alarm: !p.alarm })} />
           <div className="border-t border-gold/20"><Switch on={p.fajr} label={L("أذان فجر خاص", "Special Fajr adhan")} onClick={() => setP({ fajr: !p.fajr })} /></div>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => { stopPreview(); testAlert().catch(() => {}); }} className={btn}>{L("جرّب الأذان بعد 6 ثواني", "Test in 6 seconds")}</button>
           <button type="button" onClick={() => { stopAdhan(); stopPreview(); }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("إيقاف", "Stop")}</button>
         </div>
-        <p className="text-xs text-muted">{L("تقدر تجرّب الصوت دلوقتي وانت فاتح التطبيق، أو تقفل الشاشة وتستنى.", "You can test now with the app open, or lock the screen and wait.")}</p>
+        <p className="text-xs text-muted">{L("يمكنك تجربة الصوت الآن والتطبيق مفتوح، أو إغلاق الشاشة والانتظار.", "You can test now with the app open, or lock the screen and wait.")}</p>
       </>)}</div>);
     ifSkip = L("الأذان شغّال للخمس صلوات بمؤذن ١ وفجر خاص، ويشتغل حتى في الصامت.", "the adhan stays on for all five prayers with Muezzin 1 and a special Fajr, and plays even on silent.");
   } else if (id === "perms") {
-    title = L("عشان الأذان يوصلك", "So the adhan reaches you");
+    title = L("ليصلك الأذان", "So the adhan reaches you");
     body = (<div className="space-y-2.5">
-      {permRow(L("الإشعارات", "Notifications"), L("عشان يظهر إشعار الأذان في وقته", "So the adhan notification can appear on time"), perm?.notifications === "granted", L("سماح", "Allow"), () => { askNotifications().then(refresh); })}
-      {permRow(L("المنبّهات الدقيقة", "Exact alarms"), L("عشان الأذان يرن في الدقيقة بالظبط مش متأخر", "So the adhan rings on the exact minute"), !!perm?.exact, L("سماح", "Allow"), () => { openExactSettings().catch(() => {}); })}
-      {permRow(L("البطارية بدون قيود", "Unrestricted battery"), L("عشان التليفون ما يأخّرش الأذان (شاومي وأوبو وسامسونج)", "So the phone does not delay the adhan (Xiaomi, Oppo, Samsung)"), battery, L("فتح", "Open"), () => { openBattery(); })}
-      {permRow(L("الموقع", "Location"), L("عشان نحسب مواقيت مدينتك، ومش بيطلع من تليفونك", "To work out your city's times; it never leaves your phone"), !!ps.loc, L("اختار مدينة", "Pick a city"), () => go(STEPS.indexOf("place")))}
+      {permRow(L("الإشعارات", "Notifications"), L("ليظهر إشعار الأذان في وقته", "So the adhan notification can appear on time"), perm?.notifications === "granted", L("سماح", "Allow"), () => { askNotifications().then(refresh); })}
+      {permRow(L("المنبّهات الدقيقة", "Exact alarms"), L("ليُرفع الأذان في الدقيقة المحددة دون تأخير", "So the adhan rings on the exact minute"), !!perm?.exact, L("سماح", "Allow"), () => { openExactSettings().catch(() => {}); })}
+      {permRow(L("البطارية بدون قيود", "Unrestricted battery"), L("حتى لا يؤخر الهاتف الأذان (شاومي وأوبو وسامسونج)", "So the phone does not delay the adhan (Xiaomi, Oppo, Samsung)"), battery, L("فتح", "Open"), () => { openBattery(); })}
+      {permRow(L("الموقع", "Location"), L("لنحسب مواقيت مدينتك، ولا يغادر هاتفك", "To work out your city's times; it never leaves your phone"), !!ps.loc, L("اختر مدينة", "Pick a city"), () => go(STEPS.indexOf("place")))}
       <p className="text-xs text-muted">{L("لو رفضت أي إذن التطبيق يكمل عادي.", "If you refuse any permission the app carries on as normal.")}</p></div>);
-    ifSkip = L("مفيش إذن بيتطلب غصب. من غير الإشعارات والمنبّهات الأذان مش هيرن.", "no permission is forced. Without notifications and exact alarms the adhan will not ring.");
+    ifSkip = L("لا يُفرض أي إذن عليك. دون الإشعارات والمنبّهات لن يُرفع الأذان.", "no permission is forced. Without notifications and exact alarms the adhan will not ring.");
   } else {
     type Row = { k: string; ic: string; label: string; value: string; ok: boolean; fix?: string; act?: () => void };
     const rows: Row[] = [
       { k: "lang", ic: "文", label: L("اللغة", "Language"), value: lang === "ar" ? "العربية" : "English", ok: true },
       { k: "look", ic: "◐", label: L("المظهر", "Appearance"), value: `${L(mode === "auto" ? "تلقائي" : mode === "dark" ? "داكن" : "فاتح", mode === "auto" ? "Auto" : mode === "dark" ? "Dark" : "Light")}${tj ? L(" · تجويد ملوّن", " · tajweed colours") : ""}`, ok: true },
       { k: "rec", ic: "♪", label: L("القارئ", "Reciter"), value: lang === "ar" ? reciterName.ar : reciterName.en, ok: true },
-      { k: "city", ic: "⌖", label: L("المدينة والحساب", "City and method"), value: ps.loc ? `${city} · ${lang === "ar" ? methodName?.ar : methodName?.en}` : L("لسه ما اخترتش مدينة، فمفيش مواقيت ولا أذان", "No city yet, so no times or adhan"), ok: !!ps.loc, fix: L("اختار", "Choose"), act: () => go(STEPS.indexOf("place")) },
+      { k: "city", ic: "⌖", label: L("المدينة والحساب", "City and method"), value: ps.loc ? `${city} · ${lang === "ar" ? methodName?.ar : methodName?.en}` : L("لم تختر مدينة بعد، فلا مواقيت ولا أذان", "No city yet, so no times or adhan"), ok: !!ps.loc, fix: L("اختر", "Choose"), act: () => go(STEPS.indexOf("place")) },
     ];
     if (isNative) {
-      rows.push({ k: "adhan", ic: "☾", label: L("الأذان", "Adhan"), value: p.on ? `${sound ? L(sound[1], sound[2]) : ""}` : L("التنبيهات مقفولة", "Alerts are off"), ok: !!p.on, fix: L("فعّل", "Turn on"), act: () => go(STEPS.indexOf("adhan")) });
+      rows.push({ k: "adhan", ic: "☾", label: L("الأذان", "Adhan"), value: p.on ? `${sound ? L(sound[1], sound[2]) : ""}` : L("التنبيهات مغلقة", "Alerts are off"), ok: !!p.on, fix: L("فعّل", "Turn on"), act: () => go(STEPS.indexOf("adhan")) });
       const notifOk = !!perm && perm.notifications === "granted", exactOk = !!perm?.exact;
-      rows.push({ k: "perm", ic: "✦", label: L("الصلاحيات", "Permissions"), value: !p.on ? L("مش مطلوبة والتنبيهات مقفولة", "Not needed while alerts are off") : notifOk && exactOk ? L("الإشعارات والمنبّهات مسموحة", "Notifications and alarms allowed") : !notifOk ? L("الإشعارات لسه مش مسموحة، فالأذان مش هيرن", "Notifications not allowed, so the adhan will not ring") : L("المنبّهات الدقيقة مقفولة، ممكن الأذان يتأخر", "Exact alarms off, the adhan may be late"), ok: !p.on || (notifOk && exactOk), fix: L("اسمح", "Allow"), act: () => { if (!notifOk) askNotifications().then(refresh); else openExactSettings().catch(() => {}); } });
+      rows.push({ k: "perm", ic: "✦", label: L("الصلاحيات", "Permissions"), value: !p.on ? L("غير مطلوبة والتنبيهات مغلقة", "Not needed while alerts are off") : notifOk && exactOk ? L("الإشعارات والمنبّهات مسموحة", "Notifications and alarms allowed") : !notifOk ? L("الإشعارات غير مسموحة بعد، لذلك لن يُرفع الأذان", "Notifications not allowed, so the adhan will not ring") : L("المنبّهات الدقيقة مغلقة، وقد يتأخر الأذان", "Exact alarms off, the adhan may be late"), ok: !p.on || (notifOk && exactOk), fix: L("اسمح", "Allow"), act: () => { if (!notifOk) askNotifications().then(refresh); else openExactSettings().catch(() => {}); } });
     }
     const todo = rows.filter((r) => !r.ok).length;
     title = "";
     body = (<div className="pt-2">
       <div className="flex flex-col items-center text-center">
         <span className="grid size-24 place-items-center rounded-full border border-gold/50 bg-card shadow-sm"><Emblem size={64} /></span>
-        <h1 className="kufi mt-4 text-3xl text-brown">{todo === 0 ? L("تمام، كله جاهز", "All set") : L("جاهز تقريبًا", "Almost ready")}</h1>
-        <p className="mt-2 max-w-xs text-sm leading-7 text-muted">{todo === 0 ? L("نور مظبوط على مزاجك. تقبّل الله طاعتك.", "Noor is set up your way. May your prayers be accepted.") : L(`فاضل ${nf(todo)} حاجة تكمّلها عشان كل حاجة تشتغل.`, `${todo} thing${todo > 1 ? "s" : ""} left to finish so everything works.`)}</p>
+        <h1 className="kufi mt-4 text-3xl text-brown">{todo === 0 ? L("تم، كل شيء جاهز", "All set") : L("جاهز تقريبًا", "Almost ready")}</h1>
+        <p className="mt-2 max-w-xs text-sm leading-7 text-muted">{todo === 0 ? L("نور مظبوط على مزاجك. تقبّل الله طاعتك.", "Noor is set up your way. May your prayers be accepted.") : L(`بقي ${nf(todo)} أمر لتكمله ليعمل كل شيء.`, `${todo} thing${todo > 1 ? "s" : ""} left to finish so everything works.`)}</p>
       </div>
       <div className="mt-5 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
         {rows.map((r) => (
@@ -185,14 +185,14 @@ function Flow() {
             {!r.ok && r.act && <button type="button" onClick={r.act} className="min-h-10 shrink-0 rounded-full bg-brown px-4 text-sm font-bold text-white">{r.fix}</button>}
           </div>))}
       </div>
-      <p className="mt-4 text-center text-xs leading-relaxed text-muted">{L("لتغيير أي حاجة: المزيد ‹ الإعدادات. وتقدر تشوف المقدمة تاني من هناك.", "Change anything in More › Settings. You can replay this intro from there.")}</p></div>);
+      <p className="mt-4 text-center text-xs leading-relaxed text-muted">{L("لتغيير أي شيء: المزيد ‹ الإعدادات. ويمكنك مشاهدة المقدمة مرة أخرى من هناك.", "Change anything in More › Settings. You can replay this intro from there.")}</p></div>);
   }
   const last = id === "done", first = id === "welcome";
   return (
     <div className="fixed inset-0 z-[60] flex justify-center bg-bg" role="dialog" aria-modal="true" aria-label={L("مقدمة نور", "Noor intro")}>
       <div className="flex h-full w-full max-w-[430px] flex-col">
         <div className="flex items-center justify-between px-5 pb-1 pt-5">
-          <span className="min-w-14">{!first && <button type="button" onClick={() => go(idx - 1)} className="min-h-10 text-sm font-bold text-gold-dark">{L("رجوع ›", "‹ Back")}</button>}</span>
+          <span className="min-w-14">{!first && <button type="button" onClick={() => go(idx - 1)} className="min-h-11 min-w-11 text-sm font-bold text-gold-dark">{L("رجوع ›", "‹ Back")}</button>}</span>
           <span className="flex gap-1.5" aria-hidden>{STEPS.map((_, i) => <i key={i} className={`h-1.5 rounded-full transition-all ${i === idx ? "w-5 bg-brown" : "w-1.5 bg-beige"}`} />)}</span>
           <span className="min-w-14 text-end text-xs font-bold text-muted">{nf(idx + 1)} {L("من", "of")} {nf(STEPS.length)}</span>
         </div>
@@ -209,7 +209,7 @@ function Flow() {
             <button type="button" onClick={() => go(idx + 1)} className="min-h-12 w-full rounded-full bg-brown text-base font-bold text-white">{cta}</button>
             <button type="button" onClick={() => (first ? finish("/") : go(idx + 1))} className="min-h-11 w-full text-center text-sm font-bold text-gold-dark underline">{first ? <span dir="ltr">تخطي الإعدادات · Skip setup</span> : L("تخطي", "Skip")}</button>
           </>)}
-          <p className="text-center text-xs text-muted">{first ? <><span className="block" dir="rtl">تقدر تظبط كل حاجة من جوه التطبيق بعدين: المزيد ‹ الإعدادات.</span><span className="block" dir="ltr">You can set everything inside the app later: More › Settings.</span></> : L("تقدر تغيّر أي اختيار بعدين من المزيد ‹ الإعدادات.", "You can change any choice later in More › Settings.")}</p>
+          <p className="text-center text-xs text-muted">{first ? <><span className="block" dir="rtl">يمكنك ضبط كل شيء من داخل التطبيق لاحقًا: المزيد ‹ الإعدادات.</span><span className="block" dir="ltr">You can set everything inside the app later: More › Settings.</span></> : L("يمكنك تغيير أي اختيار لاحقًا من المزيد ‹ الإعدادات.", "You can change any choice later in More › Settings.")}</p>
           {first && <p dir="ltr" className="pt-2 text-center text-[11px] text-muted/80">© {new Date().getFullYear()} Zeyad Mohamed. All rights reserved.</p>}
         </div>
       </div>
