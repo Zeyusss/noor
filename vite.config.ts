@@ -61,6 +61,7 @@ export default defineConfig({
       },
       includeAssets: ["apple-touch-icon.png"],
       workbox: {
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // the bundled Quran text chunks are 0.9 to 2.5 MB each, and must be in the offline copy
         navigateFallback: INDEX,
         manifestTransforms: [
           async (entries) => ({ manifest: entries.map((e) => (e.url === "index.html" ? { ...e, url: INDEX, revision: null } : e)), warnings: [] }),
