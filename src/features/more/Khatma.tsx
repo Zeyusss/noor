@@ -49,11 +49,11 @@ export function Khatma() {
             const selDay = sel !== null && sel >= 0 && sel < plan.days ? sel : di;
             const dayBtn = (k: number, big: boolean) => {
               const d = k >= 0 ? dayDate(plan, k) : null, ok = set.has(k), today = k === di, miss = k >= 0 && k < di && !ok, on = k === selDay;
-              const circle = ok ? "bg-brown text-white" : today ? "border-2 border-gold text-gold-dark" : miss ? "bg-[#f4e3c8] font-bold text-gold-dark" : "bg-beige text-muted";
+              const circle = ok ? "bg-brown text-white" : today ? "border-2 border-gold text-gold-dark" : miss ? "bg-[#f4e3c8] font-bold text-[#7a4a10]" : "bg-beige text-muted";
               if (!d) return <span key={k} className="flex-1" />;
               const wd = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en", { weekday: "short" }).format(d), dn = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en", { day: "numeric", month: "short" }).format(d);
               return (
-                <button key={k} type="button" onClick={() => setSel(k)} aria-pressed={on} aria-label={`${L("يوم", "Day")} ${k + 1} ${dn}`} className={big ? `flex-1 rounded-xl py-1 text-center ${on ? "bg-beige" : ""}` : `rounded-lg py-1 text-center ${on ? "ring-2 ring-brown" : ""}`}>
+                <button key={k} type="button" onClick={() => setSel(k)} aria-pressed={on} aria-label={`${L("يوم", "Day")} ${k + 1} ${dn}`} className={big ? `min-w-11 flex-1 rounded-xl py-1 text-center ${on ? "bg-beige" : ""}` : `rounded-lg py-1 text-center ${on ? "ring-2 ring-brown" : ""}`}>
                   {big && <span className="block text-[11px] font-semibold text-ink">{wd}</span>}
                   <span className={`mx-auto my-1 grid ${big ? "size-8 text-sm" : "size-7 text-[11px]"} place-items-center rounded-full ${circle}`}>{ok ? "✓" : miss ? "!" : big ? "" : nf(k + 1)}</span>
                   {big && <span className="block text-[10px] text-muted">{dn}</span>}
@@ -76,8 +76,8 @@ export function Khatma() {
                   </div>
                   <p className="mt-2 font-bold text-ink">{L(`ختمة ${nf(plan.days)} يوم · يوم ${nf(di + 1)}`, `${plan.days}-day khatma · day ${di + 1}`)}</p>
                   <p className="text-xs text-muted">{L(`ستنتهي بإذن الله يوم ${fmt(endDate(plan))}`, `Finishing, God willing, on ${fmt(endDate(plan))}`)}</p>
-                  <p className="mt-2 flex flex-wrap justify-center gap-2 text-xs font-bold text-[#7a5a1e]">
-                    <span className="rounded-full border border-gold/50 bg-beige px-3 py-0.5">{L(`${nf(cur)} أيام ورا بعض`, `${cur}-day streak`)}</span>
+                  <p className="mt-2 flex flex-wrap justify-center gap-2 text-xs font-bold text-gold-dark">
+                    <span className="rounded-full border border-gold/50 bg-beige px-3 py-0.5">{L(`${nf(cur)} أيام متتالية`, `${cur}-day streak`)}</span>
                     <span className="rounded-full border border-gold/50 bg-beige px-3 py-0.5">{L(`أطول سلسلة ${nf(best)}`, `Best ${best}`)}</span>
                   </p>
                 </div>
@@ -85,33 +85,33 @@ export function Khatma() {
                   <p className="text-xs text-muted">{L("ورد اليوم", "Today's reading")}</p>
                   <p className="mt-0.5 font-bold text-ink">{L(`${name(pt.from.surah)} ${nf(pt.from.ayah)} ← ${name(pt.to.surah)} ${nf(pt.to.ayah)} · حوالي ${nf(pagesOf(pt.count))} صفحة`, `${name(pt.from.surah)} ${pt.from.ayah} to ${name(pt.to.surah)} ${pt.to.ayah} · about ${pagesOf(pt.count)} pages`)}</p>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-beige"><div className="h-full rounded-full bg-gold" style={{ width: `${part}%` }} /></div>
-                  <p className="mt-1 text-xs text-muted">{set.has(di) ? L("خلّصت ورد اليوم ✓", "Today's reading is done ✓") : inside && lr ? L(`قرأت حتى ${name(lr.surah)} ${nf(lr.ayah)} (يُحسب تلقائيًا)`, `Read up to ${name(lr.surah)} ${lr.ayah} (tracked automatically)`) : L("لما توصل لآخر الورد بيتعلّم تلقائي", "It ticks by itself when you reach the end")}</p>
+                  <p className="mt-1 text-xs text-muted">{set.has(di) ? L("أتممت ورد اليوم ✓", "Today's reading is done ✓") : inside && lr ? L(`قرأت حتى ${name(lr.surah)} ${nf(lr.ayah)} (يُحسب تلقائيًا)`, `Read up to ${name(lr.surah)} ${lr.ayah} (tracked automatically)`) : L("تُحتسب تلقائيًا عند وصولك إلى نهاية الورد", "It ticks by itself when you reach the end")}</p>
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <Link to={go} className={`${btn} text-center`}>{inside ? L("كمّل القراءة", "Continue reading") : L("افتح ورد اليوم", "Open today's reading")}</Link>
-                    <button className="min-h-11 rounded-full border border-brown py-2 text-sm font-semibold text-brown" onClick={() => khatma.set({ ...plan, done: set.has(di) ? plan.done.filter((x) => x !== di) : [...plan.done, di] })}>{set.has(di) ? L("تراجع", "Undo") : L("خلّصت اليوم", "Done today")}</button>
+                    <button className="min-h-11 rounded-full border border-brown py-2 text-sm font-semibold text-brown" onClick={() => khatma.set({ ...plan, done: set.has(di) ? plan.done.filter((x) => x !== di) : [...plan.done, di] })}>{set.has(di) ? L("تراجع", "Undo") : L("أتممت اليوم", "Done today")}</button>
                   </div>
                 </div>
                 <div className="card p-4">
-                  <div className="flex items-center justify-between"><p className="text-sm font-bold text-ink">{L("أيامك", "Your days")}</p><span className="text-xs text-muted">{L("اضغط على يوم تشوف ورده", "Tap a day to see its reading")}</span></div>
-                  <div className="mt-3 flex justify-between gap-1">
+                  <div className="flex items-center justify-between"><p className="text-sm font-bold text-ink">{L("أيامك", "Your days")}</p><span className="text-xs text-muted">{L("اضغط على يوم لترى وِرده", "Tap a day to see its reading")}</span></div>
+                  <div className="mt-3 flex flex-wrap justify-between gap-1">
                     {week.map((k) => dayBtn(k, true))}
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted" aria-label={L("دليل الألوان", "Legend")}>
-                    <span className="flex items-center gap-1"><i className="grid size-4 place-items-center rounded-full bg-brown text-[9px] text-white">✓</i>{L("خلّصته", "Done")}</span>
-                    <span className="flex items-center gap-1"><i className="grid size-4 place-items-center rounded-full bg-[#f4e3c8] text-[9px] font-bold text-gold-dark">!</i>{L("فاتتك", "Missed")}</span>
+                    <span className="flex items-center gap-1"><i className="grid size-4 place-items-center rounded-full bg-brown text-[9px] text-white">✓</i>{L("أتممته", "Done")}</span>
+                    <span className="flex items-center gap-1"><i className="grid size-4 place-items-center rounded-full bg-[#f4e3c8] text-[9px] font-bold text-[#7a4a10]">!</i>{L("فاتتك", "Missed")}</span>
                     <span className="flex items-center gap-1"><i className="size-4 rounded-full border-2 border-gold" />{L("اليوم", "Today")}</span>
                     <span className="flex items-center gap-1"><i className="size-4 rounded-full bg-beige" />{L("قادم", "Upcoming")}</span>
                   </div>
                   {selDay >= 0 && (() => {
                     const sp = portion(counts, plan.days, selDay), d = dayDate(plan, selDay), ok = set.has(selDay), isToday = selDay === di, past = selDay < di;
-                    const status = ok ? L("خلّصته ✓", "Done ✓") : isToday ? L("اليوم", "Today") : past ? L("فاتتك", "Missed") : L("لم يحن بعد", "Upcoming");
+                    const status = ok ? L("أتممته ✓", "Done ✓") : isToday ? L("اليوم", "Today") : past ? L("فاتتك", "Missed") : L("لم يحن بعد", "Upcoming");
                     return (
                       <div className="mt-3 rounded-2xl border border-line bg-beige/50 p-3">
                         <div className="flex items-center justify-between gap-2"><b className="text-sm text-ink">{L(`يوم ${nf(selDay + 1)} · ${fmtFull(d)}`, `Day ${selDay + 1} · ${fmtFull(d)}`)}</b><span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${ok ? "bg-brown text-white" : past && !ok ? "bg-[#f4e3c8] text-[#7a4a10]" : "bg-card text-muted"}`}>{status}</span></div>
                         <p className="mt-1 text-sm text-ink">{L(`${name(sp.from.surah)} ${nf(sp.from.ayah)} ← ${name(sp.to.surah)} ${nf(sp.to.ayah)} · حوالي ${nf(pagesOf(sp.count))} صفحة`, `${name(sp.from.surah)} ${sp.from.ayah} to ${name(sp.to.surah)} ${sp.to.ayah} · about ${pagesOf(sp.count)} pages`)}</p>
                         <div className="mt-2 grid grid-cols-2 gap-2">
                           <Link to={`/surah/${sp.from.surah}#a${sp.from.ayah}`} className="grid min-h-10 place-items-center rounded-full border border-brown text-sm font-semibold text-brown">{L("افتح الورد", "Open reading")}</Link>
-                          {selDay <= di && <button type="button" onClick={() => khatma.set({ ...plan, done: ok ? plan.done.filter((x) => x !== selDay) : [...plan.done, selDay] })} className="min-h-10 rounded-full bg-brown text-sm font-semibold text-white">{ok ? L("شيل علامة الخلاص", "Unmark as done") : L("علّمه خلّصته", "Mark as done")}</button>}
+                          {selDay <= di && <button type="button" onClick={() => khatma.set({ ...plan, done: ok ? plan.done.filter((x) => x !== selDay) : [...plan.done, selDay] })} className="min-h-10 rounded-full bg-brown text-sm font-semibold text-white">{ok ? L("إزالة علامة الإتمام", "Unmark as done") : L("تعليمه كمكتمل", "Mark as done")}</button>}
                         </div>
                       </div>
                     );
@@ -119,12 +119,12 @@ export function Khatma() {
                   {missed.length > 0 && mp && (
                     <div className="mt-3 rounded-xl bg-[#f4e3c8] p-3 text-xs leading-relaxed text-[#7a4a10]">
                       {L(`فاتتك ${nf(missed.length)} ${missed.length > 2 ? "أيام" : "يوم"} (حوالي ${nf(missedPages)} صفحة).`, `You missed ${missed.length} day${missed.length > 1 ? "s" : ""} (about ${missedPages} pages).`)}
-                      <button type="button" onClick={() => setSel(missed[0])} className="ms-2 font-bold underline">{L("اعرض أول يوم فاتك", "See the first missed day")}</button>
+                      <button type="button" onClick={() => setSel(missed[0])} className="ms-2 inline-flex min-h-11 items-center font-bold underline">{L("اعرض أول يوم فاتك", "See the first missed day")}</button>
                     </div>
                   )}
                   <details className="mt-3">
                     <summary className="cursor-pointer text-sm font-bold text-brown">{L(`كل أيام الختمة (${nf(plan.days)})`, `All ${plan.days} days`)}</summary>
-                    <div className="mt-2 grid grid-cols-7 gap-1.5">{Array.from({ length: plan.days }, (_, k) => dayBtn(k, false))}</div>
+                    <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-1.5">{Array.from({ length: plan.days }, (_, k) => dayBtn(k, false))}</div>
                   </details>
                 </div>
                 <div className="card overflow-hidden">
@@ -144,7 +144,7 @@ export function Khatma() {
           function setup() {
             return (
               <div className="space-y-3">
-                <p className="mt-2 text-sm font-semibold text-ink">{L("تختم في قد إيه؟", "How long to finish?")}</p>
+                <p className="mt-2 text-sm font-semibold text-ink">{L("ما مدة الختمة؟", "How long to finish?")}</p>
                 <div className="flex flex-wrap gap-2" role="radiogroup">
                   {PRESETS.map(([d, ar, en]) => <button key={d} type="button" role="radio" aria-checked={pick === d} onClick={() => setPick(d)} className={`min-h-11 rounded-full border px-4 text-sm font-semibold ${pick === d ? "border-brown bg-brown text-white" : "border-line bg-card text-brown"}`}>{L(ar, en)}</button>)}
                   <button type="button" role="radio" aria-checked={pick === "ramadan"} onClick={() => setPick("ramadan")} className={`min-h-11 rounded-full border px-4 text-sm font-semibold ${pick === "ramadan" ? "border-brown bg-brown text-white" : "border-line bg-card text-brown"}`}>{L("رمضان", "Ramadan")}</button>
