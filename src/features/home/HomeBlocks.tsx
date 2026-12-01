@@ -14,6 +14,7 @@ import { settings } from "../settings/settings";
 import { khatma, planToday, portion, pagesOf, posOf, streaks } from "../more/lib/khatma";
 import { useFavorites } from "../quran/favorites";
 import CityPicker from "../prayer/CityPicker";
+import { cityLabel } from "../prayer/cities";
 import { dayKey, ddmmyyyy, ensureDays, fmtClock, fmtTime, secondsNow, toMinutes, usePrayerStore, type Day } from "../prayer/prayer";
 
 const NAMES: Record<Five, [string, string]> = { Fajr: ["الفجر", "Fajr"], Dhuhr: ["الظهر", "Dhuhr"], Asr: ["العصر", "Asr"], Maghrib: ["المغرب", "Maghrib"], Isha: ["العشاء", "Isha"] };
@@ -48,7 +49,7 @@ export function NextPrayerHero() {
   if (!today) {
     return (
       <div className="hero" role="status">
-        <span className="block text-xs opacity-80">{L("الصلاة القادمة", "Next prayer")} · {s.loc.city}</span>
+        <span className="block text-xs opacity-80">{L("الصلاة القادمة", "Next prayer")} · {cityLabel(s.loc, lang)}</span>
         {net === "failed"
           ? (<><span className="mt-1 block text-base font-bold">{L("تعذّر تحميل المواقيت. محتاج إنترنت أول مرة.", "Could not load prayer times. Internet is needed the first time.")}</span>
               <button onClick={() => setAttempt((n) => n + 1)} className="mt-3 min-h-11 rounded-full bg-white/15 px-5 py-1.5 text-sm">{L("إعادة المحاولة", "Retry")}</button></>)
@@ -68,7 +69,7 @@ export function NextPrayerHero() {
   const pct = Math.min(100, Math.max(0, ((now - prevAt) / (nextAt - prevAt)) * 100));
   return (
     <Link to="/prayer" className="hero" aria-label={L("الصلاة القادمة", "Next prayer")}>
-      <span className="h-label block">{L("الصلاة القادمة", "Next prayer")}{!hit ? L(" · بكرة", " · tomorrow") : ""}{s.loc?.city ? ` · ${s.loc.city}` : ""}</span>
+      <span className="h-label block">{L("الصلاة القادمة", "Next prayer")}{!hit ? L(" · بكرة", " · tomorrow") : ""}{s.loc?.city ? ` · ${cityLabel(s.loc, lang)}` : ""}</span>
       <span className="h-name block">{L(...NAMES[nextP])}</span>
       <span className="h-time block">{fmtTime(nextTime, lang)}</span>
       <span className="h-cd" role="timer">{L("باقي", "in")} <span dir="ltr" className="tabular-nums" style={{ unicodeBidi: "isolate" }}>{fmtClock(left, lang)}</span></span>
