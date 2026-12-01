@@ -93,7 +93,7 @@ const LAST = "qk.lastRead";
 export interface LastRead { surah: number; ayah: number; name: string }
 export const lastRead = {
   get(): LastRead | null { try { return JSON.parse(localStorage.getItem(LAST) ?? "null"); } catch { return null; } },
-  set(v: LastRead) { localStorage.setItem(LAST, JSON.stringify(v)); },
+  set(v: LastRead) { localStorage.setItem(LAST, JSON.stringify(v)); window.dispatchEvent(new Event("qk-lastread")); },
 };
 
 // Qibla: great-circle bearing to the Kaaba (21.4225 N, 39.8262 E), computed on the device. No request is made.
