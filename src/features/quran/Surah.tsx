@@ -165,9 +165,9 @@ function Reader({ n }: { n: number }) {
             <div>
               <p className="mb-2 text-sm">{t("fontSize")}</p>
               <div className="flex items-center gap-3" dir="ltr">
-                <button onClick={() => setStep(fontStep - 1)} disabled={fontStep === 0} aria-label={t("smaller")} className="grid size-11 place-items-center rounded-full border border-gold/40 text-lg font-bold text-brown disabled:opacity-40">A−</button>
+                <button onClick={() => setStep(fontStep - 1)} disabled={fontStep === 0} aria-label={t("smaller")} className="grid size-11 shrink-0 place-items-center rounded-full border border-gold/40 text-lg font-bold text-brown disabled:opacity-40">A−</button>
                 <div className="flex flex-1 justify-center gap-1.5" aria-hidden>{FONT_STEPS.map((_, i) => <span key={i} className={`h-1.5 w-6 rounded-full ${i <= fontStep ? "bg-gold" : "bg-beige"}`} />)}</div>
-                <button onClick={() => setStep(fontStep + 1)} disabled={fontStep === FONT_STEPS.length - 1} aria-label={t("larger")} className="grid size-11 place-items-center rounded-full border border-gold/40 text-lg font-bold text-brown disabled:opacity-40">A+</button>
+                <button onClick={() => setStep(fontStep + 1)} disabled={fontStep === FONT_STEPS.length - 1} aria-label={t("larger")} className="grid size-11 shrink-0 place-items-center rounded-full border border-gold/40 text-lg font-bold text-brown disabled:opacity-40">A+</button>
               </div>
             </div>
           </div>
@@ -205,15 +205,15 @@ function Reader({ n }: { n: number }) {
                     <TajweedText text={stripBismillah(a, n, bismillah)} marked={tjData?.[0].ayahs[a.numberInSurah - 1]?.text} />{" "}
                     <span className="inline-block align-middle"><OrnamentNumber n={a.numberInSurah.toLocaleString("ar-EG")} size={Math.round(size * 1.15)} /></span>
                   </p>
-                  <div className="mt-1 flex items-center gap-1 text-brown" dir="ltr">
-                    <button aria-label={t("play")} onClick={() => { here ? player.playAyah(a.numberInSurah - 1) : player.playSurah(n, a.numberInSurah - 1); }} className="grid size-11 place-items-center rounded-full"><IconPlay className="size-4" /></button>
+                  <div className="mt-1 flex flex-wrap items-center gap-1 text-brown" dir="ltr">
+                    <button aria-label={t("play")} onClick={() => { here ? player.playAyah(a.numberInSurah - 1) : player.playSurah(n, a.numberInSurah - 1); }} className="grid size-11 shrink-0 place-items-center rounded-full"><IconPlay className="size-4" /></button>
                     <button aria-label={mem[n]?.includes(a.numberInSurah) ? t("memUnmark") : t("memMark")} aria-pressed={!!mem[n]?.includes(a.numberInSurah)} onClick={() => memorized.toggle(n, a.numberInSurah)}
                       className={`grid size-11 place-items-center rounded-full ${mem[n]?.includes(a.numberInSurah) ? "text-green" : ""}`}><IconCheck className="size-[18px]" on={!!mem[n]?.includes(a.numberInSurah)} /></button>
                     <button aria-label={t("tafsir")} aria-pressed={taf.open.includes(a.numberInSurah)} onClick={() => toggleTaf(a.numberInSurah)} className={`grid h-11 place-items-center rounded-full px-2 text-xs font-bold ${taf.open.includes(a.numberInSurah) ? "text-green" : ""}`}>{t("tafsir")}</button>
-                    <button aria-label={t("copy")} onClick={() => copyAyah(stripBismillah(a, n, bismillah), a.numberInSurah, ar.name)} className="grid h-11 place-items-center rounded-full px-2 text-xs font-bold">{t("copy")}</button>
-                    <button aria-label={lang === "ar" ? "مشاركة كصورة" : "Share as image"} disabled={sharing} onClick={() => shareAyah(stripBismillah(a, n, bismillah), a.numberInSurah, ar.name, en?.ayahs[a.numberInSurah - 1]?.text)} className="grid h-11 place-items-center rounded-full px-2 text-xs font-bold disabled:opacity-50">{lang === "ar" ? "مشاركة" : "Share"}</button>
+                    <button aria-label={t("copy")} onClick={() => copyAyah(stripBismillah(a, n, bismillah), a.numberInSurah, ar.name)} className="grid h-11 shrink-0 place-items-center rounded-full px-2 text-xs font-bold">{t("copy")}</button>
+                    <button aria-label={lang === "ar" ? "مشاركة كصورة" : "Share as image"} disabled={sharing} onClick={() => shareAyah(stripBismillah(a, n, bismillah), a.numberInSurah, ar.name, en?.ayahs[a.numberInSurah - 1]?.text)} className="grid h-11 shrink-0 place-items-center rounded-full px-2 text-xs font-bold disabled:opacity-50">{lang === "ar" ? "مشاركة" : "Share"}</button>
                     {(() => { const on = favs.ayahs.some((f) => f.surah === n && f.ayah === a.numberInSurah); return (
-                      <button aria-label={on ? t("removeFav") : t("addFav")} aria-pressed={on} onClick={() => favorites.toggleAyah({ surah: n, ayah: a.numberInSurah, name: ar.name })} className="grid size-11 place-items-center rounded-full"><IconBookmarkFill className="size-[18px]" on={on} /></button>); })()}
+                      <button aria-label={on ? t("removeFav") : t("addFav")} aria-pressed={on} onClick={() => favorites.toggleAyah({ surah: n, ayah: a.numberInSurah, name: ar.name })} className="grid size-11 shrink-0 place-items-center rounded-full"><IconBookmarkFill className="size-[18px]" on={on} /></button>); })()}
                   </div>
                   {taf.open.includes(a.numberInSurah) && (
                     <div className="mt-2 rounded-xl border border-gold/30 bg-card/70 p-3 text-start text-sm leading-7 text-ink" dir="rtl" lang="ar" role="status">
