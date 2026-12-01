@@ -1,5 +1,6 @@
 import SubPage, { useL } from "../../shared/components/SubPage";
 import { CONTACT } from "../../config";
+import { isNative } from "../prayer/native";
 
 export default function Privacy() {
   const { L } = useL();
@@ -10,7 +11,7 @@ export default function Privacy() {
     },
     {
       h: L("ما يُحفظ على جهازك فقط", "What stays on your device only"),
-      p: [L("إعداداتك (اللغة، المدينة، القارئ، الترجمة)، المفضلة، ما حفظته، آخر موضع قراءة، السبحة، عدّاد القضاء، خطة الختمة، سجل الصلوات، والسور المحمّلة للاستخدام بدون نت. كل هذا يُخزَّن داخل المتصفح على هاتفك ولا نستلمه ولا نراه. لو مسحت بيانات التطبيق أو المتصفح يُمسح كل شيء.", "Your settings (language, city, reciter, translation), favorites, memorized ayahs, last read place, tasbih, missed prayers counter, khatma plan, prayer log, and surahs downloaded for offline use. All of this is stored inside the browser on your phone. We never receive or see it. Clearing the app or browser data removes it.")],
+      p: [L("إعداداتك (اللغة، المدينة، القارئ، الترجمة)، المفضلة، ما حفظته، آخر موضع قراءة، السبحة، عدّاد القضاء، خطة الختمة، سجل الصلوات، والسور المحمّلة للاستخدام بدون نت. كل هذا يُخزَّن " + (isNative ? "داخل التطبيق" : "داخل المتصفح") + " على هاتفك ولا نستلمه ولا نراه. لو مسحت بيانات التطبيق" + (isNative ? " أو حذفته" : " أو المتصفح") + " يُمسح كل شيء.", "Your settings (language, city, reciter, translation), favorites, memorized ayahs, last read place, tasbih, missed prayers counter, khatma plan, prayer log, and surahs downloaded for offline use. All of this is stored " + (isNative ? "inside the app" : "inside the browser") + " on your phone. We never receive or see it. Clearing the app data" + (isNative ? " or uninstalling it" : " or the browser data") + " removes it.")],
     },
     {
       h: L("ما يُرسَل إلى خدمات خارجية", "What is sent to outside services"),
@@ -20,12 +21,16 @@ export default function Privacy() {
         L("الترجمات الأخرى والتفاسير غير المحفوظة، وقائمة القرّاء: تُطلب من Al Quran Cloud (api.alquran.cloud) عند اختيارها. يُرسَل رقم السورة أو الآية فقط.", "Other translations and the lists of translations and reciters are requested from Al Quran Cloud (api.alquran.cloud) when you pick them. Only the surah or ayah number is sent."),
         L("الصوت: ملفات التلاوة تُحمَّل من cdn.islamic.network عند الاستماع أو عند تحميل سورة للاستخدام بدون نت.", "Audio: recitation files are loaded from cdn.islamic.network when you listen or when you download a surah for offline use."),
         L("البحث عن مدينة خارج مصر: النص الذي تكتبه يُرسَل إلى Open-Meteo (geocoding-api.open-meteo.com). المدن المصرية لا ترسل شيئًا. زر \"استخدم موقعي الحالي\" لا يرسل إحداثياتك لأي جهة.", "Searching for a city outside Egypt: the text you type is sent to Open-Meteo (geocoding-api.open-meteo.com). Egyptian cities send nothing. The \"use my current location\" button sends your coordinates nowhere."),
-        L("هذه الخدمات ترى عنوان الـ IP الخاص بك كأي موقع ويب، ولها سياسات خصوصية خاصة بها. نحن لا نرسل لها اسمك ولا أي بيانات شخصية أخرى. التطبيق نفسه يُستضاف على GitHub Pages، وقد يسجّل GitHub زيارات الصفحة كأي استضافة.", "These services see your IP address, like any website, and have their own privacy policies. We send them no name and no other personal data. The app itself is hosted on GitHub Pages, and GitHub may log page visits like any host."),
+        isNative
+          ? L("هذه الخدمات ترى عنوان الـ IP الخاص بك كأي خدمة على الإنترنت، ولها سياسات خصوصية خاصة بها. نحن لا نرسل لها اسمك ولا أي بيانات شخصية أخرى.", "These services see your IP address, like any online service, and have their own privacy policies. We send them no name and no other personal data.")
+          : L("هذه الخدمات ترى عنوان الـ IP الخاص بك كأي موقع ويب، ولها سياسات خصوصية خاصة بها. نحن لا نرسل لها اسمك ولا أي بيانات شخصية أخرى. التطبيق نفسه يُستضاف على GitHub Pages، وقد يسجّل GitHub زيارات الصفحة كأي استضافة.", "These services see your IP address, like any website, and have their own privacy policies. We send them no name and no other personal data. The app itself is hosted on GitHub Pages, and GitHub may log page visits like any host."),
       ],
     },
     {
       h: L("الأذونات", "Permissions"),
-      p: [L("الموقع: اختياري، يُطلب فقط لو ضغطت \"استخدم موقعي الحالي\". حساس الاتجاه: يُطلب فقط لتشغيل البوصلة. التطبيق يعمل بالكامل باختيار المدينة يدويًا. لا يستخدم الكاميرا أو الميكروفون أو جهات الاتصال.", "Location: optional, asked only if you tap \"use my current location\". Motion sensor: asked only to run the compass. The app works fully by choosing a city by hand. It does not use the camera, microphone or contacts.")],
+      p: [isNative
+        ? L("الموقع: اختياري، يُطلب فقط لو ضغطت \"استخدم موقعي الحالي\". الإشعارات: لتنبيهات الأذان والتذكير، وتفعّلها أنت. المنبّهات الدقيقة والخدمة الأمامية: لتشغيل الأذان في وقته حتى لو التطبيق مقفول، وتشتغل فقط لو فعّلت التنبيهات. التشغيل بعد إعادة تشغيل الهاتف: لإعادة ضبط مواعيد الأذان. إعفاء البطارية يُفتح من إعدادات أندرويد فقط لو اخترته أنت. البوصلة لا تحتاج إذنًا على أندرويد. التطبيق يعمل بالكامل باختيار المدينة يدويًا، ولا يستخدم الكاميرا أو الميكروفون أو جهات الاتصال.", "Location: optional, asked only if you tap \"use my current location\". Notifications: for adhan and reminder alerts, and you turn them on. Exact alarms and the foreground service: so the adhan plays on time even when the app is closed; they run only if you turn alerts on. Run after the phone restarts: to set the adhan times again. Battery exemption opens in Android settings only if you choose it. The compass needs no permission on Android. The app works fully by choosing a city by hand. It does not use the camera, microphone or contacts.")
+        : L("الموقع: اختياري، يُطلب فقط لو ضغطت \"استخدم موقعي الحالي\". حساس الاتجاه: يُطلب فقط لتشغيل البوصلة. التطبيق يعمل بالكامل باختيار المدينة يدويًا. لا يستخدم الكاميرا أو الميكروفون أو جهات الاتصال.", "Location: optional, asked only if you tap \"use my current location\". Motion sensor: asked only to run the compass. The app works fully by choosing a city by hand. It does not use the camera, microphone or contacts.")],
     },
     {
       h: L("التواصل معنا", "Contact"),
