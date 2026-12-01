@@ -14,6 +14,7 @@ const Qibla = lazy(() => import("./features/prayer/Qibla"));
 const Downloads = lazy(() => import("./features/downloads/Downloads"));
 const Help = lazy(() => import("./features/settings/Help"));
 const Privacy = lazy(() => import("./features/settings/Privacy"));
+const Sources = lazy(() => import("./features/settings/Sources"));
 const Search = lazy(() => import("./features/quran/Search"));
 const Prayer = lazy(() => import("./features/prayer/Prayer"));
 const Tasbih = lazy(() => import("./features/adhkar/Tasbih"));
@@ -71,6 +72,7 @@ export default function App() {
           <Route path="more/settings" element={<MoreSettings />} />
           <Route path="help" element={<Help />} />
           <Route path="privacy" element={<Privacy />} />
+          <Route path="sources" element={<Sources />} />
           <Route path="support" element={<Navigate to="/help" replace />} />
           <Route path="surahs" element={<Navigate to="/quran" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
