@@ -5,8 +5,8 @@ export default function Privacy() {
   const { L } = useL();
   const sections: { h: string; p: string[] }[] = [
     {
-      h: L("ما هو نور", "What Nur is"),
-      p: [L("نور تطبيق مجاني للقرآن الكريم ومواقيت الصلاة والأذكار. لا يوجد حساب ولا تسجيل دخول ولا إعلانات ولا أدوات تحليل أو تتبّع.", "Nur is a free app for the Quran, prayer times and adhkar. There is no account, no sign-in, no ads and no analytics or tracking.")],
+      h: L("ما هو نور", "What Noor is"),
+      p: [L("نور تطبيق مجاني للقرآن الكريم ومواقيت الصلاة والأذكار. لا يوجد حساب ولا تسجيل دخول ولا إعلانات ولا أدوات تحليل أو تتبّع.", "Noor is a free app for the Quran, prayer times and adhkar. There is no account, no sign-in, no ads and no analytics or tracking.")],
     },
     {
       h: L("ما يُحفظ على جهازك فقط", "What stays on your device only"),
@@ -33,7 +33,7 @@ export default function Privacy() {
     },
   ];
   return (
-    <SubPage title={L("سياسة الخصوصية", "Privacy policy")} sub={L("تطبيق نور", "Nur app")} back="/help">
+    <SubPage title={L("سياسة الخصوصية", "Privacy policy")} sub={L("تطبيق نور", "Noor app")} back="/help">
       <div className="mx-4 space-y-3">
         {sections.map((s) => (
           <section key={s.h} className="card p-4">
