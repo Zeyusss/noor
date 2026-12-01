@@ -73,7 +73,7 @@ export default function NativeAlerts() {
   return (
     <>
     <Section title={sectionTitle} hint={L("يعمل حتى والتطبيق مغلق. تُسجَّل المواقيت في منبّه أندرويد لمدة 30 يومًا، وتتجدد كلما فتحت التطبيق.", "Works when the app is closed. Times are set in Android's alarm system for 30 days and refresh each time you open the app.")}>
-      {st && st.notifications === "denied" && <Row><p className="text-xs text-[#7a4a10]">{L("الإشعارات مغلقة للتطبيق، لذلك لن يُرفع الأذان.", "Notifications are off for the app, so the adhan will not ring.")}</p><button type="button" onClick={() => openAppSettings()} className={`${btn} mt-2`}>{L("افتح إعدادات التطبيق", "Open app settings")}</button></Row>}
+      {st && st.notifications === "denied" && <Row><p className="text-xs text-gold-dark">{L("الإشعارات مغلقة للتطبيق، لذلك لن يُرفع الأذان.", "Notifications are off for the app, so the adhan will not ring.")}</p><button type="button" onClick={() => openAppSettings()} className={`${btn} mt-2`}>{L("افتح إعدادات التطبيق", "Open app settings")}</button></Row>}
       {!ps.loc && <Row><p className="text-xs text-brown">{L("اختر مدينتك أولًا من الأعلى.", "Choose your city first (above).")}</p></Row>}
       {sw(p.on, L("تفعيل تنبيهات الصلاة", "Prayer alerts"), toggleMain)}
       {p.on && (
@@ -106,11 +106,11 @@ export default function NativeAlerts() {
             {isAdhanVoice(p.sound) && (
               <div className="border-t border-gold/20">
                 {sw(p.fajr, L("أذان فجر خاص", "Special Fajr adhan"), () => { stopPreview(); set({ fajr: !p.fajr }); }, L("فيه «الصلاة خير من النوم»", "With “prayer is better than sleep”"))}
-                {p.fajr && <div className="px-4 pb-3"><button type="button" onClick={() => preview("fajr")} className="min-h-11 rounded-full border border-brown px-4 text-sm font-semibold text-brown">{playing === "fajr" ? L("■ إيقاف", "■ Stop") : L("▶ اسمع أذان الفجر", "▶ Listen to the Fajr adhan")}</button></div>}
+                {p.fajr && <div className="px-4 pb-3"><button type="button" onClick={() => preview("fajr")} className="min-h-11 rounded-full border border-brown px-4 text-sm font-semibold text-brown">{playing === "fajr" ? L("■ إيقاف", "■ Stop") : L("▶ استمع إلى أذان الفجر", "▶ Listen to the Fajr adhan")}</button></div>}
               </div>
             )}
           </Collapsible>
-          {sw(p.alarm, L("شغّل الأذان حتى لو صامت أو فايبريشن", "Play even on silent or vibrate"), () => set({ alarm: !p.alarm }), L("يعمل بصوت المنبّه. إذا كان صوت المنبّه صفرًا أو كان «عدم الإزعاج» يمنع المنبّهات فلن تسمعه. اضغط زر الصوت في الهاتف لإيقاف الأذان.", "Plays at the alarm volume. If the alarm volume is zero or Do Not Disturb blocks alarms, you will not hear it. Pressing a volume button stops the adhan."))}
+          {sw(p.alarm, L("شغّل الأذان حتى في وضع الصامت أو الاهتزاز", "Play even on silent or vibrate"), () => set({ alarm: !p.alarm }), L("يعمل بصوت المنبّه. إذا كان صوت المنبّه صفرًا أو كان «عدم الإزعاج» يمنع المنبّهات فلن تسمعه. اضغط زر الصوت في الهاتف لإيقاف الأذان.", "Plays at the alarm volume. If the alarm volume is zero or Do Not Disturb blocks alarms, you will not hear it. Pressing a volume button stops the adhan."))}
           <Row>
             {st && !st.exact && (
               <div className="mb-3 rounded-xl border border-gold/40 p-3">
@@ -120,7 +120,7 @@ export default function NativeAlerts() {
             )}
             {st && st.exact && <p className="mb-3 text-xs text-green">{L("✓ المنبّهات الدقيقة مسموحة.", "✓ Exact alarms are allowed.")}</p>}
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => { stopPreview(); testAlert().then(() => setMsg(L("سيصلك تنبيه بعد 6 ثوانٍ ويعمل الصوت. يمكنك البقاء في التطبيق أو إغلاق الشاشة.", "The alert arrives in 6 seconds and the sound plays. Stay in the app or lock the screen.")), () => setMsg(L("تعذّر التجربة. تأكد إن الإشعارات مسموحة.", "Test failed. Check that notifications are allowed."))); }} className={btn}>{L("جرّب بعد 6 ثواني", "Test in 6 seconds")}</button>
+              <button type="button" onClick={() => { stopPreview(); testAlert().then(() => setMsg(L("سيصلك تنبيه بعد 6 ثوانٍ ويعمل الصوت. يمكنك البقاء في التطبيق أو إغلاق الشاشة.", "The alert arrives in 6 seconds and the sound plays. Stay in the app or lock the screen.")), () => setMsg(L("تعذّر التجربة. تأكد من أن الإشعارات مسموحة.", "Test failed. Check that notifications are allowed."))); }} className={btn}>{L("جرّب بعد 6 ثوانٍ", "Test in 6 seconds")}</button>
               <button type="button" onClick={() => { stopAdhan(); stopPreview(); }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("إيقاف الأذان", "Stop the adhan")}</button>
             </div>
             {msg && <p role="status" className="mt-2 text-xs text-brown">{msg}</p>}
@@ -181,8 +181,8 @@ export function AlertHealthBanner() {
   if (!isNative || !p.on || shown.length === 0) return null;
   const later = () => { localStorage.setItem("qk.warn.battery", String(Date.now() + 14 * 86400000)); setHideBattery(true); };
   const row = (key: Problem, text: string, label: string, act: () => void) => shown.includes(key) && (
-    <div key={key} className="flex items-center justify-between gap-3 py-1.5">
-      <p className="text-xs text-ink">{text}</p>
+    <div key={key} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-1.5">
+      <p className="min-w-[10rem] flex-1 text-xs text-ink">{text}</p>
       <div className="flex shrink-0 gap-2">
         <button type="button" onClick={act} className="min-h-10 rounded-full bg-brown px-4 text-xs font-semibold text-white">{label}</button>
         {key === "battery" && <button type="button" onClick={later} className="min-h-10 rounded-full border border-brown px-3 text-xs font-semibold text-brown">{L("لاحقًا", "Later")}</button>}
