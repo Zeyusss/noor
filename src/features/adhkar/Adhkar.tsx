@@ -91,7 +91,7 @@ export function AdhkarReader() {
               </ul>
               {(allDone || k) && (
                 <div className="mt-5 text-center">
-                  <Link to="/" onClick={() => k && markDone(k)} className="inline-block rounded-full bg-brown px-6 py-2 text-sm font-semibold text-white">{allDone ? L("تقبّل الله، رجوع للرئيسية", "Done, back to Home") : L("خلصتها، رجوع للرئيسية", "Mark as done and go Home")}</Link>
+                  <Link to="/" onClick={() => k && markDone(k)} className="inline-block rounded-full bg-brown px-6 py-2 text-sm font-semibold text-white">{allDone ? L("تقبّل الله، العودة إلى الرئيسية", "Done, back to Home") : L("أتممتها، العودة إلى الرئيسية", "Mark as done and go Home")}</Link>
                 </div>
               )}
               <p className="mx-6 mt-4 text-center text-xs text-muted">{L(SOURCE_AR, SOURCE_EN)}</p>
