@@ -26,7 +26,14 @@ export default function CompassDial({ heading, qibla, labels, aligned = false }:
         <g transform={`rotate(${qibla})`}>
           <path d="M0 -58L8 0L0 10L-8 0Z" fill="url(#ring)" stroke="var(--gold-dark)" strokeWidth=".8" />
           <path d="M0 58L6 0L0 -4L-6 0Z" fill="var(--sand)" stroke="var(--gold)" strokeOpacity=".6" strokeWidth=".8" />
-          <rect x="-5.500" y="-72" width="11" height="11" rx="1.500" fill="#2b2118" stroke="var(--gold)" strokeWidth="1.200" transform="translate(0 -4)" />
+          <g transform="translate(-2.500 -69) scale(1.4)" strokeLinejoin="round">
+            <path d="M3 -6L8 -8.500V4.500L3 7Z" fill="#17110b" stroke="var(--gold)" strokeWidth=".6" />
+            <path d="M-9 -6L-4 -8.500H8L3 -6Z" fill="#41342a" stroke="var(--gold)" strokeWidth=".6" />
+            <rect x="-9" y="-6" width="12" height="13" fill="#2b2118" stroke="var(--gold)" strokeWidth=".6" />
+            <rect x="-9" y="-3.200" width="12" height="2.200" fill="var(--gold)" />
+            <path d="M3 -3.200L8 -5.700V-3.500L3 -1Z" fill="var(--gold-dark)" />
+            <rect x="-5.500" y="1.500" width="3.200" height="5.500" rx=".6" fill="var(--gold)" />
+          </g>
         </g>
       </g>
       {/* fixed marker: the top of the phone. When the Kaaba mark sits under it, you face the Qibla */}
