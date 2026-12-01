@@ -35,7 +35,7 @@ const Names = lazy(() => import("./features/more/Names").then((m) => ({ default:
 const Qada = lazy(() => import("./features/more/Qada").then((m) => ({ default: m.Qada })));
 const Zakat = lazy(() => import("./features/more/Zakat").then((m) => ({ default: m.Zakat })));
 
-const tabPaths = ["/", "/prayer", "/quran", "/qibla", "/more"];
+const tabPaths = ["/", "/prayer", "/quran", "/khatma", "/more"];
 
 /** Android back button: go back one screen inside the app; only leave the app from the Home screen. */
 function BackHandler() {
@@ -81,6 +81,7 @@ export default function App() {
           <Route path="audio" element={<Audio />} />
           <Route path="favorites" element={<Favorites />} />
           <Route path="qibla" element={<Qibla />} />
+          <Route path="khatma" element={<Khatma />} />
           <Route path="downloads" element={<Downloads />} />
           <Route path="search" element={<Search />} />
           <Route path="prayer" element={<Prayer />} />
