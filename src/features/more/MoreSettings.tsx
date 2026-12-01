@@ -42,7 +42,7 @@ export function MoreSettings() {
   }
   const methodName = METHODS.find((m) => m.id === ps.method);
   return (
-    <SubPage title={L("الإعدادات", "Settings")} sub={L("خصّص نور على مزاجك", "Make Noor yours")}>
+    <SubPage title={L("الإعدادات", "Settings")} sub={L("خصّص نور كما يناسبك", "Make Noor yours")}>
       <div className="mx-4 space-y-6">
         <Section title={L("المواقيت", "Prayer times")} hint={L("تُحسب على هاتفك، ولا يغادر موقعك جهازك.", "Calculated on your phone. Your location never leaves it.")}>
           <Row>
@@ -113,7 +113,7 @@ export function MoreSettings() {
               </label>
             </Row>
           </Collapsible>
-          <Collapsible title={L("القرآن بدون نت", "Quran offline")} summary={L("حمّل نص القرآن على جهازك", "Save the Quran text on this device")}>
+          <Collapsible title={L("القرآن بدون إنترنت", "Quran offline")} summary={L("حمّل نص القرآن على جهازك", "Save the Quran text on this device")}>
             <Row>
               <p className="text-xs text-muted">{L("يحمّل نص القرآن كله (والترجمة المختارة) على جهازك. أما الصوت فيُحمَّل من صفحة التحميلات.", "Saves the whole Quran text (and the chosen translation) on this device. Audio is downloaded from the Downloads screen.")}</p>
               <button onClick={downloadAll} disabled={dl?.run} className={`${btn} mt-3 disabled:opacity-60`}>{dl?.run ? `${nf(dl.i)} / ${nf(114)}` : L("حمّل القرآن كله للجهاز", "Download the whole Quran")}</button>
@@ -125,7 +125,7 @@ export function MoreSettings() {
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => { restartOnboarding(); nav("/", { replace: true }); }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("شاهد المقدمة مرة أخرى", "Replay the intro")}</button>
                 <button type="button" onClick={() => {
-                  if (!window.confirm(L("ترجّع المظهر وطريقة الحساب والعصر والهجري وتنبيهات الأذان للافتراضي؟ تبقى المدينة والقارئ كما هما.", "Restore appearance, calculation method, Asr, Hijri and adhan alerts to defaults? Your city and reciter stay as they are."))) return;
+                  if (!window.confirm(L("هل تريد إعادة المظهر وطريقة الحساب والعصر والهجري وتنبيهات الأذان إلى الافتراضي؟ تبقى المدينة والقارئ كما هما.", "Restore appearance, calculation method, Asr, Hijri and adhan alerts to defaults? Your city and reciter stay as they are."))) return;
                   setTheme("auto"); setTextScale(1); prayerStore.setMethod(defaultMethod()); prayerStore.setSchool(0); hadj.set(0); prayerStore.setAdj(0); nativePrefs.set({});
                 }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("استعادة الافتراضي", "Restore defaults")}</button>
               </div>
