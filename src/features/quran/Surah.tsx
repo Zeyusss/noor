@@ -135,7 +135,7 @@ function Reader({ n }: { n: number }) {
         <div className="flex items-start justify-between">
           <BackButton to="/quran" className="" />
           <div className="flex-1 pt-1">
-            <h1 className="quran-text text-[34px] leading-tight text-brown">{ready?.ar.name ?? (lang === "ar" ? `سورة رقم ${String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)])}` : `Surah ${n}`)}</h1>
+            <h1 className="quran-text text-[34px] leading-[1.5] text-brown">{ready?.ar.name ?? (lang === "ar" ? `سورة رقم ${String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)])}` : `Surah ${n}`)}</h1>
             <p className="text-xs text-muted">{ready?.ar.englishName ?? "\u00A0"}</p>
           </div>
           <button onClick={() => setPanel((v) => !v)} aria-label={t("settings")} aria-expanded={panel}
