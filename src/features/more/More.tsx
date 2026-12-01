@@ -4,7 +4,7 @@ import { DUA_REFS } from "./lib/duas";
 import { row } from "./ui";
 
 export default function More() {
-  const { L } = useL();
+  const { L, nf } = useL();
   type Item = [string, string, string, string];
   const groups: [string, Item[]][] = [
     [L("العبادة والأذكار", "Worship and remembrance"), [
@@ -13,7 +13,7 @@ export default function More() {
       ["/khatma", L("خطة الختمة", "Khatma plan"), L("اختم القرآن في المدة اللي تناسبك", "Finish the Quran in the time that suits you"), "ختم"],
       ["/more/qada", L("عدّاد القضاء", "Missed prayers counter"), L("صلوات فاتتك وبتقضيها", "Prayers you are making up"), "قضاء"],
       ["/more/names", L("أسماء الله الحسنى", "Names of Allah"), L("٩٩ اسم، واسم لكل يوم", "99 names, one for each day"), "٩٩"],
-      ["/more/duas", L("أدعية من القرآن", "Quran supplications"), L(`${DUA_REFS.length} دعاء`, `${DUA_REFS.length} duas`), "دعاء"],
+      ["/more/duas", L("أدعية من القرآن", "Quran supplications"), L(`${nf(DUA_REFS.length)} دعاء`, `${nf(DUA_REFS.length)} duas`), "دعاء"],
     ]],
     [L("القرآن", "Quran"), [
       ["/favorites", L("المفضلة", "Favorites"), L("آياتك وسورك المفضلة", "Your saved verses and surahs"), "♥"],
