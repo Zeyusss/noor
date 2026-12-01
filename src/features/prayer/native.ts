@@ -5,6 +5,7 @@ import { Capacitor, registerPlugin } from "@capacitor/core";
 import { makeStore } from "../../shared/lib/store";
 import { FIVE, type Five } from "./log";
 import { prayerInstants, prayerStore } from "./prayer";
+import { cityLabel } from "./cities";
 
 interface Item { id: number; at: number; sound: string; title: string; body: string; kind?: "adhan" | "remind" | "kahf" }
 interface NoorAdhanPlugin {
@@ -92,9 +93,9 @@ export async function syncAlerts(): Promise<number> {
       for (let i = 0; i < FIVE.length; i++) {
         const name = FIVE[i], at = inst[name];
         if (!p.per[name]) continue;
-        if (at.getTime() > now + 5000) items.push({ id: idFor(day, i), at: at.getTime(), sound: soundFor(p, name), kind: "adhan", ...text(name, s.loc!.city ?? "", at, l) });
+        if (at.getTime() > now + 5000) items.push({ id: idFor(day, i), at: at.getTime(), sound: soundFor(p, name), kind: "adhan", ...text(name, cityLabel(s.loc!, l === 0 ? "ar" : "en") ?? "", at, l) });
         const r = at.getTime() - p.remind * 60000;
-        if (p.remind > 0 && r > now + 5000) items.push({ id: idFor(day, i + 5), at: r, sound: "", kind: "remind", ...remindText(name, s.loc!.city ?? "", at, p.remind, l) });
+        if (p.remind > 0 && r > now + 5000) items.push({ id: idFor(day, i + 5), at: r, sound: "", kind: "remind", ...remindText(name, cityLabel(s.loc!, l === 0 ? "ar" : "en") ?? "", at, p.remind, l) });
       }
     }
     if (p.kahf && day.getDay() === 5) {
@@ -119,7 +120,7 @@ export async function alertProblems(): Promise<Problem[]> {
 /** A test alert 6 seconds from now with the chosen sound. It can be run again and again. */
 export async function testAlert() {
   const p = normPrefs(nativePrefs.get()), l = lang() === "ar" ? 0 : 1, at = new Date(Date.now() + 6000);
-  await Native.test({ item: { id: 1, at: at.getTime(), sound: p.sound, ...text(null, prayerStore.get().loc?.city ?? "", at, l) }, alarmStream: p.alarm });
+  await Native.test({ item: { id: 1, at: at.getTime(), sound: p.sound, ...text(null, cityLabel(prayerStore.get().loc, l === 0 ? "ar" : "en") ?? "", at, l) }, alarmStream: p.alarm });
 }
 export const stopAdhan = () => Native.stop().catch(() => {});
 
