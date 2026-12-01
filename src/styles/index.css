@@ -57,6 +57,8 @@ body {
 
 /* phone frame, 430px max, centered on desktop */
 .app-shell {
+  /* Phones draw the app under the status bar and camera cut-out: keep the content clear of them */
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
   position: relative;
   max-width: 430px;
   min-height: 100%;
