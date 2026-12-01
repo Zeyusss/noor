@@ -22,7 +22,7 @@ export function Names() {
                 </li>
               ))}
             </ul>
-            <p className="mx-6 mt-4 text-center text-xs text-muted">{L("المصدر: Aladhan API (api.aladhan.com)", "Source: Aladhan API (api.aladhan.com)")}</p>
+            <p className="mx-6 mt-4 text-center text-xs text-muted">{L("المصدر: AlAdhan (aladhan.com)، محفوظة داخل التطبيق", "Source: AlAdhan (aladhan.com), stored inside the app")}</p>
           </>
         )}
       </AsyncView>
