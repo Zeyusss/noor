@@ -4,11 +4,12 @@ import AsyncView from "../../shared/components/AsyncView";
 import OrnamentNumber from "../../shared/components/OrnamentNumber";
 import { useL } from "../../shared/components/SubPage";
 import { useAsync } from "../../shared/hooks/useAsync";
-import { ayahService, quranService } from "../quran/quranService";
+import { ayahService, quranService, lastRead } from "../quran/quranService";
 import { FIVE, dateKey, prayerLog, togglePrayed, type Five } from "../prayer/log";
 import { hadj, hijri } from "../more/lib/hijri";
 import { duaOfToday } from "../more/lib/duas";
-import { khatma, planToday, portion } from "../more/lib/khatma";
+import { khatma, planToday, portion, pagesOf, posOf, streaks } from "../more/lib/khatma";
+import { useFavorites } from "../quran/favorites";
 import CityPicker from "../prayer/CityPicker";
 import { dayKey, ddmmyyyy, ensureDays, fmtClock, fmtTime, secondsNow, toMinutes, usePrayerStore, type Day } from "../prayer/prayer";
 
@@ -127,21 +128,72 @@ export function DuaCard() {
   );
 }
 
-/** Today's khatma portion, only when a plan was started in More. */
+/** Today's khatma portion with progress, streak and a button that continues where the reader stopped. */
 export function KhatmaCard() {
   const { L, nf } = useL();
   const plan = khatma.use();
-  const [state] = useAsync(() => (plan ? quranService.listSurahs() : Promise.resolve(null)), [!!plan]);
-  if (!plan || state.status !== "ready" || !state.data) return null;
+  const [state] = useAsync(() => quranService.listSurahs(), []);
+  if (!plan) {
+    return (
+      <Link to="/more/khatma" className="card mx-4 mt-3 flex items-center gap-3 p-4">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-beige text-xl text-gold" aria-hidden>❖</span>
+        <span className="min-w-0 flex-1"><span className="block font-bold text-ink">{L("ابدأ ختمتك", "Start your khatma")}</span><span className="block text-xs text-muted">{L("اختار المدة ونقسملك الورد كل يوم", "Pick a duration and we split the daily reading")}</span></span>
+        <span className="text-gold" aria-hidden>‹</span>
+      </Link>
+    );
+  }
+  if (state.status !== "ready" || !state.data) return null;
   const counts = state.data.map((x) => x.numberOfAyahs);
-  const di = planToday(plan), pt = portion(counts, plan.days, di);
+  const di = planToday(plan), pt = portion(counts, plan.days, di), set = new Set(plan.done), done = set.has(di);
   const name = (n: number) => state.data![n - 1].name;
+  const lr = lastRead.get();
+  const fromPos = posOf(counts, pt.from.surah, pt.from.ayah), endPos = posOf(counts, pt.to.surah, pt.to.ayah), hp = lr ? posOf(counts, lr.surah, lr.ayah) : 0;
+  const inside = !!lr && hp >= fromPos && hp < endPos;
+  const left = inside ? pagesOf(endPos - hp) : pagesOf(pt.count);
+  const pct = Math.round((plan.done.length / plan.days) * 100), { cur } = streaks(plan);
+  const R = 30, C = 2 * Math.PI * R;
+  const go = inside && lr ? `/surah/${lr.surah}#a${lr.ayah}` : `/surah/${pt.from.surah}#a${pt.from.ayah}`;
   return (
-    <Link to="/more/khatma" className="card mx-4 mt-3 block p-4">
-      <span className="text-xs text-muted">{L(`ورد اليوم · يوم ${nf(di + 1)} من ${nf(plan.days)}`, `Today's reading · day ${di + 1} of ${plan.days}`)}</span>
-      <span className="mt-0.5 block font-bold text-ink">{name(pt.from.surah)} {nf(pt.from.ayah)} ← {name(pt.to.surah)} {nf(pt.to.ayah)}</span>
-      <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-beige"><span className="block h-full bg-gold" style={{ width: `${(plan.done.length / plan.days) * 100}%` }} /></span>
-    </Link>
+    <div className="card mx-4 mt-3 p-4">
+      <Link to="/more/khatma" className="flex items-center gap-3">
+        <span className="relative size-[74px] shrink-0">
+          <svg viewBox="0 0 74 74" className="size-[74px] -rotate-90" aria-hidden><circle cx="37" cy="37" r={R} fill="none" stroke="var(--beige)" strokeWidth="7" /><circle cx="37" cy="37" r={R} fill="none" stroke="var(--gold)" strokeWidth="7" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} /></svg>
+          <span className="absolute inset-0 grid place-items-center text-sm font-bold text-brown">{nf(pct)}٪</span>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs text-muted">{L(`ورد اليوم · يوم ${nf(di + 1)} من ${nf(plan.days)}`, `Today's reading · day ${di + 1} of ${plan.days}`)}</span>
+          <span className="block font-bold leading-6 text-ink">{name(pt.from.surah)} {nf(pt.from.ayah)} ← {name(pt.to.surah)} {nf(pt.to.ayah)}</span>
+          <span className="block text-xs text-muted">{done ? L("خلّصت ورد اليوم ✓", "Done for today ✓") : L(`حوالي ${nf(pagesOf(pt.count))} صفحة · فاضل حوالي ${nf(left)}`, `About ${pagesOf(pt.count)} pages · about ${left} left`)}</span>
+        </span>
+      </Link>
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <span className="rounded-full border border-gold/50 bg-beige px-3 py-0.5 text-xs font-bold text-[#7a5a1e]">{L(`${nf(cur)} أيام ورا بعض`, `${cur}-day streak`)}</span>
+        <span className="text-xs text-muted">{L(`خلصت ${nf(plan.done.length)} يوم من ${nf(plan.days)}`, `${plan.done.length} of ${plan.days} days done`)}</span>
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <Link to={go} className="grid min-h-11 place-items-center rounded-full bg-brown px-3 text-sm font-bold text-white">{inside && lr ? L(`كمّل من ${name(lr.surah)} ${nf(lr.ayah)}`, `Continue · ${name(lr.surah)} ${lr.ayah}`) : L("افتح ورد اليوم", "Open today's reading")}</Link>
+        <button type="button" onClick={() => khatma.set({ ...plan, done: done ? plan.done.filter((x) => x !== di) : [...plan.done, di] })} className="min-h-11 rounded-full border-[1.5px] border-brown text-sm font-bold text-brown">{done ? L("تراجع", "Undo") : L("خلّصت اليوم", "Done today")}</button>
+      </div>
+    </div>
+  );
+}
+
+/** A short list of the latest saved verses and surahs, hidden until there is something saved. */
+export function FavoritesCard() {
+  const { L, nf } = useL();
+  const f = useFavorites();
+  const items = [
+    ...f.ayahs.map((a) => ({ k: `a${a.surah}:${a.ayah}`, label: `${a.name} · ${L("آية", "ayah")} ${nf(a.ayah)}`, to: `/surah/${a.surah}#a${a.ayah}` })),
+    ...f.surahs.map((s) => ({ k: `s${s.surah}`, label: s.name, to: `/surah/${s.surah}` })),
+  ].slice(0, 3);
+  if (!items.length) return null;
+  return (
+    <section className="card mx-4 mt-3 p-4" aria-label={L("المفضلة", "Favorites")}>
+      <div className="flex items-center justify-between"><h2 className="text-sm font-bold text-ink">{L("المفضلة", "Favorites")}</h2><Link to="/favorites" className="text-xs font-bold text-gold-dark underline">{L("عرض الكل", "See all")}</Link></div>
+      <ul className="mt-2 divide-y divide-line">
+        {items.map((i) => <li key={i.k}><Link to={i.to} className="flex min-h-11 items-center justify-between gap-3 text-sm text-ink"><span>{i.label}</span><span className="text-gold" aria-hidden>‹</span></Link></li>)}
+      </ul>
+    </section>
   );
 }
 
