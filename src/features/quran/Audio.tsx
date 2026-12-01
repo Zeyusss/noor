@@ -32,12 +32,12 @@ export default function Audio() {
         <div className="mt-1 flex justify-between text-xs text-muted" dir="ltr"><span>{fmt(p.time, lang === "ar")}</span><span>{fmt(p.duration, lang === "ar")}</span></div>
         
         <div className="mt-3 flex items-center justify-between px-2" dir="ltr">
-          <button onClick={p.toggleShuffle} aria-label={t("shuffleLbl")} aria-pressed={p.shuffle} className={`grid size-11 place-items-center ${p.shuffle ? "text-gold" : "text-muted"}`}><IconShuffle /></button>
+          <button onClick={p.toggleShuffle} aria-label={t("shuffleLbl")} aria-pressed={p.shuffle} className={`grid size-11 place-items-center ${p.shuffle ? "text-gold-dark" : "text-muted"}`}><IconShuffle /></button>
           <button onClick={p.prev} aria-label={t("prevSurah")} className="grid size-11 place-items-center text-brown"><IconPrev className="size-6" /></button>
           <button onClick={p.toggle} disabled={!p.surah} aria-label={p.playing ? t("pause") : t("play")}
             className="grid size-16 place-items-center rounded-full bg-brown text-white shadow-card disabled:opacity-50">{p.playing ? <IconPause className="size-8" /> : <IconPlay className="size-8" />}</button>
           <button onClick={p.next} aria-label={t("nextSurah")} className="grid size-11 place-items-center text-brown"><IconNext className="size-6" /></button>
-          <button onClick={p.toggleRepeat} aria-label={t("repeatLbl")} aria-pressed={p.repeat} className={`grid size-11 place-items-center ${p.repeat ? "text-gold" : "text-muted"}`}><IconRepeat /></button>
+          <button onClick={p.toggleRepeat} aria-label={t("repeatLbl")} aria-pressed={p.repeat} className={`grid size-11 place-items-center ${p.repeat ? "text-gold-dark" : "text-muted"}`}><IconRepeat /></button>
         </div>
         {p.error && <p className="mt-2 text-center text-xs text-red-700">{t("audioError")}</p>}
         <FullReciterPicker className="mt-3" />
@@ -56,7 +56,7 @@ export default function Audio() {
                     <span className="block font-bold text-ink">{lang === "ar" ? s.name : s.englishName}</span>
                     <span className="block text-xs text-muted">{ayahCount(s.numberOfAyahs, lang)}</span>
                   </span>
-                  <button aria-label={on ? t("removeFav") : t("addFav")} aria-pressed={on} className="grid size-11 place-items-center text-gold"
+                  <button aria-label={on ? t("removeFav") : t("addFav")} aria-pressed={on} className="grid size-11 place-items-center text-gold-dark"
                     onClick={() => favorites.toggleSurah("audio", { surah: s.number, name: s.name, count: s.numberOfAyahs })}><IconBookmarkFill className="size-5" on={on} /></button>
                   <button aria-label={t("play")} onClick={() => (current && p.playing ? p.toggle() : current && !p.error ? (p.time > 0 || p.playing ? p.toggle() : p.playFull(s.number)) : p.playFull(s.number))}
                     className="grid size-11 place-items-center rounded-full bg-brown text-white">{current && p.playing ? <IconPause className="size-4" /> : <IconPlay className="size-4" />}</button>
