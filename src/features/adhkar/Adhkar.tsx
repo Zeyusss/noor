@@ -45,7 +45,7 @@ export function AdhkarIndex() {
                     </Link>
                   </li>
                 ))}
-                {!list.length && <li className="py-6 text-center text-sm text-muted">{L("مفيش نتائج", "No results")}</li>}
+                {!list.length && <li className="py-6 text-center text-sm text-muted">{L("لا توجد نتائج", "No results")}</li>}
               </ul>
               <p className="mx-6 mt-4 text-center text-xs text-muted">{L(SOURCE_AR, SOURCE_EN)}</p>
             </>
@@ -74,7 +74,7 @@ export function AdhkarReader() {
           return (
             <>
               <h2 className="mx-4 mb-3 text-center text-lg font-bold text-brown">{c.title}</h2>
-              <p className="mx-6 mb-3 text-center text-xs text-muted">{L("اضغط على الذكر لتعدّه. الأذكار اللي ليها عدد بتتعد لحد ما تخلص.", "Tap an item to count it. Items with a repeat count finish when it reaches zero.")}</p>
+              <p className="mx-6 mb-3 text-center text-xs text-muted">{L("اضغط على الذكر لتعدّه. الأذكار التي لها عدد تُعدّ حتى تكتمل.", "Tap an item to count it. Items with a repeat count finish when it reaches zero.")}</p>
               <ul className="mx-4 space-y-3">
                 {c.items.map((it, i) => (
                   <li key={i}>
