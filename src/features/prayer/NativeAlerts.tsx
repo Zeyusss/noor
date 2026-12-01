@@ -124,7 +124,20 @@ export default function NativeAlerts() {
               <button type="button" onClick={() => { stopAdhan(); stopPreview(); }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("إيقاف الأذان", "Stop the adhan")}</button>
             </div>
             {msg && <p role="status" className="mt-2 text-xs text-brown">{msg}</p>}
-            <p className="mt-3 text-xs text-muted">{lang === "ar" ? "إذا تأخرت التنبيهات على أجهزة شاومي أو أوبو أو سامسونج: اجعل بطارية التطبيق \"بدون قيود\" من إعدادات أندرويد." : "If alerts are late on Xiaomi, Oppo or Samsung, set the app's battery use to \"Unrestricted\" in Android settings."}</p>
+            <div className="mt-3">
+              <Collapsible title={L("الأذان بيتأخر أو مش بيشتغل؟ إعدادات البطارية", "Adhan late or silent? Battery settings")}>
+                <div className="space-y-2 px-4 pb-3 text-xs leading-6 text-ink">
+                  <p>{L("بعض الهواتف توقف التطبيقات في الخلفية لتوفير البطارية، فيتأخر الأذان أو لا يصدر. اجعل بطارية نور «بدون قيود» وفعّل التشغيل التلقائي. أسماء القوائم تختلف قليلًا حسب إصدار النظام.", "Some phones stop background apps to save battery, so the adhan can be late or silent. Set Noor's battery use to Unrestricted and allow auto-start. Menu names vary a little by system version.")}</p>
+                  <p><b>{L("سامسونج:", "Samsung:")}</b> {L("الإعدادات ← التطبيقات ← نور ← البطارية ← «غير مقيّد». وفي «العناية بالجهاز ← البطارية ← حدود استخدام الخلفية» تأكد أن نور ليس ضمن «التطبيقات النائمة».", "Settings > Apps > Noor > Battery > Unrestricted. Under Device care > Battery > Background usage limits, make sure Noor is not in Sleeping apps.")}</p>
+                  <p><b>{L("شاومي (MIUI / HyperOS):", "Xiaomi (MIUI / HyperOS):")}</b> {L("الإعدادات ← التطبيقات ← إدارة التطبيقات ← نور ← «التشغيل التلقائي» (Autostart) شغّله، ثم «توفير البطارية» ← «بدون قيود».", "Settings > Apps > Manage apps > Noor > turn on Autostart, then Battery saver > No restrictions.")}</p>
+                  <p><b>{L("أوبو / ريلمي (ColorOS):", "Oppo / Realme (ColorOS):")}</b> {L("الإعدادات ← التطبيقات ← إدارة التطبيقات ← نور ← استخدام البطارية ← اسمح بالنشاط في الخلفية، وفعّل «التشغيل التلقائي» أو «السماح بالتشغيل التلقائي».", "Settings > Apps > App management > Noor > Battery usage > allow background activity, and turn on Auto-launch.")}</p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <button type="button" onClick={() => openBattery()} className={btn}>{L("فتح إعدادات البطارية", "Open battery settings")}</button>
+                    <button type="button" onClick={() => openAppSettings()} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("إعدادات التطبيق", "App settings")}</button>
+                  </div>
+                </div>
+              </Collapsible>
+            </div>
           </Row>
         </>
       )}
