@@ -90,6 +90,13 @@ export async function renderCard({ text, surahName, ayah, translation }: CardInp
 
   // brand mark and link, so a screenshot still leads back to the app
   ctx.direction = "ltr";
+  {
+    const sc = 0.3, mx = W / 2 - 256 * sc, my = H - 345 - 150 * sc; // mark top sits above the name
+    ctx.save(); ctx.translate(mx, my); ctx.scale(sc, sc);
+    ctx.lineCap = "round"; ctx.lineWidth = 62; ctx.strokeStyle = SAND; ctx.stroke(new Path2D("M96 250C96 410 416 410 416 250"));
+    ctx.fillStyle = GOLD_LIGHT; ctx.fill(new Path2D("M322.0 164.0L376.0 150.0L322.0 136.0ZM292.8 206.6L340.9 234.9L312.6 186.8ZM242.0 216.0L256.0 270.0L270.0 216.0ZM199.4 186.8L171.1 234.9L219.2 206.6ZM190.0 136.0L136.0 150.0L190.0 164.0ZM219.2 93.4L171.1 65.1L199.4 113.2ZM270.0 84.0L256.0 30.0L242.0 84.0ZM312.6 113.2L340.9 65.1L292.8 93.4Z")); ctx.beginPath(); ctx.arc(256, 150, 46, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
   ctx.fillStyle = GOLD_LIGHT; ctx.font = `700 44px ${UI}`; ctx.fillText("Noor · نور", W / 2, H - 130);
   ctx.fillStyle = SAND; ctx.globalAlpha = 0.85; ctx.font = `400 28px ${UI}`; ctx.fillText(APP_LINK, W / 2, H - 85); ctx.globalAlpha = 1;
 
