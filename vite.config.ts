@@ -56,13 +56,13 @@ export default defineConfig({
         scope: "/noor/",
         id: "/noor/",
         icons: [
-          { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-          { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-          { src: "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          { src: "1-icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "2-icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "3-icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
           { src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
         ],
       },
-      includeAssets: ["apple-touch-icon.png"],
+      includeAssets: ["4-apple-touch-icon.png"],
       workbox: {
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // the bundled Quran text chunks are 0.9 to 2.5 MB each, and must be in the offline copy
         navigateFallback: INDEX,
@@ -71,7 +71,7 @@ export default defineConfig({
         ],
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"], // fonts included, so the Quran script looks the same offline
         // Flat build output lists these twice (glob and includeAssets/manifest), which breaks the precache install. Keep the revisioned copy only.
-        globIgnores: ["**/*latin-ext*", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon.svg"],
+        globIgnores: ["**/*latin-ext*", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "1-icon-192.png", "2-icon-512.png", "3-icon-maskable-512.png", "4-apple-touch-icon.png", "icon.svg"],
         runtimeCaching: [
           {
             // Downloaded surah audio. Files are put here by the Downloads screen; the cache is only read, never filled, by playback.
