@@ -4,9 +4,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { CONTACT } from "../../config";
 import { IconChat, IconChevron, IconMail, IconPhone } from "../../shared/components/Icons";
 import { useI18n, type Key } from "../../shared/i18n/index";
+import { isNative } from "../prayer/native";
 
 const faq: { q: Key; a: Key; link?: Key }[] = [
-  { q: "q1", a: "a1" }, { q: "q2", a: "a2" }, { q: "q3", a: "a3", link: "a3b" }, { q: "q4", a: "a4" }, { q: "q5", a: "a5" },
+  { q: "q1", a: "a1" }, { q: "q2", a: "a2" }, { q: "q3", a: "a3", link: "a3b" }, isNative ? { q: "qA", a: "aA", link: "aAb" } : { q: "q4", a: "a4" }, { q: "q5", a: "a5" },
 ];
 
 export default function Help() {
@@ -74,7 +75,7 @@ export default function Help() {
             {open === i && (
               <div className="border-t border-gold/20 px-4 pb-4 pt-3 text-sm leading-7 text-muted">
                 {t(f.a)}
-                {f.link && <button onClick={() => nav("/language")} className="mt-2 block min-h-11 rounded-full bg-brown px-5 py-1.5 text-white">{t(f.link)}</button>}
+                {f.link && <button onClick={() => nav(f.q === "qA" ? "/more/settings" : "/language")} className="mt-2 block min-h-11 rounded-full bg-brown px-5 py-1.5 text-white">{t(f.link)}</button>}
               </div>
             )}
           </li>
