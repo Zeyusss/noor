@@ -15,7 +15,7 @@ import { hadj } from "./lib/hijri";
 import { field, btn } from "./ui";
 import { Collapsible, Row, Section, Switch, labelCls } from "./settingsUi";
 import { tajweedOn } from "../quran/tajweed";
-import { themeMode, setTheme, type ThemeMode } from "../../shared/lib/theme";
+import { themeMode, setTheme, textScale, setTextScale, type ThemeMode } from "../../shared/lib/theme";
 
 export function MoreSettings() {
   const { L, lang, nf } = useL();
@@ -24,6 +24,7 @@ export function MoreSettings() {
   const nav = useNavigate();
   const adj = hadj.use();
   const mode = themeMode.use();
+  const scale = textScale.use();
   const tj = tajweedOn.use();
   const [dl, setDl] = useState<{ i: number; fail: number; run: boolean } | null>(null);
   async function downloadAll() {
@@ -77,11 +78,20 @@ export function MoreSettings() {
               ))}
             </div>
           </Row>
+          <Row>
+            <p className={labelCls}>{L("حجم الخط في التطبيق", "Text size in the app")}</p>
+            <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-beige p-1" role="radiogroup" aria-label={L("حجم الخط", "Text size")}>
+              {([[1, "عادي", "Normal"], [1.15, "كبير", "Large"], [1.3, "أكبر", "Larger"]] as [number, string, string][]).map(([n, ar, en]) => (
+                <button key={n} role="radio" aria-checked={scale === n} onClick={() => setTextScale(n)}
+                  className={`min-h-10 rounded-lg text-sm font-semibold ${scale === n ? "bg-brown text-white shadow-sm" : "text-brown"}`}>{L(ar, en)}</button>
+              ))}
+            </div>
+          </Row>
           <Switch on={tj} onClick={() => tajweedOn.set(!tj)} label={L("ألوان التجويد", "Tajweed colours")} hint={L("تلوين أحكام التلاوة في صفحة السورة", "Colour the recitation rules in the surah page")} />
           <Row><ReciterPicker className="w-full font-semibold text-ink" /></Row>
           <Link to="/language" className="flex min-h-12 items-center justify-between gap-3 px-4 py-2">
             <span><span className={labelCls}>{L("اللغة", "Language")}</span><span className="block text-xs text-muted">{L("العربية أو الإنجليزية", "Arabic or English")}</span></span>
-            <span className="text-gold" aria-hidden>{L("‹", "›")}</span>
+            <span className="text-gold-dark" aria-hidden>{L("‹", "›")}</span>
           </Link>
         </Section>
 
@@ -115,7 +125,7 @@ export function MoreSettings() {
                 <button type="button" onClick={() => { restartOnboarding(); nav("/", { replace: true }); }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("شاهد المقدمة تاني", "Replay the intro")}</button>
                 <button type="button" onClick={() => {
                   if (!window.confirm(L("ترجّع المظهر وطريقة الحساب والعصر والهجري وتنبيهات الأذان للافتراضي؟ المدينة والقارئ هيفضلوا زي ما هم.", "Restore appearance, calculation method, Asr, Hijri and adhan alerts to defaults? Your city and reciter stay as they are."))) return;
-                  setTheme("auto"); prayerStore.setMethod(defaultMethod()); prayerStore.setSchool(0); hadj.set(0); prayerStore.setAdj(0); nativePrefs.set({});
+                  setTheme("auto"); setTextScale(1); prayerStore.setMethod(defaultMethod()); prayerStore.setSchool(0); hadj.set(0); prayerStore.setAdj(0); nativePrefs.set({});
                 }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("استعادة الافتراضي", "Restore defaults")}</button>
               </div>
             </Row>
