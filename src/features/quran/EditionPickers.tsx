@@ -1,6 +1,7 @@
 import { quranService, type EditionMeta } from "./quranService";
 import { settings, useSettings, type Edition } from "../settings/settings";
 import { useAsync } from "../../shared/hooks/useAsync";
+import { FULL_EDITIONS } from "./fullEditions";
 import { useI18n } from "../../shared/i18n/index";
 
 const toEdition = (m: EditionMeta): Edition => ({ id: m.identifier, name: m.name, englishName: m.englishName, lang: m.language, dir: m.direction ?? "ltr" });
@@ -48,6 +49,25 @@ export function ReciterPicker({ className = "" }: { className?: string }) {
       <select value={reciter.id} onChange={(e) => change(e.target.value)} className={selectCls}>
         {!all.some((m) => m.identifier === reciter.id) && <option value={reciter.id}>{label(reciter)}</option>}
         {all.map((m) => <option key={m.identifier} value={m.identifier}>{label(m)}</option>)}
+      </select>
+      {state.status === "error" && <button type="button" onClick={retry} className="mt-1 text-xs text-brown underline">{t("listFailed")} · {t("retry")}</button>}
+    </label>
+  );
+}
+
+/** Reciters that have one recording per whole surah (used by the Audio tab). */
+export function FullReciterPicker({ className = "" }: { className?: string }) {
+  const { t, lang } = useI18n();
+  const { fullReciter } = useSettings();
+  const [state, retry] = useAsync(() => quranService.listFullReciters(), []);
+  const all = (state.status === "ready" ? state.data : []).filter((m) => FULL_EDITIONS.has(m.identifier));
+  const label = (m: { name: string; englishName: string }) => (lang === "ar" ? m.name : m.englishName);
+  const change = (id: string) => { const m = all.find((x) => x.identifier === id); if (m) settings.set({ fullReciter: toEdition(m) }); };
+  return (
+    <label className={`block text-sm ${className}`}>{t("reciterPick")}
+      <select value={fullReciter.id} onChange={(e) => change(e.target.value)} className={selectCls}>
+        {!all.some((m) => m.identifier === fullReciter.id) && <option value={fullReciter.id}>{label(fullReciter)}</option>}
+        {[...all].sort((a, b) => (lang === "ar" ? a.name.localeCompare(b.name, "ar") : a.englishName.localeCompare(b.englishName))).map((m) => <option key={m.identifier} value={m.identifier}>{label(m)}</option>)}
       </select>
       {state.status === "error" && <button type="button" onClick={retry} className="mt-1 text-xs text-brown underline">{t("listFailed")} · {t("retry")}</button>}
     </label>
