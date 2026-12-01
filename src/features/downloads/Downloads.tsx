@@ -30,8 +30,9 @@ export default function Downloads() {
   const pct = quota ? (used / quota) * 100 : 0;
   const nf = (n: number, d = 0) => n.toLocaleString(lang === "ar" ? "ar-EG" : "en", { maximumFractionDigits: d });
   const pctText = used && pct < 0.1 ? `< ${nf(0.1, 1)}%` : `${nf(pct, pct < 10 ? 1 : 0)}%`;
-  const shown = items.filter((i) => tab === "all" || i.kind === tab);
-  const running = Object.entries(jobs).filter(([id]) => tab === "all" || id.startsWith(tab));
+  const kindTab = (k: string) => (k === "full" ? "audio" : k);
+  const shown = items.filter((i) => tab === "all" || kindTab(i.kind) === tab);
+  const running = Object.entries(jobs).filter(([id]) => tab === "all" || kindTab(id.split(":")[0]) === tab);
   const nameOf = (i: Pick<Item, "name" | "englishName">) => (lang === "ar" ? i.name : i.englishName);
 
   return (
@@ -64,14 +65,14 @@ export default function Downloads() {
                   className="w-full rounded-xl border border-gold/40 bg-card px-3 py-2.5 text-ink">
                   {all.map((s) => <option key={s.number} value={s.number}>{s.number}. {lang === "ar" ? s.name : s.englishName}</option>)}
                 </select>
-                <p className="mt-2 text-xs text-muted">{t("dlUses")}: {currentEdition("text").name || t("noTranslation")} · {currentEdition("audio").name}</p>
+                <p className="mt-2 text-xs text-muted">{t("dlUses")}: {currentEdition("text").name || t("noTranslation")} · {currentEdition("audio").name} · {currentEdition("full").name}</p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  {(["text", "audio"] as const).map((k) => {
+                  {(["text", "audio", "full"] as const).map((k) => {
                     const id = idOfItem(meta.number, k, currentEdition(k).id); const have = items.some((i) => i.id === id); const job = jobs[id];
                     return (
                       <button key={k} disabled={have || (!!job && !job.error)} onClick={() => { offline.clearError(id); offline.download(meta, k); }}
-                        className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-brown py-2.5 text-sm font-semibold text-white disabled:opacity-50">
-                        <IconDownload className="size-4" />{k === "text" ? t("dlText") : t("dlAudio")}
+                        className={`flex min-h-11 items-center justify-center gap-2 rounded-full bg-brown py-2.5 text-sm font-semibold text-white disabled:opacity-50 ${k === "full" ? "col-span-2" : ""}`}>
+                        <IconDownload className="size-4" />{k === "text" ? t("dlText") : k === "audio" ? t("dlAudio") : t("dlFull")}
                       </button>
                     );
                   })}
@@ -95,7 +96,7 @@ export default function Downloads() {
           return (
             <li key={id} className="card px-3 py-3">
               <div className="flex items-center justify-between text-sm">
-                <span className="font-bold text-ink">{m ? (lang === "ar" ? m.name : m.englishName) : n} <span className="text-xs font-normal text-muted">· {k === "text" ? t("kindText") : t("kindAudio")}</span></span>
+                <span className="font-bold text-ink">{m ? (lang === "ar" ? m.name : m.englishName) : n} <span className="text-xs font-normal text-muted">· {k === "text" ? t("kindText") : k === "full" ? t("kindFull") : t("kindAudio")}</span></span>
                 {j.error
                   ? <button onClick={() => { offline.clearError(id); if (m) offline.download(m, k as Kind); }} className="min-h-11 rounded-full bg-brown px-4 text-xs text-white">{t("retry")}</button>
                   : <span className="text-xs text-muted">{t("dlRunning")} {nf(j.done)}/{nf(j.total)}</span>}
@@ -113,7 +114,7 @@ export default function Downloads() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-bold text-ink">{nameOf(i)}</span>
-              <span className="block text-xs text-muted">{i.kind === "text" ? t("kindText") : t("kindAudio")}{i.editionName ? ` (${i.editionName})` : ""} · {ayahCount(i.count, lang, (n) => n.toLocaleString(lang === "ar" ? "ar-EG" : "en"))} · {i.kind === "audio" ? "≈ " : ""}{fmtBytes(i.bytes, lang)}</span>
+              <span className="block text-xs text-muted">{i.kind === "text" ? t("kindText") : i.kind === "full" ? t("kindFull") : t("kindAudio")}{i.editionName ? ` (${i.editionName})` : ""} · {ayahCount(i.count, lang, (n) => n.toLocaleString(lang === "ar" ? "ar-EG" : "en"))} · {i.kind === "audio" ? "≈ " : ""}{fmtBytes(i.bytes, lang)}</span>
             </span>
             <button onClick={() => offline.remove(i)} aria-label={`${t("deleteLbl")} ${nameOf(i)}`} className="grid size-11 place-items-center rounded-full border border-gold/40 text-brown"><IconTrash /></button>
           </li>
