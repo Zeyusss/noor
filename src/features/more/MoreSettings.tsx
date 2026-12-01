@@ -11,6 +11,7 @@ import { offline } from "../downloads/offline";
 import CityPicker from "../prayer/CityPicker";
 import { hadj } from "./lib/hijri";
 import { field, btn } from "./ui";
+import { Collapsible, Row, Section, Switch, labelCls } from "./settingsUi";
 import { tajweedOn } from "../quran/tajweed";
 import { themeMode, setTheme, type ThemeMode } from "../../shared/lib/theme";
 
@@ -34,61 +35,78 @@ export function MoreSettings() {
     } catch { fail++; }
     setDl((s) => ({ i: s?.i ?? 0, fail, run: false }));
   }
+  const methodName = METHODS.find((m) => m.id === ps.method);
   return (
-    <SubPage title={L("الإعدادات", "Settings")} sub={L("المدينة وطريقة الحساب", "Location and calculation method")}>
-      <div className="mx-4 space-y-4">
-        <div className="card p-4">
-          <p className="text-sm font-semibold text-ink">{L("المظهر", "Appearance")}</p>
-          <div className="mt-3 grid grid-cols-3 gap-2" role="radiogroup" aria-label={L("المظهر", "Appearance")}>
-            {([["auto", "تلقائي", "Auto"], ["light", "فاتح", "Light"], ["dark", "داكن", "Dark"]] as [ThemeMode, string, string][]).map(([m, ar, en]) => (
-              <button key={m} role="radio" aria-checked={mode === m} onClick={() => setTheme(m)}
-                className={`min-h-11 rounded-xl border text-sm font-semibold ${mode === m ? "border-brown bg-brown text-white" : "border-gold/30 text-brown"}`}>{L(ar, en)}</button>
-            ))}
-          </div>
-        </div>
-        <div className="card p-4">
-          <p className="text-sm font-semibold text-ink">{L("المدينة", "Location")}</p>
-          <p className="text-sm text-muted">{ps.loc ? (ps.loc.city ?? `${ps.loc.lat.toFixed(2)}, ${ps.loc.lon.toFixed(2)}`) : L("لسه ماتحددتش", "Not set yet")}</p>
-          <button onClick={() => setPickCity((v) => !v)} className={`${btn} mt-3`}>{L("تغيير المدينة", "Change city")}</button>
-          {pickCity && <div className="mt-3"><CityPicker onDone={() => setPickCity(false)} /></div>}
-        </div>
-        <div className="card p-4">
-          <button role="switch" aria-checked={tj} onClick={() => tajweedOn.set(!tj)} className="flex min-h-11 w-full items-center justify-between gap-3 text-start">
-            <span><span className="block text-sm font-semibold text-ink">{L("ألوان التجويد", "Tajweed colours")}</span><span className="block text-xs text-muted">{L("تلوين أحكام التلاوة في صفحة السورة", "Colour the recitation rules in the surah page")}</span></span>
-            <span aria-hidden className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${tj ? "bg-brown" : "bg-beige"}`}><span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${tj ? "start-[22px]" : "start-0.5"}`} /></span>
-          </button>
-        </div>
-        <label className="block text-sm font-semibold text-ink">{L("طريقة الحساب", "Calculation method")}
-          <select className={field} value={ps.method} onChange={(e) => prayerStore.setMethod(Number(e.target.value))}>{METHODS.map((m) => <option key={m.id} value={m.id}>{lang === "ar" ? m.ar : m.en}</option>)}</select>
-        </label>
-        <label className="block text-sm font-semibold text-ink">{L("وقت العصر", "Asr time")}
-          <select className={field} value={ps.school} onChange={(e) => prayerStore.setSchool(Number(e.target.value) as 0 | 1)}>
-            <option value={0}>{L("الجمهور (ظل المثل)", "Standard (shadow = 1x)")}</option><option value={1}>{L("الأحناف (ظل المثلين)", "Hanafi (shadow = 2x)")}</option>
-          </select>
-        </label>
-        <label className="block text-sm font-semibold text-ink">{L("تعديل التاريخ الهجري", "Hijri date adjustment")}
-          <select className={field} value={adj} onChange={(e) => { const v = Number(e.target.value) as -1 | 0 | 1; hadj.set(v); prayerStore.setAdj(v); }}>
-            <option value={0}>{L("من غير تعديل", "No adjustment")}</option><option value={1}>{L("يوم زيادة", "+1 day")}</option><option value={-1}>{L("يوم نقص", "-1 day")}</option>
-          </select>
-        </label>
-        <div><ReciterPicker className="w-full font-semibold text-ink" /></div>
-        <Link to="/language" className="card flex items-center justify-between p-4">
-          <span><span className="block text-sm font-semibold text-ink">{L("اللغة", "Language")}</span><span className="block text-xs text-muted">{L("العربية أو الإنجليزية", "Arabic or English")}</span></span>
-          <span className="text-gold" aria-hidden>{L("‹", "›")}</span>
-        </Link>
-        <div className="card p-4">
-          <p className="text-sm font-semibold text-ink">{L("القرآن بدون نت", "Quran offline")}</p>
-          <p className="text-xs text-muted">{L("بينزّل نص القرآن كله (والترجمة المختارة) على جهازك. الصوت بيتحمّل من صفحة التحميلات.", "Saves the whole Quran text (and the chosen translation) on this device. Audio is downloaded from the Downloads screen.")}</p>
-          <button onClick={downloadAll} disabled={dl?.run} className={`${btn} mt-3 disabled:opacity-60`}>{dl?.run ? `${nf(dl.i)} / ${nf(114)}` : L("حمّل القرآن كله للجهاز", "Download the whole Quran")}</button>
-          {dl && !dl.run && <p className="mt-2 text-xs text-green">{dl.fail ? L("حصلت مشكلة، جرّب تاني", "Something failed, try again") : L("تمام، القرآن كله بقى على جهازك", "Done, the whole Quran is on this device")}</p>}
-        </div>
+    <SubPage title={L("الإعدادات", "Settings")} sub={L("خصّص نور على مزاجك", "Make Noor yours")}>
+      <div className="mx-4 space-y-6">
+        <Section title={L("المواقيت", "Prayer times")} hint={L("بتتحسب على تليفونك ومكانك مش بيطلع منه.", "Calculated on your phone. Your location never leaves it.")}>
+          <Row>
+            <div className="flex items-center justify-between gap-3">
+              <span className="min-w-0"><span className={labelCls}>{L("المدينة", "City")}</span><span className="block truncate text-sm text-muted">{ps.loc ? (ps.loc.city ?? `${ps.loc.lat.toFixed(2)}, ${ps.loc.lon.toFixed(2)}`) : L("لسه ماتحددتش", "Not set yet")}</span></span>
+              <button onClick={() => setPickCity((v) => !v)} className="min-h-11 shrink-0 rounded-full border border-brown px-4 text-sm font-semibold text-brown">{L("تغيير", "Change")}</button>
+            </div>
+            {pickCity && <div className="mt-3"><CityPicker onDone={() => setPickCity(false)} /></div>}
+          </Row>
+          <Row>
+            <label className={labelCls}>{L("طريقة الحساب", "Calculation method")}
+              <select className={field} value={ps.method} onChange={(e) => prayerStore.setMethod(Number(e.target.value))}>{METHODS.map((m) => <option key={m.id} value={m.id}>{lang === "ar" ? m.ar : m.en}</option>)}</select>
+            </label>
+            {methodName && <p className="mt-1 text-xs text-muted">{L("لو مش متأكد، سيبها على الافتراضي.", "If unsure, keep the default.")}</p>}
+          </Row>
+        </Section>
+
         {isNative ? <NativeAlerts /> : (
-        <div className="card p-4">
-          <p className="text-sm font-semibold text-ink">{L("تنبيه وقت الصلاة", "Prayer time alert")}</p>
-          <p className="text-xs text-muted">{L("نغمة وإشعار جوّه التطبيق لما الوقت يدخل. بيشتغل والتطبيق مفتوح بس: صفحة الويب مبتقدرش ترنّ وهي مقفولة.", "A chime and banner inside the app when the time comes. It works only while the app is open: a web page cannot ring when closed.")}</p>
-          <button onClick={() => { const v = !alertOn.get(); alertOn.set(v); if (v) chime(); }} aria-pressed={alertOn.use()} className={`${btn} mt-3`}>{alertOn.use() ? L("شغّال، دوس للإيقاف", "On, tap to turn off") : L("فعّل التنبيه", "Turn on")}</button>
-        </div>
+          <Section title={L("التنبيه", "Alert")}>
+            <Row>
+              <p className="text-xs text-muted">{L("نغمة وإشعار جوّه التطبيق لما الوقت يدخل. بيشتغل والتطبيق مفتوح بس: صفحة الويب مبتقدرش ترنّ وهي مقفولة.", "A chime and banner inside the app when the time comes. It works only while the app is open: a web page cannot ring when closed.")}</p>
+              <button onClick={() => { const v = !alertOn.get(); alertOn.set(v); if (v) chime(); }} aria-pressed={alertOn.use()} className={`${btn} mt-3`}>{alertOn.use() ? L("شغّال، دوس للإيقاف", "On, tap to turn off") : L("فعّل التنبيه", "Turn on")}</button>
+            </Row>
+          </Section>
         )}
+
+        <Section title={L("المظهر والقراءة", "Look and reading")}>
+          <Row>
+            <p className={labelCls}>{L("المظهر", "Appearance")}</p>
+            <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-beige p-1" role="radiogroup" aria-label={L("المظهر", "Appearance")}>
+              {([["auto", "تلقائي", "Auto"], ["light", "فاتح", "Light"], ["dark", "داكن", "Dark"]] as [ThemeMode, string, string][]).map(([m, ar, en]) => (
+                <button key={m} role="radio" aria-checked={mode === m} onClick={() => setTheme(m)}
+                  className={`min-h-10 rounded-lg text-sm font-semibold ${mode === m ? "bg-brown text-white shadow-sm" : "text-brown"}`}>{L(ar, en)}</button>
+              ))}
+            </div>
+          </Row>
+          <Switch on={tj} onClick={() => tajweedOn.set(!tj)} label={L("ألوان التجويد", "Tajweed colours")} hint={L("تلوين أحكام التلاوة في صفحة السورة", "Colour the recitation rules in the surah page")} />
+          <Row><ReciterPicker className="w-full font-semibold text-ink" /></Row>
+          <Link to="/language" className="flex min-h-12 items-center justify-between gap-3 px-4 py-2">
+            <span><span className={labelCls}>{L("اللغة", "Language")}</span><span className="block text-xs text-muted">{L("العربية أو الإنجليزية", "Arabic or English")}</span></span>
+            <span className="text-gold" aria-hidden>{L("‹", "›")}</span>
+          </Link>
+        </Section>
+
+        <Section title={L("متقدّم", "Advanced")}>
+          <Collapsible title={L("وقت العصر والتاريخ الهجري", "Asr time and Hijri date")} summary={L("للي عايز يظبط الحساب", "Fine tuning")}>
+            <Row>
+              <label className={labelCls}>{L("وقت العصر", "Asr time")}
+                <select className={field} value={ps.school} onChange={(e) => prayerStore.setSchool(Number(e.target.value) as 0 | 1)}>
+                  <option value={0}>{L("الجمهور (ظل المثل)", "Standard (shadow = 1x)")}</option><option value={1}>{L("الأحناف (ظل المثلين)", "Hanafi (shadow = 2x)")}</option>
+                </select>
+              </label>
+            </Row>
+            <Row>
+              <label className={labelCls}>{L("تعديل التاريخ الهجري", "Hijri date adjustment")}
+                <select className={field} value={adj} onChange={(e) => { const v = Number(e.target.value) as -1 | 0 | 1; hadj.set(v); prayerStore.setAdj(v); }}>
+                  <option value={0}>{L("من غير تعديل", "No adjustment")}</option><option value={1}>{L("يوم زيادة", "+1 day")}</option><option value={-1}>{L("يوم نقص", "-1 day")}</option>
+                </select>
+              </label>
+            </Row>
+          </Collapsible>
+          <Collapsible title={L("القرآن بدون نت", "Quran offline")} summary={L("حمّل نص القرآن على جهازك", "Save the Quran text on this device")}>
+            <Row>
+              <p className="text-xs text-muted">{L("بينزّل نص القرآن كله (والترجمة المختارة) على جهازك. الصوت بيتحمّل من صفحة التحميلات.", "Saves the whole Quran text (and the chosen translation) on this device. Audio is downloaded from the Downloads screen.")}</p>
+              <button onClick={downloadAll} disabled={dl?.run} className={`${btn} mt-3 disabled:opacity-60`}>{dl?.run ? `${nf(dl.i)} / ${nf(114)}` : L("حمّل القرآن كله للجهاز", "Download the whole Quran")}</button>
+              {dl && !dl.run && <p className="mt-2 text-xs text-green">{dl.fail ? L("حصلت مشكلة، جرّب تاني", "Something failed, try again") : L("تمام، القرآن كله بقى على جهازك", "Done, the whole Quran is on this device")}</p>}
+            </Row>
+          </Collapsible>
+        </Section>
       </div>
     </SubPage>
   );
