@@ -44,7 +44,7 @@ const dict = {
     loading: "جارٍ التحميل", error: "تعذّر التحميل", retry: "إعادة المحاولة", switchLang: "English",
   },
   en: {
-    appName: "Nur",
+    appName: "Noor",
     tabPrayer: "Prayer", tabHome: "Home", tabQuran: "Quran", tabQibla: "Qibla", tabFav: "Favorites",
     language: "Choose language", home: "Home",
     surahs: "Surah list", surah: "Surah reading", audio: "Audio",
@@ -65,7 +65,7 @@ const dict = {
     favEmpty: "No favorites yet", addFav: "Add to favorites", removeFav: "Remove from favorites", open: "Open", audioError: "Could not play audio", surahWord: "Surah", noResults: "No results",
     dlTitle: "Downloads", dlSub: "Read and listen without internet", storageUsed: "Storage used", dlOfFree: "of the space available on your device", dlOf: "of", tabAll: "All", tabQuranDl: "Quran", tabAudioDl: "Audio",
     dlNew: "Download a surah", dlPick: "Choose a surah", dlText: "Download text", dlAudio: "Download audio", dlRunning: "Downloading", dlFailed: "Download failed", dlEmpty: "No downloads yet", dlEmptySub: "Pick a surah above to download it", deleteLbl: "Delete", kindText: "Text", kindAudio: "Audio", approx: "Sizes are approximate",     helpTitle: "Help & support", helpSub: "We are always here to help", cMsg: "Send a message from the app", cMsgSub: "Write to us and we will reply", cWa: "WhatsApp", cMail: "Email", faqTitle: "Frequently asked questions",
-    fName: "Name", fMsg: "Your message", fSend: "Send", fNote: "This opens your email app with the message ready to send.", fSubject: "Message from the Nur app", waText: "Hello, I have a question about the app",
+    fName: "Name", fMsg: "Your message", fSend: "Send", fNote: "This opens your email app with the message ready to send.", fSubject: "Message from the Noor app", waText: "Hello, I have a question about the app",
     q1: "How do I download surahs?", a1: "Open Downloads, pick a surah under \"Download a surah\", then tap \"Download text\" or \"Download audio\". A progress bar shows until it finishes.",
     q2: "How do I listen offline?", a2: "After you download a surah's audio, play it from the Audio screen or the reader with no connection. Surahs you have not downloaded need internet.",
     q3: "How do I change the app language?", a3: "Open the language screen with the button below and choose Arabic or English.", a3b: "Open language screen",
