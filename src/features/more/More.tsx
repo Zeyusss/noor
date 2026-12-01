@@ -50,6 +50,16 @@ export default function More() {
         </section>
       ))}
       <p className="mx-6 mt-6 text-center text-xs text-muted">{L("كل ما تحفظه هنا (الصلوات، القضاء، الختمة) بيتخزن على جهازك فقط.", "Everything you save here (prayers, missed prayers, khatma) stays on this device only.")}</p>
+      <footer dir="ltr" className="mx-6 mb-3 mt-5 text-center">
+        <div className="mx-auto mb-3 flex items-center gap-3" aria-hidden="true">
+          <span className="h-px flex-1 bg-gold/40" />
+          <span className="size-1.5 rotate-45 bg-gold/70" />
+          <span className="h-px flex-1 bg-gold/40" />
+        </div>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brown">Noor · {__APP_VERSION__}</p>
+        <p className="mt-2 text-[11px] text-muted">Designed &amp; Developed by Zeyad Mohamed</p>
+        <p className="mt-1 text-[10px] text-muted/80">© {new Date().getFullYear()} Zeyad Mohamed. All rights reserved.</p>
+      </footer>
     </SubPage>
   );
 }
