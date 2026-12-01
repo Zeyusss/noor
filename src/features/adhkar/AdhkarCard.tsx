@@ -37,7 +37,7 @@ export default function AdhkarCard() {
               <p lang="ar" dir="rtl" className="quran-text mt-2 line-clamp-3 text-[19px] leading-[2] text-ink">{first.t}</p>
               <div className="mt-3 flex items-center gap-2">
                 <Link to={`/more/adhkar/${pick.id}?k=${pick.key}`} className="inline-flex min-h-11 items-center rounded-full bg-brown px-5 py-1.5 text-sm font-semibold text-white">{L("افتح الأذكار", "Open")}</Link>
-                <button onClick={() => markDone(pick.key)} className="min-h-11 rounded-full border border-line px-4 py-1.5 text-sm text-brown">{L("خلصتها", "Done")}</button>
+                <button onClick={() => markDone(pick.key)} className="min-h-11 rounded-full border border-line px-4 py-1.5 text-sm text-brown">{L("أتممتها", "Done")}</button>
                 <span className="ms-auto text-xs text-muted">{nf(c.items.length)} {L("ذكر", "adhkar")}</span>
               </div>
             </>
