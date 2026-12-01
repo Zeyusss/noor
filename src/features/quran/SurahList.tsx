@@ -11,6 +11,7 @@ import EmptyState from "../../shared/components/EmptyState";
 import { favorites, useFavorites } from "./favorites";
 import { IconBookmarkFill } from "../../shared/components/Icons";
 import JuzHizbList from "./JuzHizbList";
+import { ayahCount } from "../../shared/lib/plural";
 
 type Tab = "surah" | "juz" | "hizb";
 
@@ -47,7 +48,7 @@ export default function SurahList() {
           className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted" />
       </div>
 
-      <Link to={q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/search"} className="mx-4 mt-2 block text-center text-sm font-semibold text-brown underline-offset-4 hover:underline">{t("searchVerses")} ←</Link>
+      <Link to={q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/search"} className="mx-4 mt-2 block text-center text-sm font-semibold text-brown underline-offset-4 hover:underline">{t("searchVerses")} {lang === "ar" ? "←" : "→"}</Link>
 
       <div role="tablist" className="mx-4 mt-3 grid grid-cols-3 gap-2">
         {tabs.map(([k, label]) => (
@@ -74,7 +75,7 @@ export default function SurahList() {
                       <span className="flex-1">
                         <span className="block text-base font-bold text-ink">{lang === "ar" ? s.name : s.englishName}</span>
                         <span className="block text-xs text-muted">
-                          {s.numberOfAyahs} {t("ayat")} · {s.revelationType === "Meccan" ? t("meccan") : t("medinan")}
+                          {ayahCount(s.numberOfAyahs, lang)} · {s.revelationType === "Meccan" ? t("meccan") : t("medinan")}
                         </span>
                       </span>
                       <span className="text-gold" aria-hidden>{lang === "ar" ? "‹" : "›"}</span>
