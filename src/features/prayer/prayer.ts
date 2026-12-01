@@ -148,3 +148,13 @@ export function fmtLeft(min: number, lang: string): string {
   const n = (x: number) => (lang === "ar" ? String(x).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) : String(x));
   return lang === "ar" ? (h ? `${n(h)} س ${n(m)} د` : `${n(m)} د`) : h ? `${h}h ${m}m` : `${m}m`;
 }
+
+/** The five prayer moments of one calendar day as real instants (used to schedule phone notifications). */
+export function prayerInstants(loc: Loc, method: number, day: Date): Record<"Fajr" | "Dhuhr" | "Asr" | "Maghrib" | "Isha", Date> {
+  const coords = new Coordinates(loc.lat, loc.lon);
+  const p = params(method);
+  p.madhab = store.school ? Madhab.Hanafi : Madhab.Shafi;
+  if (Math.abs(loc.lat) > 48) p.highLatitudeRule = HighLatitudeRule.recommended(coords);
+  const t = new PrayerTimes(coords, new Date(day.getFullYear(), day.getMonth(), day.getDate(), 12), p);
+  return { Fajr: t.fajr, Dhuhr: t.dhuhr, Asr: t.asr, Maghrib: t.maghrib, Isha: t.isha };
+}
