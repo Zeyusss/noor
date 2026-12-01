@@ -1,12 +1,14 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import SubPage, { useL } from "../../shared/components/SubPage";
 import { ReciterPicker } from "../quran/EditionPickers";
 import { quranService } from "../quran/quranService";
 import { alertOn, chime } from "../prayer/PrayerAlert";
 import NativeAlerts from "../prayer/NativeAlerts";
 import { isNative } from "../prayer/native";
-import { METHODS, prayerStore, usePrayerStore } from "../prayer/prayer";
+import { METHODS, defaultMethod, prayerStore, usePrayerStore } from "../prayer/prayer";
+import { restartOnboarding } from "../onboarding/onboarding";
+import { nativePrefs } from "../prayer/native";
 import { offline } from "../downloads/offline";
 import CityPicker from "../prayer/CityPicker";
 import { hadj } from "./lib/hijri";
@@ -19,6 +21,7 @@ export function MoreSettings() {
   const { L, lang, nf } = useL();
   const ps = usePrayerStore();
   const [pickCity, setPickCity] = useState(false);
+  const nav = useNavigate();
   const adj = hadj.use();
   const mode = themeMode.use();
   const tj = tajweedOn.use();
@@ -104,6 +107,17 @@ export function MoreSettings() {
               <p className="text-xs text-muted">{L("بينزّل نص القرآن كله (والترجمة المختارة) على جهازك. الصوت بيتحمّل من صفحة التحميلات.", "Saves the whole Quran text (and the chosen translation) on this device. Audio is downloaded from the Downloads screen.")}</p>
               <button onClick={downloadAll} disabled={dl?.run} className={`${btn} mt-3 disabled:opacity-60`}>{dl?.run ? `${nf(dl.i)} / ${nf(114)}` : L("حمّل القرآن كله للجهاز", "Download the whole Quran")}</button>
               {dl && !dl.run && <p className="mt-2 text-xs text-green">{dl.fail ? L("حصلت مشكلة، جرّب تاني", "Something failed, try again") : L("تمام، القرآن كله بقى على جهازك", "Done, the whole Quran is on this device")}</p>}
+            </Row>
+          </Collapsible>
+          <Collapsible title={L("المقدمة والإعدادات الافتراضية", "Intro and defaults")} summary={L("شاهد المقدمة تاني أو استعد الافتراضي", "Replay the intro or restore defaults")}>
+            <Row>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={() => { restartOnboarding(); nav("/", { replace: true }); }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("شاهد المقدمة تاني", "Replay the intro")}</button>
+                <button type="button" onClick={() => {
+                  if (!window.confirm(L("ترجّع المظهر وطريقة الحساب والعصر والهجري وتنبيهات الأذان للافتراضي؟ المدينة والقارئ هيفضلوا زي ما هم.", "Restore appearance, calculation method, Asr, Hijri and adhan alerts to defaults? Your city and reciter stay as they are."))) return;
+                  setTheme("auto"); prayerStore.setMethod(defaultMethod()); prayerStore.setSchool(0); hadj.set(0); prayerStore.setAdj(0); nativePrefs.set({});
+                }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("استعادة الافتراضي", "Restore defaults")}</button>
+              </div>
             </Row>
           </Collapsible>
         </Section>
