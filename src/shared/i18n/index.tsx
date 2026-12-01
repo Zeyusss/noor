@@ -6,7 +6,7 @@ const KEY = "qk.lang";
 const dict = {
   ar: {
     appName: "نور",
-    tabPrayer: "الصلاة", tabHome: "الرئيسية", tabQuran: "القرآن الكريم", tabQibla: "القبلة", tabFav: "المفضلة",
+    tabPrayer: "الصلاة", tabHome: "الرئيسية", tabQuran: "القرآن الكريم", tabQibla: "القبلة", tabKhatma: "الختمة", tabFav: "المفضلة",
     language: "اختيار اللغة", home: "الرئيسية",
     surahs: "قائمة السور", surah: "قراءة السورة", audio: "الصوتيات",
     favorites: "المفضلة", downloads: "إدارة التحميلات", qibla: "القبلة",
@@ -45,7 +45,7 @@ const dict = {
   },
   en: {
     appName: "Noor",
-    tabPrayer: "Prayer", tabHome: "Home", tabQuran: "Quran", tabQibla: "Qibla", tabFav: "Favorites",
+    tabPrayer: "Prayer", tabHome: "Home", tabQuran: "Quran", tabQibla: "Qibla", tabKhatma: "Khatma", tabFav: "Favorites",
     language: "Choose language", home: "Home",
     surahs: "Surah list", surah: "Surah reading", audio: "Audio",
     favorites: "Favorites", downloads: "Downloads", qibla: "Qibla direction",
