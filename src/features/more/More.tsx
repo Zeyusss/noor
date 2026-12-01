@@ -9,8 +9,8 @@ export default function More() {
   const groups: [string, Item[]][] = [
     [L("العبادة والأذكار", "Worship and remembrance"), [
       ["/more/adhkar", L("الأذكار", "Adhkar"), L("صباح ومساء ونوم وبعد الصلاة", "Morning, evening, sleep and after prayer"), "ذكر"],
-      ["/more/tasbih", L("السبحة", "Tasbih"), L("عدّاد أذكار بتصفير وهزّة خفيفة", "Dhikr counter with a light buzz"), "سبح"],
-      ["/khatma", L("خطة الختمة", "Khatma plan"), L("اختم القرآن في المدة اللي تناسبك", "Finish the Quran in the time that suits you"), "ختم"],
+      ["/more/tasbih", L("السبحة", "Tasbih"), L("عدّاد أذكار مع تصفير واهتزاز خفيف", "Dhikr counter with a light buzz"), "سبح"],
+      ["/khatma", L("خطة الختمة", "Khatma plan"), L("اختم القرآن في المدة التي تناسبك", "Finish the Quran in the time that suits you"), "ختم"],
       ["/more/qada", L("عدّاد القضاء", "Missed prayers counter"), L("صلوات فاتتك وبتقضيها", "Prayers you are making up"), "قضاء"],
       ["/more/names", L("أسماء الله الحسنى", "Names of Allah"), L("٩٩ اسم، واسم لكل يوم", "99 names, one for each day"), "٩٩"],
       ["/more/duas", L("أدعية من القرآن", "Quran supplications"), L(`${nf(DUA_REFS.length)} دعاء`, `${nf(DUA_REFS.length)} duas`), "دعاء"],
@@ -29,7 +29,7 @@ export default function More() {
       ["/more/settings", L("الإعدادات", "Settings"), L("المدينة وطريقة الحساب والقارئ", "Location, calculation method and reciter"), "⚙"],
       ["/help", L("المساعدة والدعم", "Help and support"), L("تواصل معنا", "Contact us"), "؟"],
       ["/sources", L("المصادر والتراخيص", "Sources and licences"), L("من أين جاء القرآن والبيانات", "Where the Quran and data come from"), "مصادر"],
-      ["/privacy", L("سياسة الخصوصية", "Privacy policy"), L("إيه اللي بيتحفظ وإيه اللي بيتبعت", "What is stored and what is sent"), "أمان"],
+      ["/privacy", L("سياسة الخصوصية", "Privacy policy"), L("ما الذي يُحفظ وما الذي يُرسل", "What is stored and what is sent"), "أمان"],
     ]],
   ];
   return (
@@ -49,7 +49,7 @@ export default function More() {
           </ul>
         </section>
       ))}
-      <p className="mx-6 mt-6 text-center text-xs text-muted">{L("كل ما تحفظه هنا (الصلوات، القضاء، الختمة) بيتخزن على جهازك فقط.", "Everything you save here (prayers, missed prayers, khatma) stays on this device only.")}</p>
+      <p className="mx-6 mt-6 text-center text-xs text-muted">{L("كل ما تحفظه هنا (الصلوات، القضاء، الختمة) يُخزَّن على جهازك فقط.", "Everything you save here (prayers, missed prayers, khatma) stays on this device only.")}</p>
       <footer dir="ltr" className="mx-6 mb-3 mt-5 text-center">
         <div className="mx-auto mb-3 flex items-center gap-3" aria-hidden="true">
           <span className="h-px flex-1 bg-gold/40" />
