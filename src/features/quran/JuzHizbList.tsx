@@ -38,7 +38,7 @@ export default function JuzHizbList({ kind }: { kind: "juz" | "hizb" }) {
                       <span className="block text-base font-bold text-ink">{label} {n}</span>
                       <span className="block text-xs text-muted">{lang === "ar" ? "يبدأ من" : "Starts at"} {place(start, names, lang)}</span>
                     </span>
-                    <span className="text-gold" aria-hidden>{lang === "ar" ? "‹" : "›"}</span>
+                    <span className="text-gold-dark" aria-hidden>{lang === "ar" ? "‹" : "›"}</span>
                   </Link>
                   {kind === "hizb" && (
                     <div className="flex gap-2 px-3 pb-3 ps-[4.25rem]">
