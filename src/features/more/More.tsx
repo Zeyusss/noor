@@ -11,14 +11,14 @@ export default function More() {
       ["/more/adhkar", L("الأذكار", "Adhkar"), L("صباح ومساء ونوم وبعد الصلاة", "Morning, evening, sleep and after prayer"), "ذكر"],
       ["/more/tasbih", L("السبحة", "Tasbih"), L("عدّاد أذكار مع تصفير واهتزاز خفيف", "Dhikr counter with a light buzz"), "سبح"],
       ["/khatma", L("خطة الختمة", "Khatma plan"), L("اختم القرآن في المدة التي تناسبك", "Finish the Quran in the time that suits you"), "ختم"],
-      ["/more/qada", L("عدّاد القضاء", "Missed prayers counter"), L("صلوات فاتتك وبتقضيها", "Prayers you are making up"), "قضاء"],
+      ["/more/qada", L("عدّاد القضاء", "Missed prayers counter"), L("الصلوات الفائتة وقضاؤها", "Prayers you are making up"), "قضاء"],
       ["/more/names", L("أسماء الله الحسنى", "Names of Allah"), L("٩٩ اسم، واسم لكل يوم", "99 names, one for each day"), "٩٩"],
       ["/more/duas", L("أدعية من القرآن", "Quran supplications"), L(`${nf(DUA_REFS.length)} دعاء`, `${nf(DUA_REFS.length)} duas`), "دعاء"],
     ]],
     [L("القرآن", "Quran"), [
       ["/favorites", L("المفضلة", "Favorites"), L("آياتك وسورك المفضلة", "Your saved verses and surahs"), "♥"],
       ["/memorized", L("ما حفظته", "Memorized"), L("تابع حفظك", "Track memorizing"), "✓"],
-      ["/search", L("البحث في القرآن", "Search the Quran"), L("بالعربي أو بالترجمة", "In Arabic or in a translation"), "⌕"],
+      ["/search", L("البحث في القرآن", "Search the Quran"), L("بالعربية أو بالترجمة", "In Arabic or in a translation"), "⌕"],
     ]],
     [L("أدوات", "Tools"), [
       ["/more/calendar", L("التقويم والمناسبات", "Calendar and occasions"), L("رمضان والأعياد", "Ramadan and the Eids"), "هجري"],
