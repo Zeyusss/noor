@@ -9,7 +9,6 @@ import { useI18n } from "../../shared/i18n/index";
 import { usePlayer } from "./player";
 import { favorites, useFavorites } from "./favorites";
 import MiniPlayer from "./MiniPlayer";
-import { makeStore } from "../../shared/lib/store";
 import { IconBookmarkFill, IconPlay, IconCheck } from "../../shared/components/Icons";
 import MemorizePanel from "./MemorizePanel";
 import { memorized, useMemorized } from "./memorized";
@@ -46,7 +45,6 @@ const Gear = () => (
   </svg>
 );
 
-const mushafMode = makeStore<boolean>("qk.mushaf", false);
 
 export default function Surah() {
   const { id } = useParams();
@@ -61,7 +59,7 @@ function Reader({ n }: { n: number }) {
   const { translation, fontStep } = useSettings();
   const [state, retry] = useAsync(() => load(n, translation?.id ?? null), [n, translation?.id]);
   const tj = tajweedOn.use();
-  const mushaf = mushafMode.use();
+  const [mushaf, setMushaf] = useState(false); // always opens in normal mode
   // colours are optional: the plain text always shows, and this only adds the markers when they arrive
   const [tjState, tjRetry] = useAsync(() => (tj ? Promise.all([quranService.getTajweed(n), quranService.getTajweed(1)]) : Promise.resolve(null)), [n, tj]);
   const tjData = tjState.status === "ready" ? tjState.data : null;
@@ -148,7 +146,7 @@ function Reader({ n }: { n: number }) {
         {ready && <p className="mt-2 text-xs text-muted">{info}</p>}
         {ready && (() => {
           const mode = memo ? "memo" : mushaf ? "mushaf" : "normal";
-          const pick = (m: string) => { if (m === mode) return; if (memo) setHide(false); setMemo(m === "memo"); mushafMode.set(m === "mushaf"); setShownAyah(null); };
+          const pick = (m: string) => { if (m === mode) return; if (memo) setHide(false); setMemo(m === "memo"); setMushaf(m === "mushaf"); setShownAyah(null); };
           const opts: [string, string][] = [["normal", lang === "ar" ? "عادي" : "Normal"], ["mushaf", lang === "ar" ? "مصحف" : "Mushaf"], ["memo", lang === "ar" ? "حفظ" : "Memorize"]];
           return (
             <div role="radiogroup" aria-label={lang === "ar" ? "وضع القراءة" : "Reading mode"} className="mx-auto mt-3 flex max-w-xs gap-1 rounded-full border border-gold/40 bg-beige p-1">
@@ -226,15 +224,15 @@ function Reader({ n }: { n: number }) {
                     <TajweedText text={stripBismillah(a, n, bismillah)} marked={tjData?.[0].ayahs[a.numberInSurah - 1]?.text} />{" "}
                     <span className="inline-block align-middle"><OrnamentNumber n={a.numberInSurah.toLocaleString("ar-EG")} size={Math.round(size * 1.15)} /></span>
                   </p>
-                  <div className="mt-1 flex flex-wrap items-center gap-1 text-brown" dir="ltr">
-                    <button aria-label={t("play")} onClick={() => { here ? player.playAyah(a.numberInSurah - 1) : player.playSurah(n, a.numberInSurah - 1); }} className="grid size-11 shrink-0 place-items-center rounded-full"><IconPlay className="size-4" /></button>
+                  <div className="mt-1 flex flex-nowrap items-center justify-between text-brown" dir="ltr">
+                    <button aria-label={t("play")} onClick={() => { here ? player.playAyah(a.numberInSurah - 1) : player.playSurah(n, a.numberInSurah - 1); }} className="grid h-11 min-w-0 flex-1 place-items-center rounded-full"><IconPlay className="size-4" /></button>
                     <button aria-label={mem[n]?.includes(a.numberInSurah) ? t("memUnmark") : t("memMark")} aria-pressed={!!mem[n]?.includes(a.numberInSurah)} onClick={() => memorized.toggle(n, a.numberInSurah)}
-                      className={`grid size-11 place-items-center rounded-full ${mem[n]?.includes(a.numberInSurah) ? "text-green" : ""}`}><IconCheck className="size-[18px]" on={!!mem[n]?.includes(a.numberInSurah)} /></button>
-                    <button aria-label={t("tafsir")} aria-pressed={taf.open.includes(a.numberInSurah)} onClick={() => toggleTaf(a.numberInSurah)} className={`grid h-11 place-items-center rounded-full px-2 text-xs font-bold ${taf.open.includes(a.numberInSurah) ? "text-green" : ""}`}>{t("tafsir")}</button>
-                    <button aria-label={t("copy")} onClick={() => copyAyah(stripBismillah(a, n, bismillah), a.numberInSurah, ar.name)} className="grid h-11 shrink-0 place-items-center rounded-full px-2 text-xs font-bold">{t("copy")}</button>
-                    <button aria-label={lang === "ar" ? "مشاركة كصورة" : "Share as image"} disabled={sharing} onClick={() => shareAyah(stripBismillah(a, n, bismillah), a.numberInSurah, ar.name, en?.ayahs[a.numberInSurah - 1]?.text)} className="grid h-11 shrink-0 place-items-center rounded-full px-2 text-xs font-bold disabled:opacity-50">{lang === "ar" ? "مشاركة" : "Share"}</button>
+                      className={`grid h-11 min-w-0 flex-1 place-items-center rounded-full ${mem[n]?.includes(a.numberInSurah) ? "text-green" : ""}`}><IconCheck className="size-[18px]" on={!!mem[n]?.includes(a.numberInSurah)} /></button>
+                    <button aria-label={t("tafsir")} aria-pressed={taf.open.includes(a.numberInSurah)} onClick={() => toggleTaf(a.numberInSurah)} className={`grid h-11 shrink-0 place-items-center whitespace-nowrap rounded-full px-2 text-[13px] font-bold ${taf.open.includes(a.numberInSurah) ? "text-green" : ""}`}>{t("tafsir")}</button>
+                    <button aria-label={t("copy")} onClick={() => copyAyah(stripBismillah(a, n, bismillah), a.numberInSurah, ar.name)} className="grid h-11 shrink-0 place-items-center whitespace-nowrap rounded-full px-2 text-[13px] font-bold">{t("copy")}</button>
+                    <button aria-label={lang === "ar" ? "مشاركة كصورة" : "Share as image"} disabled={sharing} onClick={() => shareAyah(stripBismillah(a, n, bismillah), a.numberInSurah, ar.name, en?.ayahs[a.numberInSurah - 1]?.text)} className="grid h-11 shrink-0 place-items-center whitespace-nowrap rounded-full px-2 text-[13px] font-bold disabled:opacity-50">{lang === "ar" ? "مشاركة" : "Share"}</button>
                     {(() => { const on = favs.ayahs.some((f) => f.surah === n && f.ayah === a.numberInSurah); return (
-                      <button aria-label={on ? t("removeFav") : t("addFav")} aria-pressed={on} onClick={() => favorites.toggleAyah({ surah: n, ayah: a.numberInSurah, name: ar.name })} className="grid size-11 shrink-0 place-items-center rounded-full"><IconBookmarkFill className="size-[18px]" on={on} /></button>); })()}
+                      <button aria-label={on ? t("removeFav") : t("addFav")} aria-pressed={on} onClick={() => favorites.toggleAyah({ surah: n, ayah: a.numberInSurah, name: ar.name })} className="grid h-11 min-w-0 flex-1 place-items-center rounded-full"><IconBookmarkFill className="size-[18px]" on={on} /></button>); })()}
                   </div>
                   {taf.open.includes(a.numberInSurah) && (
                     <div className="mt-2 rounded-xl border border-gold/30 bg-card/70 p-3 text-start text-sm leading-7 text-ink" dir="rtl" lang="ar" role="status">
