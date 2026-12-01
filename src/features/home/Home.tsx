@@ -4,8 +4,9 @@ import { useAsync } from "../../shared/hooks/useAsync";
 import AsyncView from "../../shared/components/AsyncView";
 import Emblem from "../../shared/components/Emblem";
 import { IconBook, IconHeadphones, IconHeart, IconLibrary, IconBookmark, IconCheck, OpenQuran } from "../../shared/components/Icons";
-import { shareAyahCard } from "../quran/shareCard";
+import { shareAyahCard, shareWithTranslation } from "../quran/shareCard";
 import { useState } from "react";
+import { settings } from "../settings/settings";
 import { useI18n } from "../../shared/i18n/index";
 import { hadj, hijriLabel } from "../more/lib/hijri";
 import { memorized, useMemorized } from "../quran/memorized";
@@ -34,7 +35,7 @@ function VerseOfDay() {
           <>
             <p lang="ar" dir="rtl" className="quran-text text-[22px] leading-[2.1] text-ink">{a.text}</p>
             <p className="mt-2 text-xs text-muted">{a.surah.name} · {t("ayahWord")} {a.numberInSurah}</p>
-            <button disabled={busy} onClick={async () => { setBusy(true); try { const r = await shareAyahCard({ text: a.text, surahName: a.surah.name, ayah: a.numberInSurah }); setMsg(r === "downloaded" ? (lang === "ar" ? "تم تنزيل الصورة" : "Image downloaded") : ""); } catch { setMsg(lang === "ar" ? "تعذّر عمل الصورة، حاول تاني" : "Could not make the image"); } setBusy(false); setTimeout(() => setMsg(""), 2500); }}
+            <button disabled={busy} onClick={async () => { setBusy(true); try { const tid = settings.get().translation; let tr = null; if (tid && shareWithTranslation.get()) { try { tr = { text: (await ayahService.getAyahIn(dailyAyahNumber(), tid.id)).text, dir: tid.dir === "rtl" ? "rtl" as const : "ltr" as const }; } catch { /* no translation: card without it */ } } const r = await shareAyahCard({ text: a.text, surahName: a.surah.name, ayah: a.numberInSurah, translation: tr }); setMsg(r === "downloaded" ? (lang === "ar" ? "تم تنزيل الصورة" : "Image downloaded") : ""); } catch { setMsg(lang === "ar" ? "تعذّر عمل الصورة، حاول تاني" : "Could not make the image"); } setBusy(false); setTimeout(() => setMsg(""), 2500); }}
               className="mt-1 min-h-11 rounded-full border border-gold/40 px-4 text-xs font-bold text-brown disabled:opacity-50">{lang === "ar" ? "مشاركة كصورة" : "Share as image"}</button>
             {msg && <p role="status" className="text-xs text-muted">{msg}</p>}
           </>
