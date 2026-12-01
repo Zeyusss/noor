@@ -7,7 +7,7 @@ import CityPicker from "../prayer/CityPicker";
 import { METHODS, prayerStore, usePrayerStore, defaultMethod } from "../prayer/prayer";
 import { askNotifications, batteryUnrestricted, isNative, nativePrefs, normPrefs, openBattery, openExactSettings, permissionState, stopAdhan, testAlert } from "../prayer/native";
 import { onboard } from "./onboarding";
-import { themeMode, setTheme, type ThemeMode } from "../../shared/lib/theme";
+import { themeMode, setTheme, textScale, setTextScale, type ThemeMode } from "../../shared/lib/theme";
 import { tajweedOn } from "../quran/tajweed";
 import { ReciterPicker } from "../quran/EditionPickers";
 import { useSettings } from "../settings/settings";
@@ -67,7 +67,7 @@ function Flow() {
   const [changeCity, setChangeCity] = useState(false);
   const city = ps.loc ? (ps.loc.city ?? `${ps.loc.lat.toFixed(2)}, ${ps.loc.lon.toFixed(2)}`) : null;
   const methodName = METHODS.find((m) => m.id === ps.method);
-  const mode = themeMode.use(), tj = tajweedOn.use(), { reciter } = useSettings();
+  const mode = themeMode.use(), scale = textScale.use(), tj = tajweedOn.use(), { reciter } = useSettings();
   const reciterName = { ar: reciter.name, en: reciter.englishName || reciter.name };
   const sound = VOICES.find((v) => v[0] === p.sound);
 
@@ -101,9 +101,14 @@ function Flow() {
     title = L("المظهر والقراءة", "Look and reading");
     body = (<div className="space-y-3">
       <div className="rounded-2xl border border-line bg-card p-3"><p className="text-sm font-bold text-ink">{L("المظهر", "Appearance")}</p>
-        <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-beige p-1" role="radiogroup" aria-label={L("المظهر", "Appearance")}>
+        <div className="mt-2 grid grid-cols-[1.5fr_1fr_1fr] gap-1 rounded-xl bg-beige p-1" role="radiogroup" aria-label={L("المظهر", "Appearance")}>
           {([["auto", "تلقائي", "Auto"], ["light", "فاتح", "Light"], ["dark", "داكن", "Dark"]] as [ThemeMode, string, string][]).map(([m, ar, en]) => (
             <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setTheme(m)} className={`min-h-10 rounded-lg text-sm font-semibold ${mode === m ? "bg-brown text-white shadow-sm" : "text-brown"}`}>{L(ar, en)}{m === "auto" && <Tag>{L("افتراضي", "Default")}</Tag>}</button>))}
+        </div></div>
+      <div className="rounded-2xl border border-line bg-card p-3"><p className="text-sm font-bold text-ink">{L("حجم الخط في التطبيق", "Text size in the app")}</p>
+        <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-beige p-1" role="radiogroup" aria-label={L("حجم الخط", "Text size")}>
+          {([[1, "عادي", "Normal"], [1.15, "كبير", "Large"], [1.3, "أكبر", "Larger"]] as [number, string, string][]).map(([n, ar, en]) => (
+            <button key={n} type="button" role="radio" aria-checked={scale === n} onClick={() => setTextScale(n)} className={`min-h-10 rounded-lg text-sm font-semibold ${scale === n ? "bg-brown text-white shadow-sm" : "text-brown"}`}>{L(ar, en)}</button>))}
         </div></div>
       <div className="rounded-2xl border border-line bg-card p-3"><p className="text-sm font-bold text-ink">{L("القارئ المفضل", "Favourite reciter")}</p><div className="mt-2"><ReciterPicker className="w-full font-semibold text-ink" /></div></div>
       <div className="rounded-2xl border border-line bg-card"><Switch on={tj} onClick={() => tajweedOn.set(!tj)} label={L("ألوان التجويد", "Tajweed colours")} hint={L("تلوين أحكام التلاوة في صفحة السورة", "Colour the recitation rules in the surah page")} /></div></div>);
