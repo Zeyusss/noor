@@ -65,13 +65,13 @@ export default function Qibla() {
       </header>
 
       {(loc.status === "none" || change) && (
-        <div className="card mx-4 mb-4 p-4">
-          <p className="mb-3 text-center text-sm text-ink">{t("qiblaPickCity")}</p>
-          <CityPicker onDone={() => setChange(false)} />
+        <div className="card mx-4 mb-3 p-3">
+          <p className="mb-2 text-center text-sm text-ink">{t("qiblaPickCity")}</p>
+          <CityPicker compact onDone={() => setChange(false)} />
         </div>
       )}
 
-      <section className="px-6">
+      <section className={`px-6 transition-opacity ${ready ? "" : "opacity-40"}`}>
         <CompassDial aligned={aligned} heading={heading} qibla={ready?.qibla ?? 0} labels={lang === "ar" ? ["شمال", "شرق", "جنوب", "غرب"] : ["N", "E", "S", "W"]} />
       </section>
 
@@ -110,7 +110,7 @@ export default function Qibla() {
             <h2 className="mb-2 font-bold text-brown">{ar ? "إزاي تستخدم البوصلة" : "How to use the compass"}</h2>
             <ul className="space-y-1.5 text-xs leading-relaxed text-ink">
               <li>{ar ? "١. امسك الموبايل مسطّح (أفقي) وبعيد عن المعادن والمغناطيس والكفر المغناطيسي." : "1. Hold the phone flat and away from metal, magnets and magnetic cases."}</li>
-              <li>{ar ? "٢. المثلث الثابت فوق هو اتجاه أعلى الموبايل. لف لحد ما علامة الكعبة (المربع الغامق) تبقى تحته." : "2. The fixed triangle on top is where the phone points. Turn until the Kaaba mark (dark square) sits under it."}</li>
+              <li>{ar ? "٢. المثلث الثابت فوق هو اتجاه أعلى الموبايل. لف لحد ما رسمة الكعبة تبقى تحته." : "2. The fixed triangle on top is where the phone points. Turn until the Kaaba icon sits under it."}</li>
               <li>{ar ? "٣. لما تبقى في الاتجاه الصح الإطار يبقى أخضر والموبايل يهتز هزّة خفيفة." : "3. When you face the right way the ring turns green and the phone buzzes briefly."}</li>
               <li>{ar ? "٤. لو الاتجاه مش دقيق: حرّك الموبايل على شكل رقم ٨ في الهوا كذا مرة لمعايرة الحساس." : "4. If it seems off, move the phone in a figure 8 in the air a few times to calibrate the sensor."}</li>
             </ul>
