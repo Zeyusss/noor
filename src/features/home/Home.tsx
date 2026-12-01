@@ -3,7 +3,7 @@ import { ayahService, lastRead } from "../quran/quranService";
 import { useAsync } from "../../shared/hooks/useAsync";
 import AsyncView from "../../shared/components/AsyncView";
 import Emblem from "../../shared/components/Emblem";
-import { IconBook, IconHeadphones, IconDua, IconBeads, IconBookmark, IconCheck, OpenQuran } from "../../shared/components/Icons";
+import { IconBook, IconHeadphones, IconDua, IconBeads, IconBookmark, IconCheck } from "../../shared/components/Icons";
 import { shareAyahCard, shareWithTranslation } from "../quran/shareCard";
 import { useState } from "react";
 import { settings } from "../settings/settings";
@@ -116,12 +116,12 @@ export default function Home() {
       <DayNote />
       <SurahOfDay />
 
-      <Link to="/quran" className="pat-card mx-4 mt-3 flex items-center justify-between rounded-[var(--radius-card)] px-6 py-6">
+      <Link to="/qibla" className="pat-card mx-4 mt-3 flex items-center justify-between rounded-[var(--radius-card)] px-6 py-6">
         <span>
-          <span className="block text-2xl font-bold">{t("bannerTitle")}</span>
-          <span className="mt-1 block text-xs opacity-90">{t("bannerSub")}</span>
+          <span className="block text-2xl font-bold">{lang === "ar" ? "القبلة" : "Qibla"}</span>
+          <span className="mt-1 block text-xs opacity-90">{lang === "ar" ? "اعرف اتجاه الكعبة من مكانك" : "Find the direction of the Kaaba from where you are"}</span>
         </span>
-        <OpenQuran className="h-16 w-24 drop-shadow-lg" />
+        <svg viewBox="0 0 64 64" className="h-16 w-20 drop-shadow-lg" fill="none" aria-hidden><circle cx="32" cy="32" r="26" stroke="currentColor" strokeWidth="2.5" opacity=".9" /><circle cx="32" cy="32" r="21" stroke="currentColor" strokeWidth="1" strokeDasharray="2 4" opacity=".7" /><path d="M32 10l6 22H26z" fill="currentColor" /><path d="M32 54l-6-22h12z" fill="currentColor" opacity=".35" /><circle cx="32" cy="32" r="3" fill="var(--gold)" /></svg>
       </Link>
     </main>
   );
