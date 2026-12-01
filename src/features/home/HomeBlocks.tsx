@@ -85,8 +85,8 @@ export function WeekCard() {
   const todayDone = log[dateKey()] ?? [];
   const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return d; });
   return (
-    <section className="card mx-4 mt-3 p-4" aria-label={L("صلواتك آخر ٧ أيام", "Your prayers, last 7 days")}>
-      <h2 className="sec-h mb-3 text-sm font-bold text-ink">{L("صلواتك آخر ٧ أيام", "Your prayers, last 7 days")}</h2>
+    <section className="card mx-4 mt-3 p-4" aria-label={L("صلواتك في آخر ٧ أيام", "Your prayers, last 7 days")}>
+      <h2 className="sec-h mb-3 text-sm font-bold text-ink">{L("صلواتك في آخر ٧ أيام", "Your prayers, last 7 days")}</h2>
       <div className="mb-3 grid grid-cols-5 gap-1.5">
         {FIVE.map((p) => {
           const on = todayDone.includes(p);
@@ -190,19 +190,19 @@ export function KhatmaCard() {
         <span className="min-w-0 flex-1">
           <span className="block text-xs text-muted">{L(`ورد اليوم · يوم ${nf(di + 1)} من ${nf(plan.days)}`, `Today's reading · day ${di + 1} of ${plan.days}`)}</span>
           <span className="block font-bold leading-6 text-ink">{name(pt.from.surah)} {nf(pt.from.ayah)} ← {name(pt.to.surah)} {nf(pt.to.ayah)}</span>
-          <span className="block text-xs text-muted">{done ? L("خلّصت ورد اليوم ✓", "Done for today ✓") : L(`حوالي ${nf(pagesOf(pt.count))} صفحة · المتبقي نحو ${nf(left)}`, `About ${pagesOf(pt.count)} pages · about ${left} left`)}</span>
+          <span className="block text-xs text-muted">{done ? L("أتممت ورد اليوم ✓", "Done for today ✓") : L(`حوالي ${nf(pagesOf(pt.count))} صفحة · المتبقي نحو ${nf(left)}`, `About ${pagesOf(pt.count)} pages · about ${left} left`)}</span>
         </span>
       </Link>
       <div className="mt-3 flex items-center justify-between gap-2">
-        <span className="rounded-full border border-gold/50 bg-beige px-3 py-0.5 text-xs font-bold text-[#7a5a1e]">{L(`${nf(cur)} أيام ورا بعض`, `${cur}-day streak`)}</span>
-        <span className="text-xs text-muted">{L(`خلصت ${nf(plan.done.length)} يوم من ${nf(plan.days)}`, `${plan.done.length} of ${plan.days} days done`)}</span>
+        <span className="rounded-full border border-gold/50 bg-beige px-3 py-0.5 text-xs font-bold text-[#7a5a1e]">{L(`${nf(cur)} أيام متتالية`, `${cur}-day streak`)}</span>
+        <span className="text-xs text-muted">{L(`أتممت ${nf(plan.done.length)} من ${nf(plan.days)} يومًا`, `${plan.done.length} of ${plan.days} days done`)}</span>
       </div>
       <div className="mt-3 grid grid-cols-[3fr_2fr] gap-2">
         <Link to={go} className="flex min-h-12 flex-col items-center justify-center rounded-full bg-brown px-3 py-1.5 text-white">
           <span className="text-sm font-bold leading-5">{inside && lr ? L("كمّل القراءة", "Continue reading") : L("افتح ورد اليوم", "Open today's reading")}</span>
           {inside && lr && <span className="max-w-full text-[11px] leading-4 opacity-80">{name(lr.surah)} · {L("آية", "ayah")} {nf(lr.ayah)}</span>}
         </Link>
-        <button type="button" onClick={() => khatma.set({ ...plan, done: done ? plan.done.filter((x) => x !== di) : [...plan.done, di] })} className="min-h-12 rounded-full border-[1.5px] border-brown px-2 text-sm font-bold text-brown">{done ? L("تراجع", "Undo") : L("خلّصت اليوم", "Done today")}</button>
+        <button type="button" onClick={() => khatma.set({ ...plan, done: done ? plan.done.filter((x) => x !== di) : [...plan.done, di] })} className="min-h-12 rounded-full border-[1.5px] border-brown px-2 text-sm font-bold text-brown">{done ? L("تراجع", "Undo") : L("أتممت اليوم", "Done today")}</button>
       </div>
     </div>
   );
