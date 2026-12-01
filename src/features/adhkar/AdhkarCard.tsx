@@ -21,7 +21,7 @@ export default function AdhkarCard() {
     : pick.kind === "evening" ? L("أذكار المساء", "Evening adhkar")
     : pick.kind === "sleep" ? L("أذكار النوم", "Adhkar before sleep")
     : L(`أذكار بعد صلاة ${PN[pick.prayer!][0]}`, `Adhkar after ${PN[pick.prayer!][1]}`);
-  const hint = pick.kind === "after" ? L("تذكير بعد الصلاة", "Reminder after prayer") : pick.kind === "sleep" ? L("قبل ما تنام", "Before you sleep") : L("وقتها دلوقتي", "Their time is now");
+  const hint = pick.kind === "after" ? L("تذكير بعد الصلاة", "Reminder after prayer") : pick.kind === "sleep" ? L("قبل ما تنام", "Before you sleep") : L("وقتها الآن", "Their time is now");
   return (
     <section className="card mx-4 mt-3 p-4" style={{ borderColor: "color-mix(in srgb, var(--gold) 60%, transparent)" }} aria-label={title}>
       <div className="flex items-baseline justify-between">
