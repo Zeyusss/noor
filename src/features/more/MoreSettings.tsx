@@ -4,6 +4,8 @@ import SubPage, { useL } from "../../shared/components/SubPage";
 import { ReciterPicker } from "../quran/EditionPickers";
 import { quranService } from "../quran/quranService";
 import { alertOn, chime } from "../prayer/PrayerAlert";
+import NativeAlerts from "../prayer/NativeAlerts";
+import { isNative } from "../prayer/native";
 import { METHODS, prayerStore, usePrayerStore } from "../prayer/prayer";
 import { offline } from "../downloads/offline";
 import CityPicker from "../prayer/CityPicker";
@@ -80,11 +82,13 @@ export function MoreSettings() {
           <button onClick={downloadAll} disabled={dl?.run} className={`${btn} mt-3 disabled:opacity-60`}>{dl?.run ? `${nf(dl.i)} / ${nf(114)}` : L("حمّل القرآن كله للجهاز", "Download the whole Quran")}</button>
           {dl && !dl.run && <p className="mt-2 text-xs text-green">{dl.fail ? L("حصلت مشكلة، جرّب تاني", "Something failed, try again") : L("تمام، القرآن كله بقى على جهازك", "Done, the whole Quran is on this device")}</p>}
         </div>
+        {isNative ? <NativeAlerts /> : (
         <div className="card p-4">
           <p className="text-sm font-semibold text-ink">{L("تنبيه وقت الصلاة", "Prayer time alert")}</p>
           <p className="text-xs text-muted">{L("نغمة وإشعار جوّه التطبيق لما الوقت يدخل. بيشتغل والتطبيق مفتوح بس: صفحة الويب مبتقدرش ترنّ وهي مقفولة.", "A chime and banner inside the app when the time comes. It works only while the app is open: a web page cannot ring when closed.")}</p>
           <button onClick={() => { const v = !alertOn.get(); alertOn.set(v); if (v) chime(); }} aria-pressed={alertOn.use()} className={`${btn} mt-3`}>{alertOn.use() ? L("شغّال، دوس للإيقاف", "On, tap to turn off") : L("فعّل التنبيه", "Turn on")}</button>
         </div>
+        )}
       </div>
     </SubPage>
   );
