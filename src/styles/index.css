@@ -146,3 +146,25 @@ button, a { cursor: pointer; }
    stops matching <body> once the page is taller than the screen (two colors, top and bottom). */
 :root, :root body { background-color: #e9dcc9; }
 :root[data-theme="dark"], :root[data-theme="dark"] body { background-color: #0f0b08; }
+
+/* ---- Tajweed colours (reading mode, off by default) ---- */
+:root {
+  --tj-n: #2b5fd9; --tj-p: #4a3fd6; --tj-o: #0f66c4; --tj-m: #0b1a99; --tj-g: #d95f00; --tj-q: #d3151e;
+  --tj-f: #8a1f9e; --tj-c: #c2009f; --tj-i: #0a86c0; --tj-a: #0f7d63; --tj-u: #2a8a00; --tj-w: #5a8f00;
+  --tj-d: #7d7d7d; --tj-s: #a39382;
+}
+:root[data-theme="dark"] {
+  --tj-n: #7ea2ff; --tj-p: #9d98ff; --tj-o: #62b3ff; --tj-m: #8e9bff; --tj-g: #ff9d4d; --tj-q: #ff6b6b;
+  --tj-f: #d68cf0; --tj-c: #ff63e0; --tj-i: #4cc7ff; --tj-a: #4fd1a8; --tj-u: #6fdc4a; --tj-w: #a6d94a;
+  --tj-d: #a6a6a6; --tj-s: #8a7b6a;
+}
+.tj { color: var(--c); }
+.tj-n { --c: var(--tj-n); } .tj-p { --c: var(--tj-p); } .tj-o { --c: var(--tj-o); } .tj-m { --c: var(--tj-m); }
+.tj-g { --c: var(--tj-g); } .tj-q { --c: var(--tj-q); } .tj-f { --c: var(--tj-f); } .tj-c { --c: var(--tj-c); }
+.tj-i { --c: var(--tj-i); } .tj-a { --c: var(--tj-a); } .tj-u { --c: var(--tj-u); } .tj-w { --c: var(--tj-w); }
+.tj-d { --c: var(--tj-d); } .tj-s { --c: var(--tj-s); }
+.tj-dot { display: inline-block; width: 12px; height: 12px; border-radius: 999px; flex: none; }
+.tj-bg-n { background: var(--tj-n); } .tj-bg-p { background: var(--tj-p); } .tj-bg-o { background: var(--tj-o); } .tj-bg-m { background: var(--tj-m); }
+.tj-bg-g { background: var(--tj-g); } .tj-bg-q { background: var(--tj-q); } .tj-bg-f { background: var(--tj-f); } .tj-bg-c { background: var(--tj-c); }
+.tj-bg-i { background: var(--tj-i); } .tj-bg-a { background: var(--tj-a); } .tj-bg-u { background: var(--tj-u); } .tj-bg-w { background: var(--tj-w); }
+.tj-bg-d { background: var(--tj-d); } .tj-bg-s { background: var(--tj-s); }
