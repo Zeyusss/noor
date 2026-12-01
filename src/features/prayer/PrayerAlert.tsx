@@ -52,7 +52,7 @@ export default function PrayerAlert() {
   return (
     <div role="alert" className="fixed inset-x-0 top-4 z-40 mx-auto flex w-[calc(100%-32px)] max-w-[398px] items-center gap-3 rounded-2xl bg-brown px-4 py-3 text-[#f7ead2] shadow-card" style={{ border: "1px solid var(--gold)" }}>
       <span className="flex-1 text-sm font-bold">{msg}</span>
-      <button onClick={() => setMsg(null)} className="text-sm text-[#f0c874]">{L("تمام", "OK")}</button>
+      <button onClick={() => setMsg(null)} className="text-sm text-[#f0c874]">{L("حسنًا", "OK")}</button>
     </div>
   );
 }
