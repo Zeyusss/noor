@@ -12,6 +12,9 @@ interface NoorAdhanPlugin {
   cancelAll(): Promise<void>;
   test(o: { item: Item; alarmStream: boolean }): Promise<void>;
   stop(): Promise<void>;
+  batteryState(): Promise<{ unrestricted: boolean }>;
+  openBattery(): Promise<void>;
+  openAppSettings(): Promise<void>;
 }
 const Native = registerPlugin<NoorAdhanPlugin>("NoorAdhan");
 
@@ -85,3 +88,7 @@ export async function testAlert() {
   await Native.test({ item: { id: 1, at: at.getTime(), sound: p.sound, ...text(null, prayerStore.get().loc?.city ?? "", at, l) }, alarmStream: p.alarm });
 }
 export const stopAdhan = () => Native.stop().catch(() => {});
+
+export const batteryUnrestricted = () => Native.batteryState().then((r) => r.unrestricted).catch(() => false);
+export const openBattery = () => Native.openBattery().catch(() => {});
+export const openAppSettings = () => Native.openAppSettings().catch(() => {});
