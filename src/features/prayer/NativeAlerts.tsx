@@ -47,7 +47,7 @@ export default function NativeAlerts() {
       <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${on ? "bg-green" : "bg-muted/40"}`}><span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${on ? "end-0.5" : "start-0.5"}`} /></span>
     </button>
   );
-  const sounds: [AlertSound, string][] = [["adhan", L("الأذان", "Adhan")], ["chime", L("نغمة قصيرة", "Short chime")], ["system", L("صوت الإشعار العادي", "Default sound")]];
+  const sounds: [AlertSound, string][] = [["adhan", L("أذان: مؤذن ١ (طويل)", "Adhan: voice 1 (long)")], ["adhan2", L("أذان: مؤذن ٢ (قصير)", "Adhan: voice 2 (short)")], ["chime", L("نغمة قصيرة", "Short chime")], ["system", L("صوت الإشعار العادي", "Default sound")]];
   return (
     <div className="card p-4">
       <p className="text-sm font-semibold text-ink">{L("أذان وتنبيه الصلاة (يشتغل والتطبيق مقفول)", "Adhan and prayer alerts (work when the app is closed)")}</p>
