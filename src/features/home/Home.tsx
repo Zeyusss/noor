@@ -74,11 +74,10 @@ export default function Home() {
       <NextPrayerHero />
       <AdhkarCard />
 
-      <div className="mx-4 mt-3 grid grid-cols-2 gap-3">
-        <Link to={last ? `/surah/${last.surah}#a${last.ayah}` : "/quran"} className="card flex items-center gap-3 p-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-beige text-brown"><IconBookmark className="size-5" /></span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-bold text-ink">{t("lastRead")}</span>
+      <div className="mx-4 mt-3 grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3">
+        <Link to={last ? `/surah/${last.surah}#a${last.ayah}` : "/quran"} className="card flex flex-col items-start gap-1 p-3">
+          <span className="flex items-center gap-2"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-beige text-brown"><IconBookmark className="size-4" /></span><span className="text-sm font-bold text-ink">{t("lastRead")}</span></span>
+          <span className="min-w-0 w-full">
             {last ? (
               <>
                 <span className="block text-xs leading-5 text-ink">{last.name}</span>
@@ -87,10 +86,9 @@ export default function Home() {
             ) : <span className="block text-xs leading-5 text-muted">{lang === "ar" ? "ابدأ القراءة" : "Start reading"}</span>}
           </span>
         </Link>
-        <Link to="/memorized" className="card flex items-center gap-3 p-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-beige text-brown"><IconCheck className="size-5" /></span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-bold text-ink">{t("memHome")}</span>
+        <Link to="/memorized" className="card flex flex-col items-start gap-1 p-3">
+          <span className="flex items-center gap-2"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-beige text-brown"><IconCheck className="size-4" /></span><span className="text-sm font-bold text-ink">{t("memHome")}</span></span>
+          <span className="min-w-0 w-full">
             <span className="block text-xs leading-5 text-muted">{memCount ? `${memCount.toLocaleString(lang === "ar" ? "ar-EG" : "en")} ${t("memHomeCount")}` : t("memHomeSub")}</span>
           </span>
         </Link>
