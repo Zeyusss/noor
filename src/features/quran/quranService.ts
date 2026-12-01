@@ -1,5 +1,6 @@
 // All Quran text and surah names come from the public API. Nothing is written here by hand.
 import { idb } from "../../shared/lib/idb";
+import { bundledAyah, bundledSearch, bundledSurah, bundledSurahs } from "./bundled";
 const BASE = "https://api.alquran.cloud/v1";
 const PREFIX = "qk.cache.";
 
@@ -32,12 +33,23 @@ async function fromNetwork<T>(path: string): Promise<T> {
   return json.data as T;
 }
 
+// Text that ships with the app (Quran, Muyassar, Saheeh, tajweed, surah list). Resolves to null for anything else.
+async function fromBundle<T>(path: string): Promise<T | null> {
+  if (path === "/surah") return (await bundledSurahs()) as unknown as T;
+  let m = /^\/surah\/(\d+)\/([\w.-]+)$/.exec(path);
+  if (m) return (await bundledSurah(Number(m[1]), m[2])) as T | null;
+  m = /^\/ayah\/([\d:]+)\/([\w.-]+)$/.exec(path);
+  if (m) return (await bundledAyah(m[1], m[2])) as T | null;
+  return null;
+}
+
 function cached<T>(path: string): Promise<T> {
   const key = PREFIX + path;
-  try { const hit = localStorage.getItem(key); if (hit) return Promise.resolve(JSON.parse(hit) as T); } catch { /* unreadable copy: ask again */ }
   const running = inflight.get(path);
   if (running) return running as Promise<T>;
   const p = (async () => {
+    try { const b = await fromBundle<T>(path); if (b) return b; } catch { /* fall through to the other copies */ }
+    try { const hit = localStorage.getItem(key); if (hit) return JSON.parse(hit) as T; } catch { /* unreadable copy: ask again */ }
     try { const saved = await idb.getApi<T>(path); if (saved) return saved; } catch { /* no IndexedDB */ } // downloaded for offline use
     return fromNetwork<T>(path);
   })().finally(() => inflight.delete(path));
@@ -60,6 +72,7 @@ export const quranService = {
   listReciters: () => cached<EditionMeta[]>("/edition?format=audio&type=versebyverse"),
   // search: Arabic words go against the plain (no marks) text, anything else against the chosen translation
   async search(word: string, edition: string, signal?: AbortSignal): Promise<SearchHit[]> {
+    try { const local = await bundledSearch(word, edition); if (local) return local; } catch { /* use the network */ }
     const res = await fetch(`${BASE}/search/${encodeURIComponent(word)}/all/${edition}`, { signal });
     if (res.status === 404) return []; // the API answers 404 when nothing matches
     const json = await res.json();
@@ -82,25 +95,10 @@ export const lastRead = {
   set(v: LastRead) { localStorage.setItem(LAST, JSON.stringify(v)); },
 };
 
-// Qibla: bearing from the Aladhan API; city name from a free keyless reverse-geocoder.
+// Qibla: great-circle bearing to the Kaaba (21.4225 N, 39.8262 E), computed on the device. No request is made.
 export const qiblaService = {
   async bearing(lat: number, lon: number): Promise<number> {
-    try {
-      const res = await fetch(`https://api.aladhan.com/v1/qibla/${lat}/${lon}`, { signal: AbortSignal.timeout(8000) });
-      const json = await res.json();
-      if (!res.ok || json.code !== 200) throw new Error("qibla");
-      return json.data.direction as number;
-    } catch {
-      // offline: standard great-circle bearing to the Kaaba (21.4225 N, 39.8262 E)
-      const r = Math.PI / 180, dl = (39.8262 - lon) * r, f1 = lat * r, f2 = 21.4225 * r;
-      return ((Math.atan2(Math.sin(dl), Math.cos(f1) * Math.tan(f2) - Math.sin(f1) * Math.cos(dl)) / r) + 360) % 360;
-    }
-  },
-  async city(lat: number, lon: number, lang: string): Promise<string | null> {
-    try {
-      const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat.toFixed(2)}&longitude=${lon.toFixed(2)}&localityLanguage=${lang}`);
-      const j = await res.json();
-      return [j.city || j.locality, j.countryName].filter(Boolean).join("، ") || null;
-    } catch { return null; }
+    const r = Math.PI / 180, dl = (39.8262 - lon) * r, f1 = lat * r, f2 = 21.4225 * r;
+    return ((Math.atan2(Math.sin(dl), Math.cos(f1) * Math.tan(f2) - Math.sin(f1) * Math.cos(dl)) / r) + 360) % 360;
   },
 };
