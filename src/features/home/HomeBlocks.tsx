@@ -8,6 +8,9 @@ import { ayahService, quranService, lastRead } from "../quran/quranService";
 import { FIVE, dateKey, prayerLog, togglePrayed, type Five } from "../prayer/log";
 import { hadj, hijri } from "../more/lib/hijri";
 import { duaOfToday } from "../more/lib/duas";
+import { IconShare } from "../../shared/components/Icons";
+import { shareAyahCard, shareWithTranslation, type CardInput } from "../quran/shareCard";
+import { settings } from "../settings/settings";
 import { khatma, planToday, portion, pagesOf, posOf, streaks } from "../more/lib/khatma";
 import { useFavorites } from "../quran/favorites";
 import CityPicker from "../prayer/CityPicker";
@@ -107,19 +110,42 @@ export function WeekCard() {
   );
 }
 
+/** Small share icon pinned to a card corner. Shares the text as a designed image; the image text is the API text as-is. */
+export function ShareCorner({ input }: { input: () => Promise<CardInput> }) {
+  const { L } = useL();
+  const [busy, setBusy] = useState(false); const [msg, setMsg] = useState("");
+  return (
+    <>
+      <button disabled={busy} aria-label={L("مشاركة", "Share")} title={L("مشاركة كصورة", "Share as image")} onClick={async () => { setBusy(true); try { const r = await shareAyahCard(await input()); setMsg(r === "downloaded" ? L("تم تنزيل الصورة", "Image downloaded") : ""); } catch { setMsg(L("تعذّر عمل الصورة، حاول تاني", "Could not make the image")); } setBusy(false); setTimeout(() => setMsg(""), 2500); }}
+        className="absolute left-2 top-2 grid size-9 place-items-center rounded-full border border-gold/40 bg-white/80 text-brown shadow-sm disabled:opacity-50">
+        <IconShare className="size-4" />
+      </button>
+      {msg && <p role="status" className="text-xs text-muted">{msg}</p>}
+    </>
+  );
+}
+
+/** The translation of an ayah for its share card, when the setting is on and a translation is chosen. */
+export async function cardTranslation(global: number): Promise<CardInput["translation"]> {
+  const tid = settings.get().translation;
+  if (!tid || !shareWithTranslation.get()) return null;
+  try { return { text: (await ayahService.getAyahIn(global, tid.id)).text, dir: tid.dir === "rtl" ? "rtl" as const : "ltr" as const }; } catch { return null; }
+}
+
 /** One supplication from the Quran a day. Only the reference is chosen here, the text comes from the API. */
 export function DuaCard() {
   const { L, nf } = useL();
   const [s, a] = duaOfToday();
   const [state, retry] = useAsync(() => ayahService.getAyahRef(s, a), []);
   return (
-    <section className="card mx-4 mt-3 p-4 text-center" style={{ borderColor: "color-mix(in srgb, var(--gold) 60%, transparent)" }}>
+    <section className="card relative mx-4 mt-3 p-4 text-center" style={{ borderColor: "color-mix(in srgb, var(--gold) 60%, transparent)" }}>
       <h2 className="mb-2 text-sm font-bold text-brown">{L("دعاء اليوم", "Dua of the day")}</h2>
       <AsyncView state={state} retry={retry}>
         {(x) => (
           <>
             <p lang="ar" dir="rtl" className="quran-text text-[22px] leading-[2.1] text-ink">{x.text}</p>
             <p className="mt-1 text-xs text-muted">{L("من القرآن", "From the Quran")} · {x.surah.name} · {nf(x.numberInSurah)}</p>
+            <ShareCorner input={async () => ({ text: x.text, surahName: x.surah.name, ayah: x.numberInSurah, translation: await cardTranslation(x.number) })} />
             <Link to="/more/duas" className="mt-1 inline-flex min-h-11 items-center px-2 text-xs font-semibold text-brown underline">{L("كل الأدعية", "All supplications")}</Link>
           </>
         )}
@@ -170,9 +196,12 @@ export function KhatmaCard() {
         <span className="rounded-full border border-gold/50 bg-beige px-3 py-0.5 text-xs font-bold text-[#7a5a1e]">{L(`${nf(cur)} أيام ورا بعض`, `${cur}-day streak`)}</span>
         <span className="text-xs text-muted">{L(`خلصت ${nf(plan.done.length)} يوم من ${nf(plan.days)}`, `${plan.done.length} of ${plan.days} days done`)}</span>
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <Link to={go} className="grid min-h-11 place-items-center rounded-full bg-brown px-3 text-sm font-bold text-white">{inside && lr ? L(`كمّل من ${name(lr.surah)} ${nf(lr.ayah)}`, `Continue · ${name(lr.surah)} ${lr.ayah}`) : L("افتح ورد اليوم", "Open today's reading")}</Link>
-        <button type="button" onClick={() => khatma.set({ ...plan, done: done ? plan.done.filter((x) => x !== di) : [...plan.done, di] })} className="min-h-11 rounded-full border-[1.5px] border-brown text-sm font-bold text-brown">{done ? L("تراجع", "Undo") : L("خلّصت اليوم", "Done today")}</button>
+      <div className="mt-3 grid grid-cols-[3fr_2fr] gap-2">
+        <Link to={go} className="flex min-h-12 flex-col items-center justify-center rounded-full bg-brown px-3 py-1.5 text-white">
+          <span className="text-sm font-bold leading-5">{inside && lr ? L("كمّل القراءة", "Continue reading") : L("افتح ورد اليوم", "Open today's reading")}</span>
+          {inside && lr && <span className="max-w-full truncate text-[11px] leading-4 opacity-80">{name(lr.surah)} · {L("آية", "ayah")} {nf(lr.ayah)}</span>}
+        </Link>
+        <button type="button" onClick={() => khatma.set({ ...plan, done: done ? plan.done.filter((x) => x !== di) : [...plan.done, di] })} className="min-h-12 rounded-full border-[1.5px] border-brown px-2 text-sm font-bold text-brown">{done ? L("تراجع", "Undo") : L("خلّصت اليوم", "Done today")}</button>
       </div>
     </div>
   );
