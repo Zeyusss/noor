@@ -1,4 +1,5 @@
 import BackButton from "../../shared/components/BackButton";
+import { makeStore } from "../../shared/lib/store";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useLocation, Navigate } from "react-router-dom";
 import { quranService, lastRead, type Ayah } from "./quranService";
@@ -46,6 +47,8 @@ const Gear = () => (
 );
 
 
+const mushafMode = makeStore<boolean>("qk.mushaf", false);
+
 export default function Surah() {
   const { id } = useParams();
   const n = Number(id);
@@ -59,7 +62,7 @@ function Reader({ n }: { n: number }) {
   const { translation, fontStep } = useSettings();
   const [state, retry] = useAsync(() => load(n, translation?.id ?? null), [n, translation?.id]);
   const tj = tajweedOn.use();
-  const [mushaf, setMushaf] = useState(false); // always opens in normal mode
+  const mushaf = mushafMode.use(); // remembers the last chosen reading mode (normal / mushaf)
   // colours are optional: the plain text always shows, and this only adds the markers when they arrive
   const [tjState, tjRetry] = useAsync(() => (tj ? Promise.all([quranService.getTajweed(n), quranService.getTajweed(1)]) : Promise.resolve(null)), [n, tj]);
   const tjData = tjState.status === "ready" ? tjState.data : null;
@@ -146,7 +149,7 @@ function Reader({ n }: { n: number }) {
         {ready && <p className="mt-2 text-xs text-muted">{info}</p>}
         {ready && (() => {
           const mode = memo ? "memo" : mushaf ? "mushaf" : "normal";
-          const pick = (m: string) => { if (m === mode) return; if (memo) setHide(false); setMemo(m === "memo"); setMushaf(m === "mushaf"); setShownAyah(null); };
+          const pick = (m: string) => { if (m === mode) return; if (memo) setHide(false); setMemo(m === "memo"); mushafMode.set(m === "mushaf"); setShownAyah(null); };
           const opts: [string, string][] = [["normal", lang === "ar" ? "عادي" : "Normal"], ["mushaf", lang === "ar" ? "مصحف" : "Mushaf"], ["memo", lang === "ar" ? "حفظ" : "Memorize"]];
           return (
             <div role="radiogroup" aria-label={lang === "ar" ? "وضع القراءة" : "Reading mode"} className="mx-auto mt-3 flex max-w-xs gap-1 rounded-full border border-gold/40 bg-beige p-1">
