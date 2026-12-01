@@ -48,6 +48,7 @@ export default function Sources() {
           <h2 className="mb-2 font-bold text-brown">{L("خطوط: نص الترخيص", "Fonts: licence text")}</h2>
           <p className="text-sm leading-7 text-ink" dir="ltr">SIL OPEN FONT LICENSE Version 1.1. Cairo, Amiri Quran and Noto Kufi Arabic are licensed under this licence. Full text: <a href="https://openfontlicense.org/open-font-license-official-text/" target="_blank" rel="noopener noreferrer" className="text-brown underline">openfontlicense.org</a></p>
         </section>
+        <p dir="ltr" className="pb-2 pt-1 text-center text-[11px] text-muted">Designed &amp; Developed by Zeyad Mohamed</p>
       </div>
     </SubPage>
   );
