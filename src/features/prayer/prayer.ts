@@ -19,7 +19,7 @@ export interface Loc { lat: number; lon: number; city?: string | null; tz?: stri
 interface Store { loc: Loc | null; method: number; school: 0 | 1; adj: -1 | 0 | 1; days: Record<string, Day> } // days keyed "lat,lon,method,DD-MM-YYYY"
 
 const KEY = "qk.prayer";
-const defaultMethod = () => {
+export const defaultMethod = () => {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   return tz === "Africa/Cairo" ? 5 : tz.startsWith("Asia/Riyadh") || tz === "Asia/Qatar" || tz === "Asia/Kuwait" ? 4 : tz === "Europe/Istanbul" ? 13 : tz.startsWith("America/") ? 2 : 3;
 };
