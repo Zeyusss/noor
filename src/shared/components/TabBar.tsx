@@ -8,7 +8,7 @@ const tabs: { to: string; label: Key; icon: string; end?: boolean }[] = [
   { to: "/", label: "tabHome", icon: "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z", end: true },
   { to: "/prayer", label: "tabPrayer", icon: "M12 3v2M5 21V11a7 7 0 0 1 14 0v10M3 21h18M9 21v-5a3 3 0 0 1 6 0v5" },
   { to: "/quran", label: "tabQuran", icon: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13M9 7h6" },
-  { to: "/khatma", label: "tabKhatma", icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l2.7 2.7L16.5 9" },
+  { to: "/khatma", label: "tabKhatma", icon: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4" },
   { to: "/more", label: "tabMore", icon: "M5 12h.01M12 12h.01M19 12h.01M5 5h.01M12 5h.01M19 5h.01M5 19h.01M12 19h.01M19 19h.01" },
 ];
 
