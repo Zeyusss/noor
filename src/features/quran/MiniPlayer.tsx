@@ -41,12 +41,12 @@ export default function MiniPlayer() {
         </div>
       )}
       <div className="text-center">
-        <p className="kufi truncate text-lg text-ink">{p.surah.name}</p>
-        <p className="mt-0.5 truncate text-xs text-muted">{p.error ? t("audioError") : sub}</p>
+        <p className="kufi text-lg text-ink">{p.surah.name}</p>
+        <p className="mt-0.5 text-xs text-muted">{p.error ? t("audioError") : sub}</p>
       </div>
-      <div className="mt-3 flex items-center justify-between gap-2">
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
         <button onClick={nextRate} aria-label={ar ? "سرعة التشغيل" : "Playback speed"} dir="ltr" className={`${pill} border-gold/40 bg-beige text-brown`}>{rateLabel}</button>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <button onClick={p.prev} aria-label={t("prevAyah")} className="grid size-12 place-items-center rounded-full bg-beige text-brown active:scale-95">{lang === "ar" ? <IconNext /> : <IconPrev />}</button>
           <button onClick={p.toggle} aria-label={p.playing ? t("pause") : t("play")} className="grid size-16 place-items-center rounded-full bg-brown text-white shadow-card ring-4 ring-gold/30 active:scale-95">
             {p.playing ? <IconPause /> : <IconPlay />}
