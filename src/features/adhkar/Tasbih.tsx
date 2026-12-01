@@ -27,7 +27,7 @@ export default function Tasbih() {
             <circle cx="135" cy="135" r={R} fill="none" stroke="var(--gold)" strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - s.c / target)} style={{ transition: "stroke-dashoffset .15s" }} />
           </svg>
           <span className="relative">
-            <b className="counter-num block text-6xl text-brown" dir="ltr">{s.c}</b>
+            <b className="counter-num block text-6xl text-brown" dir="ltr">{nf(s.c)}</b>
             <span className="text-sm text-muted">{L(`من ${nf(target)}`, `of ${nf(target)}`)}</span>
           </span>
         </button>
