@@ -2,8 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { quranService, type Ayah, type SurahContent } from "./quranService";
 import { settings, useSettings } from "../settings/settings";
 import { Capacitor } from "@capacitor/core";
-import { syncPlayback } from "../widget/widget";
 import { offline, fullUrl } from "../downloads/offline";
+import { surahArtwork } from "../../shared/lib/artwork";
 
 interface PlayerState {
   surah: SurahContent | null; index: number; playing: boolean; loading: boolean; error: boolean;
@@ -111,12 +111,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const next = useCallback(() => {
     const { surah, index } = ref.current; if (!surah) return;
-    if (ref.current.full) { if (surah.number < 114) playFull(surah.number + 1); return; }
+    if (ref.current.full) {
+      // shuffle moves between surahs only, never between ayahs
+      if (ref.current.shuffle) { let r = surah.number; while (r === surah.number) r = 1 + Math.floor(Math.random() * 114); playFull(r); }
+      else if (surah.number < 114) playFull(surah.number + 1);
+      return;
+    }
     const l = loopRef.current;
     if (l && surah.number === l.surah) { setLoopBoth({ ...l, eachDone: 1 }); start(surah, index < l.to ? index + 1 : l.from, true); return; }
     if (sleepRef.current?.kind === "end" && index >= surah.ayahs.length - 1) { setSleep(null); el.current.pause(); return; }
     if (index < surah.ayahs.length - 1) start(surah, index + 1, true);
-    else if (ref.current.shuffle) playSurah(1 + Math.floor(Math.random() * 114));
     else if (ref.current.repeat) start(surah, 0, true);
     else { patch({ playing: false }); }
   }, [start, playSurah, playFull]);
@@ -157,7 +161,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           const n = ref.current.surah?.number ?? 1;
           if (sleepRef.current?.kind === "end") { setSleep(null); a.pause(); patch({ playing: false }); }
           else if (ref.current.repeat) { a.currentTime = 0; a.play().catch(() => {}); }
-          else if (ref.current.shuffle) playFull(1 + Math.floor(Math.random() * 114));
+          else if (ref.current.shuffle) next();
           else { patch({ playing: false }); void n; }
           return;
         }
@@ -222,7 +226,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     const M = sessionRef.current?.M; if (!M || !s.surah) return;
-    M.setMetadata({ title: s.full ? s.surah.name : `${s.surah.name} · آية ${s.index + 1}`, artist: s.surah.edition.name || s.surah.edition.englishName, album: "نور" }).catch(() => {});
+    const meta = { title: s.full ? s.surah.name : `${s.surah.name} · آية ${s.index + 1}`, artist: s.surah.edition.name || s.surah.edition.englishName, album: "نور" };
+    M.setMetadata(meta).catch(() => {});
+    // the cover is drawn on the phone (surah name on the Noor star); it is added a moment later so the controls never wait for it
+    let dead = false;
+    surahArtwork(s.surah.name).then((src) => { if (!dead && src) M.setMetadata({ ...meta, artwork: [{ src, sizes: "512x512", type: "image/png" }] }).catch(() => {}); });
+    return () => { dead = true; };
   }, [s.surah, s.index, s.full]);
   useEffect(() => {
     const M = sessionRef.current?.M; if (!M || !s.surah) return;
@@ -233,11 +242,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     M.setPositionState({ duration: s.duration, position: Math.min(el.current.currentTime, s.duration), playbackRate: rateRef.current }).catch(() => {});
   }, [s.duration, s.playing, s.index, s.surah]);
 
-  // the home-screen widget shows the controls while something is playing
-  useEffect(() => {
-    if (!Capacitor.isNativePlatform()) return;
-    syncPlayback({ active: !!s.surah && (s.playing || s.time > 0), playing: s.playing, title: s.surah ? (s.full ? s.surah.name : `${s.surah.name} · ${s.index + 1}`) : "", artist: s.surah?.edition.name ?? "" });
-  }, [s.surah, s.index, s.playing, s.full]);
   const nextRef = useRef(next); nextRef.current = next;
   const prevRef = useRef(prev); prevRef.current = prev;
   const startLoop = useCallback(async (n: number, from: number, to: number, each: number, rounds: number) => {
