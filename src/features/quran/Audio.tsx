@@ -9,6 +9,7 @@ import { favorites, useFavorites } from "./favorites";
 import { useI18n } from "../../shared/i18n/index";
 import { ReciterPicker } from "./EditionPickers";
 import { useSettings } from "../settings/settings";
+import { ayahCount } from "../../shared/lib/plural";
 
 export default function Audio() {
   const { t, lang } = useI18n();
@@ -53,7 +54,7 @@ export default function Audio() {
                   <OrnamentNumber n={s.number} size={40} />
                   <span className="flex-1">
                     <span className="block font-bold text-ink">{lang === "ar" ? s.name : s.englishName}</span>
-                    <span className="block text-xs text-muted">{s.numberOfAyahs} {t("ayat")}</span>
+                    <span className="block text-xs text-muted">{ayahCount(s.numberOfAyahs, lang)}</span>
                   </span>
                   <button aria-label={on ? t("removeFav") : t("addFav")} aria-pressed={on} className="grid size-11 place-items-center text-gold"
                     onClick={() => favorites.toggleSurah("audio", { surah: s.number, name: s.name, count: s.numberOfAyahs })}><IconBookmarkFill className="size-5" on={on} /></button>
