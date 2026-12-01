@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-j41lBJI5N7YoSwsUrsJmk19dmYCoP8YSnvuJB493hZU=' 'sha256-nQXxuPpb0DGNlWviLh+Y30R4R/w4K63GyVYbE9eczWE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: https://cdn.islamic.network; connect-src 'self' https://api.alquran.cloud https://geocoding-api.open-meteo.com https://cdn.islamic.network; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HYwy+EWRf0pPb/8o12X60nI54o/0C7Ux5CpMgrtnLso=' 'sha256-j41lBJI5N7YoSwsUrsJmk19dmYCoP8YSnvuJB493hZU=' 'sha256-nQXxuPpb0DGNlWviLh+Y30R4R/w4K63GyVYbE9eczWE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: https://cdn.islamic.network; connect-src 'self' https://api.alquran.cloud https://geocoding-api.open-meteo.com https://cdn.islamic.network; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#C79A4B" />
     <link rel="apple-touch-icon" href="/4-apple-touch-icon.png" />
@@ -63,8 +63,11 @@
       <svg viewBox="56 24 400 388" width="92" height="89" aria-hidden="true"><path d="M96 250C96 410 416 410 416 250" fill="none" stroke="#4c3423" stroke-width="62" stroke-linecap="round"/><path d="M322.0 164.0L376.0 150.0L322.0 136.0ZM292.8 206.6L340.9 234.9L312.6 186.8ZM242.0 216.0L256.0 270.0L270.0 216.0ZM199.4 186.8L171.1 234.9L219.2 206.6ZM190.0 136.0L136.0 150.0L190.0 164.0ZM219.2 93.4L171.1 65.1L199.4 113.2ZM270.0 84.0L256.0 30.0L242.0 84.0ZM312.6 113.2L340.9 65.1L292.8 93.4Z" fill="#c79a4b"/><circle cx="256" cy="150" r="46" fill="#c79a4b"/></svg>
       <b>نور</b>
       <span class="beta">Beta</span>
-      <span class="credit">Designed &amp; Developed by Zeyad Mohamed</span>
+      <span class="credit">© <span id="yr">2026</span> Zeyad Mohamed. All rights reserved.</span>
     </div></div>
+    <script>
+      var y = document.getElementById("yr"); if (y) y.textContent = String(new Date().getFullYear());
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
