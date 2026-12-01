@@ -6,9 +6,10 @@ import { useI18n } from "../../shared/i18n/index";
 export default function MiniPlayer() {
   const p = usePlayer(); const { t, lang } = useI18n();
   const [menu, setMenu] = useState(false);
+  const [open, setOpen] = useState(false);
   const [, tick] = useState(0);
   useEffect(() => { if (p.sleep?.kind !== "min") return; const id = setInterval(() => tick((n) => n + 1), 20000); return () => clearInterval(id); }, [p.sleep]);
-  if (!p.surah) return null;
+  if (!p.surah || !(p.playing || p.loading || p.error || p.time > 0 || p.index > 0)) return null;
   const reciter = lang === "ar" ? p.surah.edition.name : p.surah.edition.englishName;
   const ar = lang === "ar";
   const nf = (n: number) => (ar ? String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) : String(n));
@@ -26,13 +27,16 @@ export default function MiniPlayer() {
   const Moon = () => (<svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z" /></svg>);
   const pill = "inline-flex min-h-11 min-w-16 items-center justify-center gap-1.5 rounded-full border px-3 text-sm font-bold";
   return (
-    <div className="sticky bottom-0 z-20 mt-auto rounded-t-3xl border-t border-gold/40 bg-card px-5 pb-[max(env(safe-area-inset-bottom),12px)] pt-3 shadow-[0_-10px_28px_rgba(80,52,20,0.14)]" role="region" aria-label="player">
-      <div className="relative mb-3 h-1.5 rounded-full bg-gold/20" aria-hidden>
-        <div className="h-full rounded-full bg-gradient-to-l from-gold to-gold-dark transition-[width]" style={{ width: `${pct}%` }} />
-        <span className="absolute top-1/2 size-3.5 -translate-y-1/2 rounded-full border-2 border-card bg-gold-dark shadow" style={{ insetInlineStart: `calc(${pct}% - 7px)` }} />
-      </div>
-      {menu && (
-        <div className="mb-3 flex flex-wrap justify-center gap-2" role="group" aria-label={ar ? "مؤقت النوم" : "Sleep timer"}>
+    <div className="sticky bottom-0 z-20 mt-auto border-t border-gold/40 bg-card pb-[max(env(safe-area-inset-bottom),6px)] shadow-[0_-6px_18px_rgba(80,52,20,0.12)]" role="region" aria-label="player">
+      <div className="h-1 bg-gold/20" aria-hidden><div className="h-full bg-gold-dark transition-[width]" style={{ width: `${pct}%` }} /></div>
+      {open && (
+        <div className="flex flex-wrap items-center justify-center gap-2 px-4 pt-2">
+          <button onClick={nextRate} aria-label={ar ? "سرعة التشغيل" : "Playback speed"} dir="ltr" className={`${pill} border-gold/40 bg-beige text-brown`}>{rateLabel}</button>
+          <button onClick={() => setMenu((v) => !v)} aria-expanded={menu} aria-label={ar ? "مؤقت النوم" : "Sleep timer"} className={`${pill} ${p.sleep ? "border-brown bg-brown text-white" : "border-gold/40 bg-beige text-brown"}`}><Moon />{sleepLabel}</button>
+        </div>
+      )}
+      {open && menu && (
+        <div className="flex flex-wrap justify-center gap-2 px-4 pt-2" role="group" aria-label={ar ? "مؤقت النوم" : "Sleep timer"}>
           {opts.map(([label, v]) => {
             const on = v === 0 ? !p.sleep : v === "end" ? p.sleep?.kind === "end" : false;
             return <button key={label} onClick={() => choose(v)} aria-pressed={on}
@@ -40,20 +44,16 @@ export default function MiniPlayer() {
           })}
         </div>
       )}
-      <div className="text-center">
-        <p className="kufi text-lg text-ink">{p.surah.name}</p>
-        <p className="mt-0.5 text-xs text-muted">{p.error ? t("audioError") : sub}</p>
-      </div>
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
-        <button onClick={nextRate} aria-label={ar ? "سرعة التشغيل" : "Playback speed"} dir="ltr" className={`${pill} border-gold/40 bg-beige text-brown`}>{rateLabel}</button>
-        <div className="flex items-center gap-3">
-          <button onClick={p.prev} aria-label={t("prevAyah")} className="grid size-12 place-items-center rounded-full bg-beige text-brown active:scale-95">{lang === "ar" ? <IconNext /> : <IconPrev />}</button>
-          <button onClick={p.toggle} aria-label={p.playing ? t("pause") : t("play")} className="grid size-16 place-items-center rounded-full bg-brown text-white shadow-card ring-4 ring-gold/30 active:scale-95">
-            {p.playing ? <IconPause /> : <IconPlay />}
-          </button>
-          <button onClick={p.next} aria-label={t("nextAyah")} className="grid size-12 place-items-center rounded-full bg-beige text-brown active:scale-95">{lang === "ar" ? <IconPrev /> : <IconNext />}</button>
-        </div>
-        <button onClick={() => setMenu((v) => !v)} aria-expanded={menu} aria-label={ar ? "مؤقت النوم" : "Sleep timer"} className={`${pill} ${p.sleep ? "border-brown bg-brown text-white" : "border-gold/40 bg-beige text-brown"}`}><Moon />{sleepLabel}</button>
+      <div className="flex items-center gap-1.5 px-3 py-1.5">
+        <button onClick={p.toggle} aria-label={p.playing ? t("pause") : t("play")} className="grid size-11 shrink-0 place-items-center rounded-full bg-brown text-white active:scale-95">
+          {p.playing ? <IconPause /> : <IconPlay />}
+        </button>
+        <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="min-w-0 flex-1 px-1 text-start">
+          <span className="kufi block text-[15px] leading-5 text-ink">{p.surah.name}</span>
+          <span className="block truncate text-[11px] leading-4 text-muted">{p.error ? t("audioError") : sub}</span>
+        </button>
+        <button onClick={p.prev} aria-label={t("prevAyah")} className="grid size-11 shrink-0 place-items-center rounded-full text-brown active:scale-95">{lang === "ar" ? <IconNext /> : <IconPrev />}</button>
+        <button onClick={p.next} aria-label={t("nextAyah")} className="grid size-11 shrink-0 place-items-center rounded-full text-brown active:scale-95">{lang === "ar" ? <IconPrev /> : <IconNext />}</button>
       </div>
     </div>
   );
