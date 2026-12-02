@@ -1,4 +1,4 @@
-// All Quran text and surah names come from the public API. Nothing is written here by hand.
+// All Quran text and surah names come from the bundled data (copied by script from the public API); only editions that are not bundled use the network. Nothing is written here by hand.
 import { idb } from "../../shared/lib/idb";
 import { bundledAyah, bundledSearch, bundledSurah, bundledSurahs } from "./bundled";
 const BASE = "https://api.alquran.cloud/v1";

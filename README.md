@@ -3,8 +3,9 @@
 A free, ad-free Quran and prayer-times web app (PWA). Arabic first, English available. No account, no tracking.
 
 - Live: https://zeyusss.github.io/noor/
-- Quran text, translations, audio and surah data: [Al Quran Cloud](https://alquran.cloud/api) (api.alquran.cloud, cdn.islamic.network). Names of Allah: [AlAdhan](https://aladhan.com). Prayer times are calculated on the device with the `adhan` library (calculation method ids follow AlAdhan's numbering).
-- Stack: Vite, React, TypeScript, Tailwind CSS v4, vite-plugin-pwa. Base path `/noor/`.
+- Quran text: the Tanzil Quran Text (<https://tanzil.net>, CC BY 3.0, verbatim), bundled inside the app together with Tafsir al-Muyassar, the Saheeh International translation and the tajweed markers, so reading works offline. The bundled data was copied by script from [Al Quran Cloud](https://alquran.cloud/api). Other translations and the reciter lists load from api.alquran.cloud only when you use them. Recitation audio comes from cdn.islamic.network.
+- Prayer times and qibla are calculated on the device with the `adhan` library (calculation method ids follow AlAdhan's numbering). The 99 names are bundled.
+- Stack: Vite, React, TypeScript, Tailwind CSS v4, vite-plugin-pwa. Base path `/noor/`. The Android app uses Capacitor 8.
 
 ## Develop
 
@@ -18,22 +19,19 @@ npm run build
 
 ## Android build (APK)
 
-The Android project (Capacitor 8, package id `io.github.zeyusss.nur`) is kept outside this repo, next to the web app. The steps:
+The Android project is generated inside this repo, in `android-app/` (Capacitor 8, package id `io.github.zeyusss.nur`). Only its source is committed: `customize.py` applies the app settings (version, permissions, adhan service and receivers, icons, signing) and `native-src/` holds the native adhan code. The generated `android/` folder is not committed.
+
+Needs: Node 22, JDK 21, the Android SDK (platform 36) and Python 3 with Pillow.
 
 ```
-# 1. build the web app for Capacitor (output goes to the Android project's www folder)
-CAP=1 npx vite build --outDir /path/to/noor-android/www --emptyOutDir
-
-# 2. in the Android project: copy the web build into the native project, then apply the app settings
-npx cap sync android
-python3 customize.py        # sets version, permissions, adhan service and receivers
-
-# 3. build the APK
-cd android && ./gradlew assembleRelease
-# result: android/app/build/outputs/apk/release/app-release.apk
+bash android-app/build.sh debug     # debug APK, signed with the standard Android debug key
+bash android-app/build.sh           # release APK, signed only if a key is given (see below)
+# result: android-app/android/app/build/outputs/apk/<debug|release>/
 ```
 
-Signing: test builds are signed with one fixed key, so a new build installs over the old one. The keystore and its passwords live in `android/keystore.properties` inside the Android project, outside this repo. They are never committed. The Google Play key is separate and is not stored here.
+The version comes from `package.json` (versionCode = major*10000 + minor*100 + patch).
+
+Signing: a release is signed with a key from `android/keystore.properties` (local builds) or from the environment variables `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` (GitHub Secrets, used by `.github/workflows/android-release.yml`). The keystore and its passwords are never committed to this repo. The Google Play key is separate and is not stored here.
 
 Pushing to `main` deploys to GitHub Pages through the workflow in `.github/workflows`.
 

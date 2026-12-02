@@ -51,7 +51,7 @@ export function NextPrayerHero() {
       <div className="hero" role="status">
         <span className="block text-xs opacity-80">{L("الصلاة القادمة", "Next prayer")} · {cityLabel(s.loc, lang)}</span>
         {net === "failed"
-          ? (<><span className="mt-1 block text-base font-bold">{L("تعذّر تحميل المواقيت. يلزم الاتصال بالإنترنت أول مرة.", "Could not load prayer times. Internet is needed the first time.")}</span>
+          ? (<><span className="mt-1 block text-base font-bold">{L("تعذّر حساب المواقيت. أعد المحاولة.", "Could not calculate the prayer times. Try again.")}</span>
               <button onClick={() => setAttempt((n) => n + 1)} className="mt-3 min-h-11 rounded-full bg-white/15 px-5 py-1.5 text-sm">{L("إعادة المحاولة", "Retry")}</button></>)
           : <span className="mt-1 block text-base">{L("جارٍ تحميل المواقيت...", "Loading prayer times...")}</span>}
       </div>
@@ -137,7 +137,7 @@ export async function cardTranslation(global: number): Promise<CardInput["transl
   try { return { text: (await ayahService.getAyahIn(global, tid.id)).text, dir: tid.dir === "rtl" ? "rtl" as const : "ltr" as const }; } catch { return null; }
 }
 
-/** One supplication from the Quran a day. Only the reference is chosen here, the text comes from the API. */
+/** One supplication from the Quran a day. Only the reference is chosen here, the text comes from the bundled Quran data. */
 export function DuaCard() {
   const { L, nf } = useL();
   const [s, a] = duaOfToday();

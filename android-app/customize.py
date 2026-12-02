@@ -3,7 +3,7 @@
 # Signing: android/keystore.properties (local builds) or the env vars KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD (CI). No key or password is stored in the repo.
 import os, math, glob, re, shutil
 from PIL import Image, ImageDraw
-A = "android/app/src/main"; PUB = "../public"
+A = "android/app/src/main"
 os.makedirs(f"{A}/res/raw", exist_ok=True)
 # adhan sounds now live in the web assets (public/adhan) and are played by the native NoorAdhan service; no res/raw files
 for f in glob.glob(f"{A}/res/raw/*"): os.remove(f)
@@ -51,7 +51,7 @@ shutil.copy("stat-noor.xml", f"{A}/res/drawable/ic_stat_noor.xml")
 # the media (Quran playback) notification of the media-session plugin uses this name for its small icon: give it the Noor star
 shutil.copy(f"{A}/res/drawable/ic_stat_noor.xml", f"{A}/res/drawable/ic_baseline_volume_up_24.xml")
 # launcher icons from the web app's own icons
-mask = Image.open(f"{PUB}/icon-maskable-512.png").convert("RGBA"); full = Image.open("mark-512.png").convert("RGBA")
+mask = Image.open("mask-512.png").convert("RGBA"); full = Image.open("mark-512.png").convert("RGBA")
 sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 for d, px in sizes.items():
     base = Image.new("RGBA", (512, 512), (247, 240, 227, 255)); base.alpha_composite(full)

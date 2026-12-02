@@ -87,7 +87,7 @@ export default defineConfig({
         ],
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"], // fonts included, so the Quran script looks the same offline
         // Flat build output lists these twice (glob and includeAssets/manifest), which breaks the precache install. Keep the revisioned copy only.
-        globIgnores: ["**/*latin-ext*", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "1-icon-192.png", "2-icon-512.png", "3-icon-maskable-512.png", "4-apple-touch-icon.png", "icon.svg"],
+        globIgnores: ["**/*latin-ext*", "1-icon-192.png", "2-icon-512.png", "3-icon-maskable-512.png", "4-apple-touch-icon.png", "icon.svg"],
         runtimeCaching: [
           {
             // Downloaded surah audio. Files are put here by the Downloads screen; the cache is only read, never filled, by playback.
