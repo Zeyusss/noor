@@ -17,6 +17,7 @@ import { TranslationPicker, ReciterPicker } from "./EditionPickers";
 import { shareAyahCard, shareWithTranslation } from "./shareCard";
 import { TajweedText, TajweedLegend, tajweedOn } from "./tajweed";
 import { useSettings, settings, FONT_STEPS } from "../settings/settings";
+import { keepAwakeOn, useWakeLock } from "../../shared/hooks/useWakeLock";
 import { ayahCount } from "../../shared/lib/plural";
 
 // The translation is optional: if it cannot be loaded (for example offline and not downloaded), the Arabic still opens.
@@ -60,6 +61,7 @@ function Reader({ n }: { n: number }) {
   const { t, lang } = useI18n();
   const { hash } = useLocation();
   const { translation, fontStep } = useSettings();
+  useWakeLock(keepAwakeOn.use());
   const [state, retry] = useAsync(() => load(n, translation?.id ?? null), [n, translation?.id]);
   const tj = tajweedOn.use();
   const mushaf = mushafMode.use(); // remembers the last chosen reading mode (normal / mushaf)
