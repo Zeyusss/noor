@@ -1,0 +1,79 @@
+// Builds the list of upcoming phone alerts (adhan, pre-prayer reminder, Friday Al-Kahf). Pure functions: no Capacitor, no storage,
+// so they can be tested. native.ts hands the result to the Android alarm code.
+import type { Five } from "./log";
+import { FIVE } from "./log";
+import { prayerInstants, type Loc, type Tune } from "./prayer";
+
+export interface Item { id: number; at: number; sound: string; title: string; body: string; kind?: "adhan" | "remind" | "kahf" }
+export type AlertSound = "muezzin1" | "muezzin2" | "muezzin3" | "haram" | "chime" | "system";
+export const LEADS = [0, 5, 10, 15, 30] as const;
+export interface NativePrefs { on: boolean; per: Record<Five, boolean>; sound: AlertSound; fajr: boolean; alarm: boolean; remind: number; kahf: boolean; kahfTime: string }
+export const DEFAULTS: NativePrefs = { on: false, per: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }, sound: "muezzin1", fajr: true, alarm: true, remind: 0, kahf: false, kahfTime: "09:00" };
+/** Saved choices with defaults filled in. Earlier test builds saved "adhan" and "adhan2" as the sound name. */
+export const normPrefs = (p: Omit<Partial<NativePrefs>, "sound"> & { sound?: string }): NativePrefs => {
+  const legacy = p.sound === "adhan" || p.sound === "adhan2" ? "muezzin1" : p.sound;
+  const ok = ["muezzin1", "muezzin2", "muezzin3", "haram", "chime", "system"].includes(legacy ?? "");
+  return { on: !!p.on, per: { ...DEFAULTS.per, ...(p.per ?? {}) }, sound: (ok ? legacy : "muezzin1") as AlertSound, fajr: p.fajr ?? true, alarm: p.alarm ?? true,
+    remind: (LEADS as readonly number[]).includes(p.remind as number) ? (p.remind as number) : 0, kahf: !!p.kahf,
+    kahfTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(p.kahfTime ?? "") ? (p.kahfTime as string) : "09:00" };
+};
+export const isAdhanVoice = (s: AlertSound) => s === "muezzin1" || s === "muezzin2" || s === "muezzin3" || s === "haram";
+
+export const DAYS = 60; // scheduled ahead each time the app opens; the phone keeps them after a restart. The native part warns when under 7 days are left.
+const NAMES: Record<Five, [string, string]> = { Fajr: ["الفجر", "Fajr"], Dhuhr: ["الظهر", "Dhuhr"], Asr: ["العصر", "Asr"], Maghrib: ["المغرب", "Maghrib"], Isha: ["العشاء", "Isha"] };
+const pad = (n: number) => String(n).padStart(2, "0");
+export const idFor = (d: Date, i: number) => Number(`${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`) * 10 + i;
+
+export function text(name: Five | null, city: string, at: Date, l: number) {
+  const time = at.toLocaleTimeString(l ? "en" : "ar-EG", { hour: "numeric", minute: "2-digit" });
+  const place = [city, time].filter(Boolean).join(" · ");
+  return l
+    ? { title: name ? `It is now time for the ${NAMES[name][1]} adhan` : "Noor adhan test", body: `${place} · May Allah accept from you` }
+    : { title: name ? `حان الآن موعد أذان ${NAMES[name][0]}` : "تجربة أذان نور", body: `${place} · تقبل الله` };
+}
+export const soundFor = (p: NativePrefs, name: Five | null) => (name === "Fajr" && p.fajr && isAdhanVoice(p.sound) ? "fajr" : p.sound);
+
+function remindText(name: Five, city: string, at: Date, lead: number, l: number) {
+  const time = at.toLocaleTimeString(l ? "en" : "ar-EG", { hour: "numeric", minute: "2-digit" });
+  const body = [city, time].filter(Boolean).join(" · ");
+  const n = l ? String(lead) : lead.toLocaleString("ar-EG");
+  return l
+    ? { title: `${NAMES[name][1]} adhan in ${n} minutes`, body }
+    : { title: `بعد ${n} ${lead <= 10 ? "دقائق" : "دقيقة"}: أذان ${NAMES[name][0]}`, body };
+}
+const kahfText = (l: number) => (l
+  ? { title: "Friday: Surat Al-Kahf", body: "Jumu'ah mubarak. It is time to read Surat Al-Kahf." }
+  : { title: "الجمعة: سورة الكهف", body: "جمعة مباركة. حان وقت قراءة سورة الكهف." });
+
+export interface BuildInput {
+  /** null: no adhan alerts wanted (only the Friday reminder can be built) */
+  loc: Loc | null; method: number; school: 0 | 1; tune: Tune; prefs: NativePrefs;
+  /** "now" in ms. Alerts at or before now + 5 seconds are dropped. */
+  now: number; days: number; l: number; city: string;
+  /** first day to build (default: today according to `now`) */
+  from?: Date;
+}
+
+/** The alerts for the next `days` days, in the order built (day by day). Prayer minutes set by the user are already inside the times. */
+export function buildItems(o: BuildInput): Item[] {
+  const { prefs: p, now, l } = o, items: Item[] = [];
+  const start = o.from ?? new Date(now);
+  for (let d = 0; d < o.days; d++) {
+    const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + d, 12);
+    if (o.loc) {
+      const inst = prayerInstants(o.loc, o.method, day, o.school, o.tune);
+      for (let i = 0; i < FIVE.length; i++) {
+        const name = FIVE[i], at = inst[name];
+        if (!p.per[name]) continue;
+        if (at.getTime() > now + 5000) items.push({ id: idFor(day, i), at: at.getTime(), sound: soundFor(p, name), kind: "adhan", ...text(name, o.city, at, l) });
+        const r = at.getTime() - p.remind * 60000;
+        if (p.remind > 0 && r > now + 5000) items.push({ id: idFor(day, i + 5), at: r, sound: "", kind: "remind", ...remindText(name, o.city, at, p.remind, l) });
+      }
+    }
+    if (p.kahf && day.getDay() === 5) {
+      const [hh, mm] = p.kahfTime.split(":").map(Number), at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hh, mm, 0, 0);
+      if (at.getTime() > now + 5000) items.push({ id: 1500000000 + (day.getFullYear() * 10000 + (day.getMonth() + 1) * 100 + day.getDate() - 20000000), at: at.getTime(), sound: "", kind: "kahf", ...kahfText(l) });
+    }
+  }
+  return items;
+}
