@@ -16,6 +16,7 @@ import { hadj } from "./lib/hijri";
 import { field, btn } from "./ui";
 import { Collapsible, Row, Section, Switch, labelCls } from "./settingsUi";
 import { tajweedOn } from "../quran/tajweed";
+import { keepAwakeOn } from "../../shared/hooks/useWakeLock";
 import { themeMode, setTheme, textScale, setTextScale, type ThemeMode } from "../../shared/lib/theme";
 
 export function MoreSettings() {
@@ -27,6 +28,7 @@ export function MoreSettings() {
   const mode = themeMode.use();
   const scale = textScale.use();
   const tj = tajweedOn.use();
+  const awake = keepAwakeOn.use();
   const [dl, setDl] = useState<{ i: number; fail: number; run: boolean } | null>(null);
   async function downloadAll() {
     setDl({ i: 0, fail: 0, run: true });
@@ -89,6 +91,7 @@ export function MoreSettings() {
             </div>
           </Row>
           <Switch on={tj} onClick={() => tajweedOn.set(!tj)} label={L("ألوان التجويد", "Tajweed colours")} hint={L("تلوين أحكام التلاوة في صفحة السورة", "Colour the recitation rules in the surah page")} />
+          <Switch on={awake} onClick={() => keepAwakeOn.set(!awake)} label={L("إبقاء الشاشة مضاءة أثناء القراءة", "Keep the screen on while reading")} hint={L("تنطفئ الشاشة تلقائيًا بعد ١٠ دقائق بدون لمس لتوفير البطارية", "The screen turns off after 10 minutes without a touch, to save battery")} />
           <Row><ReciterPicker className="w-full font-semibold text-ink" /></Row>
           <Link to="/language" className="flex min-h-12 items-center justify-between gap-3 px-4 py-2">
             <span><span className={labelCls}>{L("اللغة", "Language")}</span><span className="block text-xs text-muted">{L("العربية أو الإنجليزية", "Arabic or English")}</span></span>
