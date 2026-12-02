@@ -8,7 +8,6 @@ import NativeAlerts from "../prayer/NativeAlerts";
 import { isNative } from "../prayer/native";
 import { METHODS, defaultMethod, prayerStore, usePrayerStore } from "../prayer/prayer";
 import { restartOnboarding } from "../onboarding/onboarding";
-import { nativePrefs } from "../prayer/native";
 import { offline } from "../downloads/offline";
 import CityPicker from "../prayer/CityPicker";
 import { cityLabel } from "../prayer/cities";
@@ -128,8 +127,8 @@ export function MoreSettings() {
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => { restartOnboarding(); nav("/", { replace: true }); }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("شاهد المقدمة مرة أخرى", "Replay the intro")}</button>
                 <button type="button" onClick={() => {
-                  if (!window.confirm(L("هل تريد إعادة المظهر وطريقة الحساب والعصر والهجري وتنبيهات الأذان إلى الافتراضي؟ تبقى المدينة والقارئ كما هما.", "Restore appearance, calculation method, Asr, Hijri and adhan alerts to defaults? Your city and reciter stay as they are."))) return;
-                  setTheme("auto"); setTextScale(1); prayerStore.setMethod(defaultMethod()); prayerStore.setSchool(0); hadj.set(0); prayerStore.setAdj(0); nativePrefs.set({});
+                  if (!window.confirm(L("هل تريد إعادة المظهر وطريقة الحساب والعصر والهجري إلى الافتراضي؟ تبقى المدينة والقارئ وتنبيهات الأذان كما هي.", "Restore appearance, calculation method, Asr and Hijri to defaults? Your city, reciter and adhan alerts stay as they are."))) return;
+                  setTheme("auto"); setTextScale(1); prayerStore.setMethod(defaultMethod()); prayerStore.setSchool(0); hadj.set(0); prayerStore.setAdj(0);
                 }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("استعادة الافتراضي", "Restore defaults")}</button>
               </div>
             </Row>
