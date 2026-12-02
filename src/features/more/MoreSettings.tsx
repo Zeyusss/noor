@@ -6,7 +6,7 @@ import { quranService } from "../quran/quranService";
 import { alertOn, chime } from "../prayer/PrayerAlert";
 import NativeAlerts from "../prayer/NativeAlerts";
 import { isNative } from "../prayer/native";
-import { METHODS, defaultMethod, prayerStore, usePrayerStore } from "../prayer/prayer";
+import { METHODS, TUNE_MAX, defaultMethod, prayerStore, usePrayerStore, type Tune } from "../prayer/prayer";
 import { restartOnboarding } from "../onboarding/onboarding";
 import { offline } from "../downloads/offline";
 import CityPicker from "../prayer/CityPicker";
@@ -59,6 +59,28 @@ export function MoreSettings() {
             </label>
             {methodName && <p className="mt-1 text-xs text-muted">{L("إذا لم تكن متأكدًا فاتركها على الافتراضي.", "If unsure, keep the default.")}</p>}
           </Row>
+          <Collapsible title={L("تعديل المواقيت بالدقائق", "Adjust times by minutes")} summary={Object.values(ps.tune).some(Boolean) ? L("معدَّلة", "Adjusted") : L("بدون تعديل", "No adjustment")}>
+            <Row>
+              <p className="text-xs text-muted">{L("لو مسجد منطقتك يختلف عن التطبيق بدقيقة أو اثنتين. من ١٠- إلى ١٠+ دقائق لكل صلاة. يُطبَّق على المواقيت المعروضة وعلى تنبيهات الأذان.", "If your local mosque differs by a minute or two. From -10 to +10 minutes per prayer. Applies to the times shown and to the adhan alerts.")}</p>
+              <div className="mt-3 space-y-2">
+                {(["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] as (keyof Tune)[]).map((n) => {
+                  const v = ps.tune[n], nm = { Fajr: ["الفجر", "Fajr"], Dhuhr: ["الظهر", "Dhuhr"], Asr: ["العصر", "Asr"], Maghrib: ["المغرب", "Maghrib"], Isha: ["العشاء", "Isha"] }[n];
+                  const stepBtn = "grid size-11 place-items-center rounded-full border border-brown text-lg font-semibold text-brown disabled:opacity-40";
+                  return (
+                    <div key={n} className="flex items-center justify-between gap-3">
+                      <span className="text-sm font-semibold text-ink">{L(nm[0], nm[1])}</span>
+                      <span className="flex items-center gap-2" dir="ltr">
+                        <button type="button" className={stepBtn} disabled={v <= -TUNE_MAX} aria-label={L("أنقص دقيقة من ", "One minute less for ") + L(nm[0], nm[1])} onClick={() => prayerStore.setTune(n, v - 1)}>−</button>
+                        <span className="w-14 text-center text-sm tabular-nums text-ink" aria-live="polite">{v > 0 ? `+${v}` : v} {L("د", "min")}</span>
+                        <button type="button" className={stepBtn} disabled={v >= TUNE_MAX} aria-label={L("زد دقيقة على ", "One minute more for ") + L(nm[0], nm[1])} onClick={() => prayerStore.setTune(n, v + 1)}>+</button>
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+              {Object.values(ps.tune).some(Boolean) && <button type="button" onClick={() => prayerStore.resetTune()} className="mt-3 min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("إلغاء كل التعديلات", "Clear all adjustments")}</button>}
+            </Row>
+          </Collapsible>
         </Section>
 
         {isNative ? <NativeAlerts /> : (

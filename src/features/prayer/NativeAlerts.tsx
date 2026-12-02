@@ -10,7 +10,7 @@ import { LEADS, alertProblems, openBattery, openAppSettings, askNotifications, i
 /** Keeps the phone's scheduled alerts in step with the saved place, method and choices. Renders nothing. */
 export function NativeAlertSync() {
   const ps = usePrayerStore(), prefs = nativePrefs.use();
-  const key = `${ps.loc?.lat},${ps.loc?.lon},${ps.method},${ps.school},${JSON.stringify(prefs)}`;
+  const key = `${ps.loc?.lat},${ps.loc?.lon},${ps.method},${ps.school},${JSON.stringify(ps.tune)},${JSON.stringify(prefs)}`;
   const timer = useRef<number>(0);
   useEffect(() => {
     if (!isNative) return;
