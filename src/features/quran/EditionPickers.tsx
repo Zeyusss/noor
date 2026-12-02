@@ -1,3 +1,4 @@
+import { useState, type ReactNode } from "react";
 import { quranService, type EditionMeta } from "./quranService";
 import { settings, useSettings, type Edition } from "../settings/settings";
 import { useAsync } from "../../shared/hooks/useAsync";
@@ -7,7 +8,27 @@ import { useI18n } from "../../shared/i18n/index";
 const toEdition = (m: EditionMeta): Edition => ({ id: m.identifier, name: m.name, englishName: m.englishName, lang: m.language, dir: m.direction ?? "ltr" });
 const selectCls = "mt-1 w-full rounded-xl border border-gold/40 bg-card px-3 py-2 text-sm text-ink";
 
+/** The list of choices is requested from the network only after the user taps to open it, never when the screen opens. */
+function Lazy({ label, current, className = "", children }: { label: string; current: string; className?: string; children: ReactNode }) {
+  const { lang } = useI18n();
+  const [open, setOpen] = useState(false);
+  if (open) return <>{children}</>;
+  return (
+    <div className={`block text-sm ${className}`}>{label}
+      <button type="button" onClick={() => setOpen(true)} className={`${selectCls} flex items-center justify-between text-start`}>
+        <span>{current}</span><span aria-hidden="true">▾</span>
+        <span className="sr-only">{lang === "ar" ? "اضغط لعرض القائمة" : "Tap to show the list"}</span>
+      </button>
+    </div>
+  );
+}
+
 export function TranslationPicker() {
+  const { t } = useI18n();
+  const { translation } = useSettings();
+  return <Lazy label={t("translation")} current={translation ? translation.englishName : t("noTranslation")}><TranslationList /></Lazy>;
+}
+function TranslationList() {
   const { t, lang } = useI18n();
   const { translation } = useSettings();
   const [state, retry] = useAsync(() => quranService.listTranslations(), []);
@@ -39,6 +60,11 @@ export function TranslationPicker() {
 export function ReciterPicker({ className = "" }: { className?: string }) {
   const { t, lang } = useI18n();
   const { reciter } = useSettings();
+  return <Lazy label={t("reciterPick")} current={lang === "ar" ? reciter.name : reciter.englishName} className={className}><ReciterList className={className} /></Lazy>;
+}
+function ReciterList({ className = "" }: { className?: string }) {
+  const { t, lang } = useI18n();
+  const { reciter } = useSettings();
   const [state, retry] = useAsync(() => quranService.listReciters(), []);
   // Arabic recitations only; the "-2" entries are the same reciters at another bitrate
   const all = (state.status === "ready" ? state.data : []).filter((m) => m.language === "ar" && !m.identifier.endsWith("-2"));
@@ -57,6 +83,11 @@ export function ReciterPicker({ className = "" }: { className?: string }) {
 
 /** Reciters that have one recording per whole surah (used by the Audio tab). */
 export function FullReciterPicker({ className = "" }: { className?: string }) {
+  const { t, lang } = useI18n();
+  const { fullReciter } = useSettings();
+  return <Lazy label={t("reciterPick")} current={lang === "ar" ? fullReciter.name : fullReciter.englishName} className={className}><FullReciterList className={className} /></Lazy>;
+}
+function FullReciterList({ className = "" }: { className?: string }) {
   const { t, lang } = useI18n();
   const { fullReciter } = useSettings();
   const [state, retry] = useAsync(() => quranService.listFullReciters(), []);
