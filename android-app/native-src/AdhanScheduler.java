@@ -26,8 +26,23 @@ public class AdhanScheduler {
     static int save(Context c, String itemsJson, boolean alarm) throws Exception {
         JSONArray a = new JSONArray(itemsJson);
         prefs(c).edit().putString("items", itemsJson).putBoolean("alarm", alarm).apply();
+        AdhanService.cancelRenewNotification(c); // the app was just opened, so the list is fresh
         scheduleNext(c);
         return a.length();
+    }
+
+    static final long WARN_MS = 7L * 24 * 60 * 60 * 1000;
+
+    /** Called each time an alert rings: if the saved list ends in under 7 days, show a quiet notification asking the user to open the app. */
+    static void warnIfRunningOut(Context c) {
+        try {
+            String s = prefs(c).getString("items", null);
+            if (s == null) return;
+            JSONArray a = new JSONArray(s);
+            long last = 0, now = System.currentTimeMillis();
+            for (int k = 0; k < a.length(); k++) last = Math.max(last, a.getJSONObject(k).getLong("at"));
+            if (last - now < WARN_MS) AdhanService.renewNotification(c);
+        } catch (Exception ignored) { }
     }
 
     static void clear(Context c) {

@@ -35,7 +35,7 @@ export const normPrefs = (p: Omit<Partial<NativePrefs>, "sound"> & { sound?: str
 };
 export const isAdhanVoice = (s: AlertSound) => s === "muezzin1" || s === "muezzin2" || s === "muezzin3" || s === "haram";
 
-const DAYS = 30; // scheduled ahead each time the app opens; the phone keeps them after a restart
+const DAYS = 60; // scheduled ahead each time the app opens; the phone keeps them after a restart. The native part warns when under 7 days are left.
 const NAMES: Record<Five, [string, string]> = { Fajr: ["الفجر", "Fajr"], Dhuhr: ["الظهر", "Dhuhr"], Asr: ["العصر", "Asr"], Maghrib: ["المغرب", "Maghrib"], Isha: ["العشاء", "Isha"] };
 // The plugin object is wrapped on purpose: returning a Capacitor plugin straight from a promise makes JS call .then() on it, which it does not have
 const plugin = async () => ({ LN: (await import("@capacitor/local-notifications")).LocalNotifications });

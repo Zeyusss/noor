@@ -72,7 +72,7 @@ export default function NativeAlerts() {
   const sectionTitle = L("الأذان والتنبيهات", "Adhan and alerts");
   return (
     <>
-    <Section title={sectionTitle} hint={L("يعمل حتى والتطبيق مغلق. تُسجَّل المواقيت في منبّه أندرويد لمدة 30 يومًا، وتتجدد كلما فتحت التطبيق.", "Works when the app is closed. Times are set in Android's alarm system for 30 days and refresh each time you open the app.")}>
+    <Section title={sectionTitle} hint={L("يعمل حتى والتطبيق مغلق. تُسجَّل المواقيت في منبّه أندرويد لمدة 60 يومًا، وتتجدد كلما فتحت التطبيق. إذا بقي أقل من 7 أيام يصلك إشعار هادئ لتفتح التطبيق.", "Works when the app is closed. Times are set in Android's alarm system for 60 days and refresh each time you open the app. If less than 7 days are left you get a quiet notification to open the app.")}>
       {st && st.notifications === "denied" && <Row><p className="text-xs text-gold-dark">{L("الإشعارات مغلقة للتطبيق، لذلك لن يُرفع الأذان.", "Notifications are off for the app, so the adhan will not ring.")}</p><button type="button" onClick={() => openAppSettings()} className={`${btn} mt-2`}>{L("افتح إعدادات التطبيق", "Open app settings")}</button></Row>}
       {!ps.loc && <Row><p className="text-xs text-brown">{L("اختر مدينتك أولًا من الأعلى.", "Choose your city first (above).")}</p></Row>}
       {sw(p.on, L("تفعيل تنبيهات الصلاة", "Prayer alerts"), toggleMain)}

@@ -21,6 +21,7 @@ public class AdhanReceiver extends BroadcastReceiver {
                     String kind = o.optString("kind", "adhan");
                     if ("remind".equals(kind) || "kahf".equals(kind)) AdhanService.remindNotification(c, o);
                     else AdhanService.start(c, item, intent.getBooleanExtra("alarm", true));
+                    if (!test) AdhanScheduler.warnIfRunningOut(c);
                 }
             } catch (Exception ignored) { }
         }

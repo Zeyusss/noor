@@ -145,6 +145,25 @@ public class AdhanService extends Service {
         nm.notify(it.optInt("id", 2), n);
     }
 
+    static final int ID_RENEW = 7002;
+
+    /** Quiet notification (phone's own sound settings): the saved alert list is about to run out. Same id each time, so it never piles up. */
+    static void renewNotification(Context c) {
+        channels(c);
+        NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
+        Notification n = new NotificationCompat.Builder(c, CH_REMIND)
+            .setSmallIcon(R.drawable.ic_stat_noor)
+            .setContentTitle("افتح نور لتجديد التنبيهات").setContentText("تنبيهات الأذان المسجّلة ستنتهي خلال أيام.")
+            .setColor(0xFF4C3423).setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(open(c))
+            .setAutoCancel(true).setOnlyAlertOnce(true).setPriority(NotificationCompat.PRIORITY_LOW).build();
+        nm.notify(ID_RENEW, n);
+    }
+
+    static void cancelRenewNotification(Context c) {
+        ((NotificationManager) c.getSystemService(NOTIFICATION_SERVICE)).cancel(ID_RENEW);
+    }
+
     static void fallbackNotification(Context c, JSONObject it) {
         channels(c);
         NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
