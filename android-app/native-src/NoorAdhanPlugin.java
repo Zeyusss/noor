@@ -1,0 +1,79 @@
+package io.github.zeyusss.nur;
+
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+import android.content.Intent;
+import android.net.Uri;
+import android.os.PowerManager;
+import android.provider.Settings;
+
+import org.json.JSONObject;
+
+/** Bridge between the web app and the native adhan alarms. */
+@CapacitorPlugin(name = "NoorAdhan")
+public class NoorAdhanPlugin extends Plugin {
+    @PluginMethod
+    public void schedule(PluginCall call) {
+        try {
+            JSArray items = call.getArray("items");
+            boolean alarm = Boolean.TRUE.equals(call.getBoolean("alarmStream", true));
+            int n = AdhanScheduler.save(getContext(), items.toString(), alarm);
+            JSObject r = new JSObject(); r.put("count", n); r.put("exact", AdhanScheduler.canExact(getContext()));
+            call.resolve(r);
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
+
+    @PluginMethod
+    public void cancelAll(PluginCall call) {
+        AdhanScheduler.clear(getContext());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void test(PluginCall call) {
+        try {
+            JSObject item = call.getObject("item");
+            boolean alarm = Boolean.TRUE.equals(call.getBoolean("alarmStream", true));
+            AdhanScheduler.setTest(getContext(), new JSONObject(item.toString()), alarm);
+            call.resolve();
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
+
+    @PluginMethod
+    public void stop(PluginCall call) {
+        AdhanService.stopNow(getContext());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void batteryState(PluginCall call) {
+        PowerManager pm = (PowerManager) getContext().getSystemService(android.content.Context.POWER_SERVICE);
+        JSObject r = new JSObject();
+        r.put("unrestricted", pm.isIgnoringBatteryOptimizations(getContext().getPackageName()));
+        call.resolve(r);
+    }
+
+    /** Opens the system list of battery optimisation settings (no special permission needed). */
+    @PluginMethod
+    public void openBattery(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) { openAppSettings(call); }
+    }
+
+    @PluginMethod
+    public void openAppSettings(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
+}
