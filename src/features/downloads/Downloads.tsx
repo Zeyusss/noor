@@ -9,6 +9,9 @@ import { IconTrash, IconDownload } from "../../shared/components/Icons";
 import { useI18n } from "../../shared/i18n/index";
 import EmptyState from "../../shared/components/EmptyState";
 import { ayahCount } from "../../shared/lib/plural";
+import { Capacitor } from "@capacitor/core";
+
+const isApp = Capacitor.isNativePlatform();
 
 function fmtBytes(b: number, lang: string) {
   const loc = lang === "ar" ? "ar-EG" : "en";
@@ -67,7 +70,7 @@ export default function Downloads() {
                 </select>
                 <p className="mt-2 text-xs text-muted">{t("dlUses")} <bdi>{currentEdition("text").name || t("noTranslation")}</bdi> · <bdi>{[...new Set([currentEdition("audio").name, currentEdition("full").name])].join(" · ")}</bdi></p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  {(["text", "audio", "full"] as const).map((k) => {
+                  {(isApp ? (["text", "full"] as const) : (["text", "audio", "full"] as const)).map((k) => {
                     const id = idOfItem(meta.number, k, currentEdition(k).id); const have = items.some((i) => i.id === id); const job = jobs[id];
                     return (
                       <button key={k} disabled={have || (!!job && !job.error)} onClick={() => { offline.clearError(id); offline.download(meta, k); }}
@@ -77,6 +80,7 @@ export default function Downloads() {
                     );
                   })}
                 </div>
+                {isApp && <p className="mt-3 text-xs leading-6 text-muted">{lang === "ar" ? "في تطبيق الأندرويد يتوفر تحميل السورة كاملة (ملف صوتي واحد يعمل بدون إنترنت). تحميل الصوت آية بآية متاح في نسخة الويب فقط." : "In the Android app you can download a whole surah (one audio file that plays offline). Verse-by-verse audio download is available in the web version only."}</p>}
               </>
             );
           }}
