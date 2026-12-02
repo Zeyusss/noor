@@ -1,0 +1,115 @@
+# Builds the signed Android APK and attaches it to a GitHub Release.
+# Runs ONLY when a tag like v2.9.0 is pushed, or by hand (Actions > Android release > Run workflow). Never on pull requests.
+# Needs these repository secrets (Settings > Secrets and variables > Actions):
+#   KEYSTORE_BASE64   the .jks file, base64 encoded (one line)
+#   KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
+# The web deploy workflow (deploy.yml) is separate and untouched.
+name: Android release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build and release (for example v2.9.0). Leave empty to only build and keep the APK as a run artifact."
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Work out the tag
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then t="${{ github.ref_name }}"; else t="${{ github.event.inputs.tag }}"; fi
+          echo "tag=$t" >> "$GITHUB_OUTPUT"
+          echo "label=${t#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Pillow (the build script makes the launcher icons with it)
+        run: python3 -m pip install --quiet pillow
+
+      - name: Accept Android SDK licenses
+        run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Check the signing secrets exist (values are never printed)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          missing=""
+          for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!v}" ]; then missing="$missing $v"; fi
+          done
+          if [ -n "$missing" ]; then echo "::error::Missing repository secrets:$missing"; exit 1; fi
+
+      - name: Decode the keystore to a temporary file outside the repo
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/noor-release.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/noor-release.jks" >> "$GITHUB_ENV"
+
+      - name: Build the signed APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          NOOR_TAG: ${{ steps.tag.outputs.tag }}
+        run: bash android-app/build.sh release
+
+      - name: Name the APK and write its SHA-256
+        id: pack
+        run: |
+          set -e
+          label="${{ steps.tag.outputs.label }}"; [ -n "$label" ] || label="dev-$(date +%Y%m%d%H%M)"
+          out="$RUNNER_TEMP/dist"; mkdir -p "$out"
+          cp android-app/android/app/build/outputs/apk/release/app-release.apk "$out/Noor-$label.apk"
+          (cd "$out" && sha256sum "Noor-$label.apk" > "Noor-$label.apk.sha256" && cat "Noor-$label.apk.sha256")
+          echo "dir=$out" >> "$GITHUB_OUTPUT"
+
+      - name: Remove the keystore file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/noor-release.jks"
+
+      - name: Keep the APK as a run artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: noor-apk
+          path: ${{ steps.pack.outputs.dir }}/*
+          retention-days: 14
+
+      - name: Attach to the GitHub Release
+        if: steps.tag.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -e
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Noor ${TAG#v}" --notes "Android build. Check the .sha256 file against the APK." --prerelease
+          gh release upload "$TAG" "${{ steps.pack.outputs.dir }}"/* --clobber
