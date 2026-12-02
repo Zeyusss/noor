@@ -5,24 +5,29 @@ import AsyncView from "../../shared/components/AsyncView";
 import Emblem from "../../shared/components/Emblem";
 import { IconHeadphones, IconDua, IconBeads, IconBookmark, IconCheck, OpenQuran } from "../../shared/components/Icons";
 import { useI18n } from "../../shared/i18n/index";
+import { isEligibleVerse } from "./verseOfDay";
 import { hadj, hijriLabel } from "../more/lib/hijri";
 import { memorized, useMemorized } from "../quran/memorized";
 import AdhkarCard from "../adhkar/AdhkarCard";
 import { DayNote, DuaCard, FavoritesCard, KhatmaCard, NextPrayerHero, ShareCorner, SurahOfDay, WeekCard, cardTranslation } from "./HomeBlocks";
 
-// One random ayah per day. The number is random, the text always comes from the API.
-function dailyAyahNumber() {
+// One random ayah per day, chosen only among verses of 6+ words that are not surah-opening letters. The text always comes from the bundled data.
+async function dailyAyah() {
   const today = new Date().toISOString().slice(0, 10);
-  const saved = localStorage.getItem("qk.votd");
-  if (saved) { const v = JSON.parse(saved); if (v.day === today) return v.n as number; }
-  const n = 1 + Math.floor(Math.random() * 6236);
-  localStorage.setItem("qk.votd", JSON.stringify({ day: today, n }));
-  return n;
+  let saved: number | null = null;
+  try { const v = JSON.parse(localStorage.getItem("qk.votd") ?? "null"); if (v?.day === today) saved = v.n as number; } catch { /* no saved choice */ }
+  for (let i = 0; i < 60; i++) {
+    const n = saved ?? 1 + Math.floor(Math.random() * 6236);
+    const a = await ayahService.getAyah(n);
+    if (isEligibleVerse(a.text, a.surah.number, a.numberInSurah)) { try { localStorage.setItem("qk.votd", JSON.stringify({ day: today, n })); } catch { /* storage full */ } return a; }
+    saved = null; // an old saved choice that no longer qualifies (or a short pick): choose again
+  }
+  return ayahService.getAyahRef(2, 255); // never reached in practice
 }
 
 function VerseOfDay() {
   const { t } = useI18n();
-  const [state, retry] = useAsync(() => ayahService.getAyah(dailyAyahNumber()), []);
+  const [state, retry] = useAsync(() => dailyAyah(), []);
   return (
     <section className="card relative mx-4 border-gold/60 p-4 text-center" style={{ borderColor: "color-mix(in srgb, var(--gold) 60%, transparent)" }}>
       <h2 className="mb-2 text-sm font-semibold text-brown">{t("verseOfDay")}</h2>
