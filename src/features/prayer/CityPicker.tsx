@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useL } from "../../shared/components/SubPage";
-import { EGYPT, applyCity, locateMe, searchCities, type City } from "./cities";
+import { EGYPT, applyCity, canLocate, locateMe, searchCities, type City } from "./cities";
 
 const norm = (s: string) => s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim();
 
@@ -15,6 +15,8 @@ export default function CityPicker({ onDone, tone = "card", compact = false }: {
   useEffect(() => {
     const s = q.trim();
     if (s.length < 2) { setRes(null); setErr(false); return; }
+    // a name that matches a stored Egyptian city is never sent to the search service
+    if (EGYPT.some((c) => norm(c.name).includes(norm(s)) || norm(c.sub).includes(norm(s)))) { setRes(null); setErr(false); return; }
     const ctl = new AbortController();
     const id = setTimeout(() => { searchCities(s, lang, ctl.signal).then((r) => { setRes(r); setErr(false); }).catch((e) => { if (e?.name !== "AbortError") setErr(true); }); }, 350);
     return () => { clearTimeout(id); ctl.abort(); };
@@ -42,8 +44,8 @@ export default function CityPicker({ onDone, tone = "card", compact = false }: {
           {EGYPT.map((c) => <button key={c.sub} onClick={() => pick(c)} className={`min-h-11 rounded-full px-4 py-1.5 text-sm ${compact ? "shrink-0" : ""} ${chip}`}>{lang === "ar" ? c.name : c.sub}</button>)}
         </div>
       )}
-      <button disabled={busy} onClick={() => { setBusy(true); setMsg(""); locateMe(lang).then(() => onDone?.()).catch((e) => setMsg(e.message === "denied" ? L("تم رفض إذن الموقع. اختر مدينتك من الأعلى.", "Location was denied. Pick your city above.") : L("تعذّر تحديد موقعك. اختر مدينتك من الأعلى.", "Could not get your location. Pick your city above."))).finally(() => setBusy(false)); }}
-        className="mt-3 block min-h-11 w-full text-center text-xs underline opacity-80 disabled:opacity-50">{busy ? L("جارٍ التحديد...", "Locating...") : L("أو استخدم موقعي الحالي (اختياري)", "Or use my current location (optional)")}</button>
+      {canLocate() && <button disabled={busy} onClick={() => { setBusy(true); setMsg(""); locateMe(lang).then(() => onDone?.()).catch((e) => setMsg(e.message === "denied" ? L("تم رفض إذن الموقع. اختر مدينتك من الأعلى.", "Location was denied. Pick your city above.") : L("تعذّر تحديد موقعك. اختر مدينتك من الأعلى.", "Could not get your location. Pick your city above."))).finally(() => setBusy(false)); }}
+        className="mt-3 block min-h-11 w-full text-center text-xs underline opacity-80 disabled:opacity-50">{busy ? L("جارٍ التحديد...", "Locating...") : L("أو استخدم موقعي الحالي (اختياري)", "Or use my current location (optional)")}</button>}
       {msg && <p role="alert" className="mt-1 text-center text-xs opacity-80">{msg}</p>}
     </div>
   );
