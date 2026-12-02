@@ -1,0 +1,17 @@
+{
+  "name": "noor-android",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Noor, Android wrapper (Capacitor). Built by android-app/build.sh",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/local-notifications": "^8.3.1",
+    "@capacitor/share": "^8.0.3",
+    "@capgo/capacitor-media-session": "^8.1.12"
+  }
+}
