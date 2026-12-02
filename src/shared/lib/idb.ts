@@ -20,7 +20,14 @@ async function run<T>(store: "api" | "items", mode: IDBTransactionMode, f: (s: I
     tx.onabort = () => rej(tx.error);
   });
 }
+/** Closes the open connection and deletes the whole database (used by "Delete all my data"). */
+async function wipe(): Promise<void> {
+  try { if (dbp) (await dbp).close(); } catch { /* it was never opened */ }
+  dbp = null;
+  await new Promise<void>((res) => { const r = indexedDB.deleteDatabase(DB); r.onsuccess = () => res(); r.onerror = () => res(); r.onblocked = () => res(); });
+}
 export const idb = {
+  wipe,
   getApi: <T,>(path: string) => run<T | undefined>("api", "readonly", (s) => s.get(path)),
   putApi: (path: string, v: unknown) => run("api", "readwrite", (s) => s.put(v, path)),
   delApi: (path: string) => run("api", "readwrite", (s) => s.delete(path)),

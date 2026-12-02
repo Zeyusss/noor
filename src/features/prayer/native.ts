@@ -13,6 +13,7 @@ interface NoorAdhanPlugin {
   cancelAll(): Promise<void>;
   test(o: { item: Item; alarmStream: boolean }): Promise<void>;
   stop(): Promise<void>;
+  wipe(): Promise<void>;
   batteryState(): Promise<{ unrestricted: boolean }>;
   openBattery(): Promise<void>;
   openAppSettings(): Promise<void>;
@@ -127,3 +128,10 @@ export const stopAdhan = () => Native.stop().catch(() => {});
 export const batteryUnrestricted = () => Native.batteryState().then((r) => r.unrestricted).catch(() => false);
 export const openBattery = () => Native.openBattery().catch(() => {});
 export const openAppSettings = () => Native.openAppSettings().catch(() => {});
+
+/** "Delete all my data" (Android): cancel the adhan alarm, forget the saved alert list and its preferences, remove every notification, and cancel the notifications made through the notification plugin. */
+export async function wipeNativeAlerts() {
+  if (!isNative) return;
+  await Native.wipe().catch(() => {});
+  try { const { LN } = await plugin(); const p = (await LN.getPending()).notifications; if (p.length) await LN.cancel({ notifications: p.map((n) => ({ id: n.id })) }); await LN.removeAllDeliveredNotifications(); } catch { /* nothing pending */ }
+}

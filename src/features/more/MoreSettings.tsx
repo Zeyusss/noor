@@ -155,6 +155,10 @@ export function MoreSettings() {
               </div>
             </Row>
           </Collapsible>
+          <Row>
+            <p className="text-xs text-muted">{L("يمسح كل ما يحفظه نور على هذا الجهاز: الإعدادات والتقدّم والتحميلات وتنبيهات الأذان.", "Removes everything Noor keeps on this device: settings, progress, downloads and adhan alerts.")}</p>
+            <Link to="/more/delete-data" className="mt-2 inline-flex min-h-11 items-center rounded-full border border-[#9b2c2c] px-5 text-sm font-semibold text-[#9b2c2c]">{L("حذف كل بياناتي", "Delete all my data")}</Link>
+          </Row>
         </Section>
       </div>
     </SubPage>

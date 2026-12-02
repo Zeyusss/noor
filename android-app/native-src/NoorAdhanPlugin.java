@@ -34,6 +34,18 @@ public class NoorAdhanPlugin extends Plugin {
         call.resolve();
     }
 
+    /** "Delete all my data": stop the sound, cancel the alarm, empty the saved alert list and preferences, remove every notification of the app. */
+    @PluginMethod
+    public void wipe(PluginCall call) {
+        try {
+            AdhanService.stopNow(getContext());
+            AdhanScheduler.clear(getContext());
+            AdhanScheduler.prefs(getContext()).edit().clear().apply();
+            ((android.app.NotificationManager) getContext().getSystemService(android.content.Context.NOTIFICATION_SERVICE)).cancelAll();
+            call.resolve();
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
+
     @PluginMethod
     public void test(PluginCall call) {
         try {
