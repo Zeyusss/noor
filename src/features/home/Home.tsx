@@ -5,6 +5,8 @@ import AsyncView from "../../shared/components/AsyncView";
 import Emblem from "../../shared/components/Emblem";
 import { IconHeadphones, IconDua, IconBeads, IconBookmark, IconCheck, OpenQuran } from "../../shared/components/Icons";
 import { useI18n } from "../../shared/i18n/index";
+import { adhanPlaying, isNative, stopAdhan } from "../prayer/native";
+import { useEffect, useState } from "react";
 import { isEligibleVerse } from "./verseOfDay";
 import { hadj, hijriLabel } from "../more/lib/hijri";
 import { memorized, useMemorized } from "../quran/memorized";
@@ -54,6 +56,27 @@ const tiles = [
   { to: "/more/adhkar", label: ["الأذكار", "Adhkar"], Icon: IconBeads },
 ] as const;
 
+/** Android only: shown while the adhan is playing, with a stop button. The notification button is the main way to stop it. */
+function AdhanBanner() {
+  const { lang } = useI18n();
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!isNative) return;
+    let alive = true;
+    const check = () => adhanPlaying().then((v) => { if (alive) setOn(v); });
+    check();
+    const id = setInterval(check, 2000);
+    return () => { alive = false; clearInterval(id); };
+  }, []);
+  if (!on) return null;
+  return (
+    <div role="status" className="mx-4 mt-3 flex items-center justify-between gap-3 rounded-2xl border border-gold/70 bg-beige px-4 py-2">
+      <span className="text-sm font-semibold text-brown">{lang === "ar" ? "الأذان شغال" : "Adhan is playing"}</span>
+      <button type="button" onClick={() => { stopAdhan().then(() => setOn(false)); }} className="min-h-11 rounded-full bg-brown px-5 text-sm font-semibold text-white">{lang === "ar" ? "إيقاف" : "Stop"}</button>
+    </div>
+  );
+}
+
 export default function Home() {
   const { t, lang } = useI18n();
   useMemorized();
@@ -62,6 +85,7 @@ export default function Home() {
   const adj = hadj.use();
   return (
     <main className="flex-1 pb-6">
+      <AdhanBanner />
       <header className="flex items-center justify-between gap-3 px-5 pb-1 pt-5">
         <span className="flex items-center gap-2">
           <Emblem size={30} />

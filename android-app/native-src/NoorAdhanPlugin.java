@@ -63,6 +63,13 @@ public class NoorAdhanPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void isPlaying(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("playing", AdhanService.isPlaying());
+        call.resolve(r);
+    }
+
+    @PluginMethod
     public void batteryState(PluginCall call) {
         PowerManager pm = (PowerManager) getContext().getSystemService(android.content.Context.POWER_SERVICE);
         JSObject r = new JSObject();

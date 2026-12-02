@@ -55,6 +55,12 @@ public class AdhanService extends Service {
         if (instance != null) instance.finish(false);
     }
 
+    /** True while the adhan sound is on (used by the Home banner). */
+    static boolean isPlaying() {
+        AdhanService s = instance;
+        return s != null && s.mp != null;
+    }
+
     static void channels(Context c) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
