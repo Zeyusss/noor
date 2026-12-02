@@ -81,7 +81,20 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           NOOR_TAG: ${{ steps.tag.outputs.tag }}
+          NOOR_REQUIRE_SIGNING: "1"
         run: bash android-app/build.sh release
+
+      - name: Verify the APK signature and print the signing certificate SHA-256
+        run: |
+          set -e
+          apk=android-app/android/app/build/outputs/apk/release/app-release.apk
+          apksigner="$(ls -d "${ANDROID_HOME}"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$apksigner" verify --verbose --print-certs "$apk" | tee "$RUNNER_TEMP/apksigner.txt"
+          grep -q "Verifies" "$RUNNER_TEMP/apksigner.txt" || { echo "::error::apksigner did not verify the APK"; exit 1; }
+          grep -E "certificate SHA-256 digest" "$RUNNER_TEMP/apksigner.txt" | head -1
+          echo "APK file SHA-256:"; sha256sum "$apk"
+          # a release must not be signed with the Android debug key
+          if grep -qi "Android Debug" "$RUNNER_TEMP/apksigner.txt"; then echo "::error::APK is signed with the Android debug key"; exit 1; fi
 
       - name: Name the APK and write its SHA-256
         id: pack

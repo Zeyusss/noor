@@ -185,3 +185,26 @@ android {""", 1)
     g = g.replace("        release {\n", "        release {\n            if (noorSign.path) { signingConfig signingConfigs.noorRelease }\n", 1)
 open("android/app/build.gradle", "w").write(g)
 print("customized", name, code)
+
+# ---- final check: fail the build loudly if any patch above did not take effect (string replaces are silent when they miss) ----
+EXPECTED_ID = "io.github.zeyusss.nur"   # change this only together with capacitor.config.json when the package id is changed on purpose
+def fail(msg):
+    raise SystemExit("customize.py CHECK FAILED: " + msg)
+g = open("android/app/build.gradle").read()
+man = open(mp).read()
+ids = re.findall(r'applicationId "([^"]+)"', g)
+if ids != [EXPECTED_ID]: fail(f"applicationId is {ids}, expected [{EXPECTED_ID!r}]")
+if json.load(open("capacitor.config.json"))["appId"] != EXPECTED_ID: fail("capacitor.config.json appId is not " + EXPECTED_ID)
+if re.findall(r"versionCode (\d+)", g) != [str(code)]: fail(f"versionCode in build.gradle is not {code}")
+if re.findall(r'versionName "([^"]*)"', g) != [name]: fail(f"versionName in build.gradle is not {name!r}")
+for need in ("noorSign", "signingConfigs {", "signingConfig signingConfigs.noorRelease"):
+    if need not in g: fail(f"build.gradle is missing the signing patch ({need!r})")
+for need in ("AdhanReceiver", "AdhanService", 'android:allowBackup="false"'):
+    if need not in man: fail(f"AndroidManifest.xml is missing {need}")
+# a release build must really be signed: CI sets NOOR_REQUIRE_SIGNING=1 and gives KEYSTORE_PATH
+if os.environ.get("NOOR_REQUIRE_SIGNING") == "1":
+    kp = os.environ.get("KEYSTORE_PATH", "")
+    if not kp or not os.path.isfile(kp): fail("a signed release was required but KEYSTORE_PATH does not point to a file")
+    for v in ("KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD"):
+        if not os.environ.get(v): fail(f"a signed release was required but {v} is empty")
+print("checks passed: id", EXPECTED_ID, "versionCode", code, "versionName", name)
