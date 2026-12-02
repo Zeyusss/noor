@@ -50,10 +50,19 @@ export function nearestCityName(l: Loc, lang: string): string {
 export function locateMe(lang: string): Promise<Loc> {
   return new Promise((resolve, reject) => {
     if (!("geolocation" in navigator)) return reject(new Error("unsupported"));
+    // the browser timeout only starts after the permission answer, so this guard makes sure the button never hangs
+    const guard = setTimeout(() => reject(new Error("failed")), 30000);
     navigator.geolocation.getCurrentPosition(
-      (p) => { const l: Loc = { lat: p.coords.latitude, lon: p.coords.longitude }; l.city = nearestCityName(l, lang); prayerStore.setLoc(l); resolve(l); },
-      (e) => reject(new Error(e.code === 1 ? "denied" : "failed")),
+      (p) => { clearTimeout(guard); const l: Loc = { lat: p.coords.latitude, lon: p.coords.longitude }; l.city = nearestCityName(l, lang); prayerStore.setLoc(l); resolve(l); },
+      (e) => { clearTimeout(guard); reject(new Error(e.code === 1 ? "denied" : "failed")); },
       { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 },
     );
   });
+}
+
+/** The app's WebView on Android 11 or lower cannot use the device location with approximate permission only (Capacitor asks for the precise one too), so the button is hidden there and the city list is used. */
+export function canLocate(): boolean {
+  const m = /Android (\d+)/.exec(navigator.userAgent);
+  const isApp = typeof (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform === "function" && (window as unknown as { Capacitor: { isNativePlatform: () => boolean } }).Capacitor.isNativePlatform();
+  return !(isApp && m && Number(m[1]) <= 11);
 }
