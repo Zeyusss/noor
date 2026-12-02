@@ -5,13 +5,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
-import android.content.BroadcastReceiver;
 import android.content.Context;
-import android.content.IntentFilter;
-import android.database.ContentObserver;
-import android.os.Handler;
-import android.os.Looper;
-import android.provider.Settings;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.content.res.AssetFileDescriptor;
@@ -46,46 +40,6 @@ public class AdhanService extends Service {
     private PowerManager.WakeLock wl;
     private JSONObject item;
     private boolean finishedNotified;
-    private BroadcastReceiver volReceiver;
-    private ContentObserver volObserver;
-    private long volArmedAt;
-    private int lastAlarmVol = -1, lastMusicVol = -1, lastRingVol = -1;
-
-    /**
-     * Pressing the phone's volume buttons while the adhan plays stops it (useful in a meeting).
-     * An app cannot read hardware key presses directly, so this watches for the system changing a volume level.
-     * Limit: if the volume is already at its maximum or minimum, the press changes nothing and cannot be seen.
-     */
-    private void watchVolume() {
-        unwatchVolume();
-        lastAlarmVol = am.getStreamVolume(AudioManager.STREAM_ALARM);
-        lastMusicVol = am.getStreamVolume(AudioManager.STREAM_MUSIC);
-        lastRingVol = am.getStreamVolume(AudioManager.STREAM_RING);
-        volArmedAt = System.currentTimeMillis() + 1200; // ignore changes caused by starting the sound
-        volReceiver = new BroadcastReceiver() {
-            @Override public void onReceive(Context c, Intent i) { checkVolume(); }
-        };
-        IntentFilter f = new IntentFilter("android.media.VOLUME_CHANGED_ACTION");
-        if (Build.VERSION.SDK_INT >= 33) registerReceiver(volReceiver, f, Context.RECEIVER_EXPORTED); else registerReceiver(volReceiver, f);
-        volObserver = new ContentObserver(new Handler(Looper.getMainLooper())) {
-            @Override public void onChange(boolean selfChange) { checkVolume(); }
-        };
-        getContentResolver().registerContentObserver(Settings.System.CONTENT_URI, true, volObserver);
-    }
-
-    private void checkVolume() {
-        if (am == null || mp == null || System.currentTimeMillis() < volArmedAt) return;
-        int a = am.getStreamVolume(AudioManager.STREAM_ALARM), m = am.getStreamVolume(AudioManager.STREAM_MUSIC), r = am.getStreamVolume(AudioManager.STREAM_RING);
-        boolean changed = a != lastAlarmVol || m != lastMusicVol || r != lastRingVol;
-        lastAlarmVol = a; lastMusicVol = m; lastRingVol = r;
-        if (changed) finish(true);
-    }
-
-    private void unwatchVolume() {
-        try { if (volReceiver != null) unregisterReceiver(volReceiver); } catch (Exception ignored) { }
-        try { if (volObserver != null) getContentResolver().unregisterContentObserver(volObserver); } catch (Exception ignored) { }
-        volReceiver = null; volObserver = null;
-    }
 
     static void start(Context c, String itemJson, boolean alarm) {
         Intent i = new Intent(c, AdhanService.class).putExtra("item", itemJson).putExtra("alarm", alarm);
@@ -203,7 +157,6 @@ public class AdhanService extends Service {
             }
         }
         play(item.optString("sound", "muezzin1"), alarm);
-        watchVolume();
         return START_NOT_STICKY;
     }
 
@@ -250,7 +203,6 @@ public class AdhanService extends Service {
 
     /** Stop playing. When the adhan ended by itself, leave a normal notification the user can swipe away. */
     private void finish(boolean leaveNote) {
-        unwatchVolume();
         releaseAudio();
         stopForeground(true);
         if (leaveNote && item != null && !finishedNotified) {
@@ -262,5 +214,5 @@ public class AdhanService extends Service {
         stopSelf();
     }
 
-    @Override public void onDestroy() { releaseAudio(); unwatchVolume(); instance = null; super.onDestroy(); }
+    @Override public void onDestroy() { releaseAudio(); instance = null; super.onDestroy(); }
 }

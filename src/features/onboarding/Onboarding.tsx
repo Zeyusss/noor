@@ -137,7 +137,7 @@ function Flow() {
             <button type="button" onClick={() => preview(f)} aria-label={(playing === f ? L("إيقاف ", "Stop ") : L("استماع ", "Listen ")) + L(ar, en)} className="grid size-10 shrink-0 place-items-center rounded-full border border-gold/50 text-brown">{playing === f ? "■" : "▶"}</button>
           </div>))}</div>
         <div className="overflow-hidden rounded-2xl border border-line bg-card">
-          <Switch on={p.alarm} label={L("يعمل حتى في وضع الصامت", "Play even on silent")} hint={L("بصوت المنبّه. اضغط زر الصوت في الهاتف لإيقاف الأذان.", "Uses the alarm volume. Press a volume button to stop the adhan.")} onClick={() => setP({ alarm: !p.alarm })} />
+          <Switch on={p.alarm} label={L("يعمل حتى في وضع الصامت", "Play even on silent")} hint={L("بصوت المنبّه. لإيقاف الأذان استخدم زر «إيقاف» في الإشعار أو داخل التطبيق.", "Uses the alarm volume. To stop the adhan use the Stop button in the notification or inside the app.")} onClick={() => setP({ alarm: !p.alarm })} />
           <div className="border-t border-gold/20"><Switch on={p.fajr} label={L("أذان فجر خاص", "Special Fajr adhan")} onClick={() => setP({ fajr: !p.fajr })} /></div>
         </div>
         <div className="flex flex-wrap gap-2">

@@ -6,24 +6,32 @@ import android.content.Intent;
 
 import org.json.JSONObject;
 
-/** Rings when an alarm fires: starts the adhan service, then arms the next alarm. Also re-arms after reboot or clock changes. */
+/** Rings when an alarm fires: arms the next alarm, then starts the adhan service. Also re-arms after reboot or clock changes. */
 public class AdhanReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent intent) {
         String a = intent.getAction();
         if ("io.github.zeyusss.nur.ADHAN".equals(a)) {
+            String item = intent.getStringExtra("item");
+            boolean test = intent.getBooleanExtra("test", false);
+            JSONObject o = null;
             try {
-                String item = intent.getStringExtra("item");
-                boolean test = intent.getBooleanExtra("test", false);
                 if (item != null) {
-                    if (!test) AdhanScheduler.prefs(c).edit().putLong("lastAt", new JSONObject(item).getLong("at")).apply();
-                    JSONObject o = new JSONObject(item);
+                    o = new JSONObject(item);
+                    if (!test) AdhanScheduler.prefs(c).edit().putLong("lastAt", o.getLong("at")).apply();
+                }
+            } catch (Exception ignored) { }
+            // Arm the next alert FIRST, so that nothing below (starting the sound, a crash, a refused service) can leave the list without its next alarm.
+            AdhanScheduler.scheduleNext(c);
+            try {
+                if (o != null) {
                     String kind = o.optString("kind", "adhan");
                     if ("remind".equals(kind) || "kahf".equals(kind)) AdhanService.remindNotification(c, o);
                     else AdhanService.start(c, item, intent.getBooleanExtra("alarm", true));
                     if (!test) AdhanScheduler.warnIfRunningOut(c);
                 }
             } catch (Exception ignored) { }
+            return;
         }
         AdhanScheduler.scheduleNext(c);
     }
