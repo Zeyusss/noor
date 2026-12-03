@@ -4,7 +4,7 @@ import type { Five } from "./log";
 import { FIVE } from "./log";
 import { prayerInstants, type Loc, type Tune } from "./prayer";
 
-export interface Item { id: number; at: number; sound: string; title: string; body: string; kind?: "adhan" | "remind" | "kahf" | "dhikr"; p?: Five; clip?: number }
+export interface Item { id: number; at: number; sound: string; title: string; body: string; kind?: "adhan" | "remind" | "kahf" | "dhikr" | "ask"; p?: Five; clip?: number; ref?: number }
 export type AlertSound = "muezzin1" | "muezzin2" | "muezzin3" | "haram" | "muezzin1-loud" | "muezzin3-loud" | "haram-loud" | "chime" | "system";
 export const LEADS = [0, 5, 10, 15, 30] as const;
 /** Periodic dhikr reminder: minutes between reminders, the sound, and the daily window (08:00 to 22:00 on the phone's clock). */
@@ -17,8 +17,8 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const toMin = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
 /** The reminders run from the first time to the second, inside one day (the rest of the day is quiet). The end must be at least 30 minutes after the start. */
 export const windowOk = (from: string, to: string) => TIME.test(from) && TIME.test(to) && toMin(to) - toMin(from) >= 30;
-export interface NativePrefs { on: boolean; per: Record<Five, boolean>; sound: AlertSound; fajr: boolean; alarm: boolean; remind: number; kahf: boolean; kahfTime: string; dhikr: boolean; dhikrEvery: number; dhikrSound: DhikrSound; dhikrFrom: string; dhikrTo: string; fullscreen: boolean }
-export const DEFAULTS: NativePrefs = { on: false, per: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }, sound: "muezzin1", fajr: true, alarm: true, remind: 0, kahf: false, kahfTime: "09:00", dhikr: false, dhikrEvery: 60, dhikrSound: "phone", dhikrFrom: "08:00", dhikrTo: "22:00", fullscreen: false };
+export interface NativePrefs { on: boolean; per: Record<Five, boolean>; sound: AlertSound; fajr: boolean; alarm: boolean; remind: number; kahf: boolean; kahfTime: string; dhikr: boolean; dhikrEvery: number; dhikrSound: DhikrSound; dhikrFrom: string; dhikrTo: string; fullscreen: boolean; ask: boolean }
+export const DEFAULTS: NativePrefs = { on: false, per: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }, sound: "muezzin1", fajr: true, alarm: true, remind: 0, kahf: false, kahfTime: "09:00", dhikr: false, dhikrEvery: 60, dhikrSound: "spoken", dhikrFrom: "08:00", dhikrTo: "22:00", fullscreen: false, ask: true };
 /** Saved choices with defaults filled in. Earlier test builds saved "adhan" and "adhan2" as the sound name. */
 export const normPrefs = (p: Omit<Partial<NativePrefs>, "sound"> & { sound?: string }): NativePrefs => {
   const legacy = p.sound === "adhan" || p.sound === "adhan2" ? "muezzin1" : p.sound;
@@ -27,8 +27,8 @@ export const normPrefs = (p: Omit<Partial<NativePrefs>, "sound"> & { sound?: str
     remind: (LEADS as readonly number[]).includes(p.remind as number) ? (p.remind as number) : 0, kahf: !!p.kahf,
     kahfTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(p.kahfTime ?? "") ? (p.kahfTime as string) : "09:00",
     dhikr: !!p.dhikr, dhikrEvery: (DHIKR_EVERY as readonly number[]).includes(p.dhikrEvery as number) ? (p.dhikrEvery as number) : 60,
-    dhikrSound: p.dhikrSound === "chime" || p.dhikrSound === "none" || p.dhikrSound === "spoken" ? p.dhikrSound : "phone",
-    fullscreen: !!p.fullscreen,
+    dhikrSound: p.dhikrSound === "chime" || p.dhikrSound === "none" || p.dhikrSound === "spoken" ? p.dhikrSound : "spoken",
+    fullscreen: !!p.fullscreen, ask: p.ask ?? true,
     ...(windowOk(p.dhikrFrom ?? "", p.dhikrTo ?? "") ? { dhikrFrom: p.dhikrFrom as string, dhikrTo: p.dhikrTo as string } : { dhikrFrom: "08:00", dhikrTo: "22:00" }) };
 };
 /** The louder choices are the same recordings with the volume raised and the quiet parts evened out (see NOTICE.md). */
@@ -61,6 +61,11 @@ const kahfText = (l: number) => (l
   ? { title: "Friday: Surat Al-Kahf", body: "Jumu'ah mubarak. It is time to read Surat Al-Kahf." }
   : { title: "الجمعة: سورة الكهف", body: "جمعة مباركة. حان وقت قراءة سورة الكهف." });
 
+/** Minutes after the adhan when the light "did you pray?" notification comes. */
+export const ASK_MIN = 12;
+const ymdOf = (d: Date) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() - 20000000;
+const askText = (n: Five, l: number) => (l ? { title: `Did you pray ${NAMES[n][1]}?`, body: "Tap Prayed to log it." } : { title: `هل صلّيت ${NAMES[n][0]}؟`, body: "صليت ولا لا؟" });
+
 const dhikrText = (l: number, body: string) => (l ? { title: "Dhikr reminder", body } : { title: "تذكير بالذكر", body });
 
 export interface BuildInput {
@@ -87,6 +92,8 @@ export function buildItems(o: BuildInput): Item[] {
         const name = FIVE[i], at = inst[name];
         if (!p.per[name]) continue;
         if (at.getTime() > now + 5000) items.push({ id: idFor(day, i), at: at.getTime(), sound: soundFor(p, name), kind: "adhan", p: name, ...text(name, o.city, at, l) });
+        const q = at.getTime() + ASK_MIN * 60000;
+        if (p.ask && q > now + 5000) items.push({ id: 1700000000 + ymdOf(day) * 10 + i, at: q, sound: "", kind: "ask", p: name, ref: at.getTime(), ...askText(name, l) });
         const r = at.getTime() - p.remind * 60000;
         if (p.remind > 0 && r > now + 5000) items.push({ id: idFor(day, i + 5), at: r, sound: "", kind: "remind", ...remindText(name, o.city, at, p.remind, l) });
       }

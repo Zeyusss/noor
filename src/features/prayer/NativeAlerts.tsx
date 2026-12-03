@@ -111,6 +111,11 @@ export default function NativeAlerts() {
               {LEADS.map((n) => <button key={n} type="button" role="radio" aria-checked={p.remind === n} onClick={() => set({ remind: n })} className={`min-h-10 rounded-full border px-3 text-sm font-semibold ${p.remind === n ? "border-brown bg-brown text-white" : "border-gold/50 text-brown"}`}>{n === 0 ? L("إيقاف", "Off") : lang === "ar" ? `${n.toLocaleString("ar-EG")} د` : `${n} min`}</button>)}
             </div>
           </Row>
+          <Row>
+            <p className="text-sm font-semibold text-ink">{L("سؤال بعد الأذان", "Did-you-pray check")}</p>
+            <p className="mt-0.5 text-xs text-muted">{L("بعد الأذان بـ ١٢ دقيقة يصلك إشعار خفيف: صليت ولا لا؟ ولا يظهر لو سجّلت الصلاة قبله.", "12 minutes after the adhan a light notification asks whether you prayed. It does not appear if you already logged the prayer.")}</p>
+            <div className="mt-2"><Switch on={p.ask} label={L("سؤال «صليت؟»", "Did-you-pray check")} onClick={() => set({ ask: !p.ask })} /></div>
+          </Row>
           <Collapsible title={L("صوت الأذان", "Adhan voice")} summary={cur ? cur[1] : ""} defaultOpen>
             <div className="space-y-2 p-3" role="radiogroup">
               {sounds.map(([id, label, sub]) => (
@@ -218,7 +223,7 @@ function DhikrSection() {
     nativePrefs.set({ ...p, dhikr: !p.dhikr });
   };
   const label = (n: number) => n < 60 ? (lang === "ar" ? `${n.toLocaleString("ar-EG")} دقيقة` : `${n} min`) : n === 60 ? L("ساعة", "1 hour") : lang === "ar" ? `${(n / 60).toLocaleString("ar-EG")} ساعات` : `${n / 60} hours`;
-  const sounds: [typeof p.dhikrSound, string][] = [["phone", L("صوت إشعار الهاتف", "Phone notification sound")], ["chime", L("نغمة نور القصيرة", "Noor short chime")], ["spoken", L("ذكر منطوق (صوت مولّد بالذكاء الاصطناعي)", "Spoken dhikr (AI-generated voice)")], ["none", L("بدون صوت", "No sound")]];
+  const sounds: [typeof p.dhikrSound, string][] = [["phone", L("صوت إشعار الهاتف", "Phone notification sound")], ["chime", L("نغمة نور القصيرة", "Noor short chime")], ["spoken", L("ذكر منطوق", "Spoken dhikr")], ["none", L("بدون صوت", "No sound")]];
   return (
     <Section title={L("ذكر دوري", "Dhikr reminders")} hint={L("إشعار قصير بذكر من حصن المسلم كل مدة تختارها، بين الوقتين اللذين تحددهما (افتراضيًا من 8 صباحًا إلى 10 مساءً). يعمل والتطبيق مغلق لمدة 30 يومًا، ويتجدد كلما فتحت التطبيق. معطّل افتراضيًا.", "A short notification with a dhikr from Hisn al-Muslim every interval you choose, between the hours you set (8 AM to 10 PM by default). Works when the app is closed for 30 days and refreshes each time you open the app. Off by default.")}>
       <Switch on={p.dhikr} label={L("تفعيل الذكر الدوري", "Dhikr reminders")} onClick={toggle} />

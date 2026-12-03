@@ -163,13 +163,26 @@ public class AdhanService extends Service {
         NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
         Notification n = new NotificationCompat.Builder(c, CH_REMIND)
             .setSmallIcon(R.drawable.ic_stat_noor)
-            .setContentTitle("هل صلّيت " + FIVE_AR[pi] + "؟").setContentText("اضغط «صليت» لتسجيلها في نور.")
+            .setContentTitle("هل صلّيت " + FIVE_AR[pi] + "؟").setContentText("صليت ولا لا؟ اضغط «صليت» لتسجيلها في نور.")
             .setColor(0xFF4C3423).setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(open(c)).setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT).setTimeoutAfter(3 * 60 * 60 * 1000L)
             .addAction(0, "صليت ✓ · Prayed", action(c, "PRAYED", p, k, ID_NUDGE))
             .addAction(0, "لسه · Later", action(c, "LATER", p, k, ID_NUDGE)).build();
         nm.notify(ID_NUDGE, n);
+    }
+
+    /** The check 12 minutes after the adhan: a light notification, only if the prayer is not already marked in the log. */
+    static void askNotification(Context c, JSONObject it) {
+        String p = it.optString("p");
+        if (prayerIndex(p) < 0) return;
+        String k = dayKey(it.optLong("ref", it.optLong("at", System.currentTimeMillis())));
+        try {
+            JSONObject log = new JSONObject(AdhanScheduler.prefs(c).getString("log", "{}"));
+            org.json.JSONArray a = log.optJSONArray(k);
+            if (a != null) for (int i = 0; i < a.length(); i++) if (p.equals(a.optString(i))) return;
+        } catch (Exception ignored) { }
+        nudgeNotification(c, p, k);
     }
 
     /** True while the adhan sound is on (used by the Home banner). */

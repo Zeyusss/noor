@@ -5,7 +5,7 @@ import { NO_TUNE } from "../src/features/prayer/prayer";
 
 const CAIRO = { lat: 30.0444, lon: 31.2357, tz: "Africa/Cairo" };
 const NOW = Date.UTC(2026, 11, 1, 22, 0, 0); // 2 Dec 2026, 00:00 in Cairo (UTC+2)
-const on = { ...DEFAULTS, on: true };
+const on = { ...DEFAULTS, on: true, ask: false };
 const base = (over: Partial<BuildInput> = {}): BuildInput => ({ loc: CAIRO, method: 5, school: 0, tune: NO_TUNE, prefs: on, now: NOW, days: DAYS, l: 0, city: "القاهرة", ...over });
 const cairoClock = (ms: number) => new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hour12: false }).format(ms);
 
@@ -146,4 +146,15 @@ test("spoken dhikr: each reminder carries the clip number of its own text; other
   const other = buildItems(base({ prefs: { ...on, dhikr: true, dhikrSound: "chime" }, days: 1, dhikr: pool })).filter((i) => i.kind === "dhikr");
   assert.ok(other.every((it) => it.clip === undefined));
   assert.equal(normPrefs({ dhikrSound: "spoken" }).dhikrSound, "spoken");
+});
+
+test("did-you-pray check: one 'ask' item 12 minutes after each adhan, none when off, and spoken dhikr is the default", () => {
+  const on1 = buildItems(base({ prefs: { ...on, ask: true }, days: 1 }));
+  const adhan = on1.filter((i) => i.kind === "adhan"), ask = on1.filter((i) => i.kind === "ask");
+  assert.equal(ask.length, adhan.length);
+  ask.forEach((a) => { const ad = adhan.find((x) => x.p === a.p)!; assert.equal(a.at, ad.at + 12 * 60000); assert.equal(a.ref, ad.at); });
+  assert.equal(new Set(on1.map((i) => i.id)).size, on1.length);
+  assert.equal(buildItems(base({ prefs: { ...on, ask: false }, days: 1 })).filter((i) => i.kind === "ask").length, 0);
+  assert.equal(normPrefs({}).dhikrSound, "spoken");
+  assert.equal(normPrefs({}).ask, true);
 });
