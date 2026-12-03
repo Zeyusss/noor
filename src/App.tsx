@@ -24,6 +24,7 @@ const DeleteData = lazy(() => import("./features/settings/DeleteData"));
 const Sources = lazy(() => import("./features/settings/Sources"));
 const Search = lazy(() => import("./features/quran/Search"));
 const Prayer = lazy(() => import("./features/prayer/Prayer"));
+const Ruqyah = lazy(() => import("./features/ruqyah/Ruqyah"));
 const Tasbih = lazy(() => import("./features/adhkar/Tasbih"));
 const Memorized = lazy(() => import("./features/quran/Memorized"));
 const AdhkarIndex = lazy(() => import("./features/adhkar/Adhkar").then((m) => ({ default: m.AdhkarIndex })));
@@ -93,6 +94,7 @@ export default function App() {
           <Route path="prayer" element={<Prayer />} />
           <Route path="memorized" element={<Memorized />} />
           <Route path="more" element={<More />} />
+          <Route path="more/ruqyah" element={<Ruqyah />} />
           <Route path="more/adhkar" element={<AdhkarIndex />} />
           <Route path="more/adhkar/:id" element={<AdhkarReader />} />
           <Route path="more/tasbih" element={<Tasbih />} />

@@ -9,6 +9,7 @@ export default function More() {
   const groups: [string, Item[]][] = [
     [L("العبادة والأذكار", "Worship and remembrance"), [
       ["/more/adhkar", L("الأذكار", "Adhkar"), L("صباح ومساء ونوم وبعد الصلاة", "Morning, evening, sleep and after prayer"), "ذكر"],
+      ["/more/ruqyah", L("الرقية الشرعية", "Ruqyah"), L("آيات وأدعية ثابتة مع المصدر", "Verses and supplications with sources"), "رقية"],
       ["/more/tasbih", L("السبحة", "Tasbih"), L("عدّاد أذكار مع تصفير واهتزاز خفيف", "Dhikr counter with a light buzz"), "سبح"],
       ["/khatma", L("خطة الختمة", "Khatma plan"), L("اختم القرآن في المدة التي تناسبك", "Finish the Quran in the time that suits you"), "ختم"],
       ["/more/qada", L("عدّاد القضاء", "Missed prayers counter"), L("الصلوات الفائتة وقضاؤها", "Prayers you are making up"), "قضاء"],
