@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import SubPage, { useL } from "../../shared/components/SubPage";
 import AsyncView from "../../shared/components/AsyncView";
 import { useAsync } from "../../shared/hooks/useAsync";
-import { AFTER_PRAYER, MORNING_EVENING, SLEEP, WAKE, loadHisn, markDone, stageNow } from "./adhkar";
+import { AFTER_PRAYER, MORNING_EVENING, SLEEP, WAKE, isSlug, loadHisn, markDone, stageNow, viewOf } from "./adhkar";
 
 const SOURCE_AR = "المصدر: حصن المسلم (hisnmuslim.com). النصوص مأخوذة كما هي من الموقع.";
 const SOURCE_EN = "Source: Hisn al-Muslim (hisnmuslim.com). Texts are used exactly as published there.";
@@ -12,8 +12,9 @@ export function AdhkarIndex() {
   const { L, nf } = useL();
   const [q, setQ] = useState("");
   const [state, retry] = useAsync(() => loadHisn(), []);
-  const top: [number, string][] = [
-    [MORNING_EVENING, L("أذكار الصباح والمساء", "Morning and evening adhkar")],
+  const top: [number | string, string][] = [
+    ["morning", L("أذكار الصباح", "Morning adhkar")],
+    ["evening", L("أذكار المساء", "Evening adhkar")],
     [AFTER_PRAYER, L("أذكار بعد الصلاة", "Adhkar after prayer")],
     [SLEEP, L("أذكار النوم", "Adhkar before sleep")],
     [WAKE, L("أذكار الاستيقاظ", "Adhkar on waking")],
@@ -22,7 +23,8 @@ export function AdhkarIndex() {
     <SubPage title={L("الأذكار", "Adhkar")} sub={L("من حصن المسلم", "From Hisn al-Muslim")}>
       <AsyncView state={state} retry={retry}>
         {(cats) => {
-          const list = q.trim() ? cats.filter((c) => c.title.includes(q.trim())) : cats;
+          const all = cats.filter((c) => c.id !== MORNING_EVENING); // morning and evening have their own two entries
+          const list = q.trim() ? all.filter((c) => c.title.includes(q.trim())) : all;
           return (
             <>
               {!q.trim() && (
@@ -70,7 +72,7 @@ export function AdhkarReader() {
     <SubPage title={L("الأذكار", "Adhkar")} back="/more/adhkar">
       <AsyncView state={state} retry={retry}>
         {(cats) => {
-          const c = cats.find((x) => String(x.id) === id);
+          const c = viewOf(cats, id);
           if (!c) return <p className="py-10 text-center text-muted">{L("القسم غير موجود", "Not found")}</p>;
           const total = c.items.length;
           const left = (i: number) => Math.max(0, c.items[i].n - (counts[i] ?? 0));
@@ -116,6 +118,7 @@ export function AdhkarReader() {
                   <Link to="/" onClick={() => k && markDone(k)} className="inline-block rounded-full bg-brown px-6 py-2 text-sm font-semibold text-white">{allDone ? L("تقبّل الله، العودة إلى الرئيسية", "Done, back to Home") : L("أتممتها، العودة إلى الرئيسية", "Mark as done and go Home")}</Link>
                 </div>
               )}
+              {isSlug(id) && <p className="mx-6 mt-4 text-center text-xs text-muted">{L("الصباح والمساء قائمة واحدة في الكتاب. هنا حذفنا فقط ما نصّه خاص بالوقت الآخر. بعض الأذكار صيغتها صباحية كما في الكتاب، وفي بعضها صيغة المساء مكتوبة داخل النص.", "Morning and evening are one list in the book. Here we only left out what is worded for the other time. Some adhkar are worded for the morning as in the book, and some carry the evening wording inside the text.")}</p>}
               <p className="mx-6 mt-4 text-center text-xs text-muted">{L(SOURCE_AR, SOURCE_EN)}</p>
             </>
           );

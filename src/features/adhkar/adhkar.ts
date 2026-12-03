@@ -79,7 +79,7 @@ export const loadHisn = (): Promise<Cat[]> => (loaded ??= import("../../data/his
 
 export const MORNING_EVENING = 27, SLEEP = 28, WAKE = 1, AFTER_PRAYER = 25;
 export type Kind = "morning" | "evening" | "sleep" | "after";
-export interface Pick { kind: Kind; id: number; prayer?: Five; key: string }
+export interface Pick { kind: Kind; id: number; prayer?: Five; key: string; route?: string }
 
 // "done today" marks, so the reminder card goes away once he has read it
 export const adhkarDone = makeStore<Record<string, true>>("qk.adhkardone", {});
@@ -101,8 +101,24 @@ export function pickAdhkar(day: Day | undefined, nowMin: number): Pick | null {
     const s = at(p);
     if (nowMin >= s && nowMin < s + AFTER_WINDOW) return { kind: "after", id: AFTER_PRAYER, prayer: p, key: `after-${p}` };
   }
-  if (nowMin >= at("Fajr") && nowMin < at("Dhuhr")) return { kind: "morning", id: MORNING_EVENING, key: "morning" };
-  if (nowMin >= at("Asr") && nowMin < at("Isha")) return { kind: "evening", id: MORNING_EVENING, key: "evening" };
+  if (nowMin >= at("Fajr") && nowMin < at("Dhuhr")) return { kind: "morning", id: MORNING_EVENING, key: "morning", route: "morning" };
+  if (nowMin >= at("Asr") && nowMin < at("Isha")) return { kind: "evening", id: MORNING_EVENING, key: "evening", route: "evening" };
   if (nowMin >= at("Isha") || nowMin < at("Fajr")) return { kind: "sleep", id: SLEEP, key: "sleep" };
   return null; // between Dhuhr and Asr: nothing to remind
+}
+
+// Morning and evening adhkar are one list in the source (category 27). Two pages are made from it by leaving out the items whose own text
+// says they are for the other time: item 22 says "ثلاث مرات إذا أمسى" (evening only); items 18, 19 and 20 say "إذا أصبح" (morning only).
+// No text is changed. Where an item is worded for the morning, the book gives the evening wording inside the same text or not at all.
+export const MORNING_ONLY: readonly number[] = [18, 19, 20], EVENING_ONLY: readonly number[] = [22];
+export type Slug = "morning" | "evening";
+export const isSlug = (id: string | undefined): id is Slug => id === "morning" || id === "evening";
+/** The category to show for a route id: a hisn category number, or "morning" / "evening" (the shared list without the other time's items). */
+export function viewOf(cats: Cat[], id: string | undefined): Cat | undefined {
+  if (isSlug(id)) {
+    const c = cats.find((x) => x.id === MORNING_EVENING); if (!c) return undefined;
+    const skip = id === "morning" ? EVENING_ONLY : MORNING_ONLY;
+    return { ...c, title: id === "morning" ? "أذكار الصباح" : "أذكار المساء", items: c.items.filter((_, i) => !skip.includes(i)) };
+  }
+  return cats.find((x) => String(x.id) === id);
 }

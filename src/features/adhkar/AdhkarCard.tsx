@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import AsyncView from "../../shared/components/AsyncView";
 import { useL } from "../../shared/components/SubPage";
 import { useAsync } from "../../shared/hooks/useAsync";
-import { adhkarDone, isDone, loadHisn, pickAdhkar, markDone } from "./adhkar";
+import { adhkarDone, isDone, loadHisn, pickAdhkar, markDone, viewOf } from "./adhkar";
+import { ruled } from "../../shared/lib/ruled";
 import { dayKey, ddmmyyyy, secondsNow, usePrayerStore, type Day } from "../prayer/prayer";
 
 const PN = { Fajr: ["الفجر", "Fajr"], Dhuhr: ["الظهر", "Dhuhr"], Asr: ["العصر", "Asr"], Maghrib: ["المغرب", "Maghrib"], Isha: ["العشاء", "Isha"] } as const;
@@ -30,13 +31,13 @@ export default function AdhkarCard() {
       </div>
       <AsyncView state={state} retry={retry}>
         {(cats) => {
-          const c = cats.find((x) => x.id === pick.id)!;
+          const c = viewOf(cats, pick.route ?? String(pick.id))!;
           const first = c.items[0];
           return (
             <>
-              <p lang="ar" dir="rtl" className="quran-text mt-2 line-clamp-3 text-[19px] leading-[2] text-ink">{first.t}</p>
+              <p lang="ar" dir="rtl" className="quran-text mt-2 line-clamp-3 text-ink" style={ruled(19, 2.3)}>{first.t}</p>
               <div className="mt-3 flex items-center gap-2">
-                <Link to={`/more/adhkar/${pick.id}?k=${pick.key}`} className="inline-flex min-h-11 items-center rounded-full bg-brown px-5 py-1.5 text-sm font-semibold text-white">{L("افتح الأذكار", "Open")}</Link>
+                <Link to={`/more/adhkar/${pick.route ?? pick.id}?k=${pick.key}`} className="inline-flex min-h-11 items-center rounded-full bg-brown px-5 py-1.5 text-sm font-semibold text-white">{L("افتح الأذكار", "Open")}</Link>
                 <button onClick={() => markDone(pick.key)} className="min-h-11 rounded-full border border-line px-4 py-1.5 text-sm text-brown">{L("أتممتها", "Done")}</button>
                 <span className="ms-auto text-xs text-muted">{nf(c.items.length)} {L("ذكر", "adhkar")}</span>
               </div>
