@@ -55,6 +55,7 @@ jobs:
         run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Check the signing secrets exist (values are never printed)
+        id: sec
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -65,9 +66,15 @@ jobs:
           for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [ -z "${!v}" ]; then missing="$missing $v"; fi
           done
-          if [ -n "$missing" ]; then echo "::error::Missing repository secrets:$missing"; exit 1; fi
+          if [ -n "$missing" ]; then
+            echo "have=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Signed release skipped: these repository secrets are not set:$missing. Nothing is wrong with the code; the signed build runs once the secrets are added."
+          else
+            echo "have=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Decode the keystore to a temporary file outside the repo
+        if: steps.sec.outputs.have == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
@@ -76,6 +83,7 @@ jobs:
           echo "KEYSTORE_PATH=$RUNNER_TEMP/noor-release.jks" >> "$GITHUB_ENV"
 
       - name: Build the signed APK
+        if: steps.sec.outputs.have == 'true'
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -85,6 +93,7 @@ jobs:
         run: bash android-app/build.sh release
 
       - name: Verify the APK signature and print the signing certificate SHA-256
+        if: steps.sec.outputs.have == 'true'
         run: |
           set -e
           apk=android-app/android/app/build/outputs/apk/release/app-release.apk
@@ -97,6 +106,7 @@ jobs:
           if grep -qi "Android Debug" "$RUNNER_TEMP/apksigner.txt"; then echo "::error::APK is signed with the Android debug key"; exit 1; fi
 
       - name: Name the APK and write its SHA-256
+        if: steps.sec.outputs.have == 'true'
         id: pack
         run: |
           set -e
@@ -111,6 +121,7 @@ jobs:
         run: rm -f "$RUNNER_TEMP/noor-release.jks"
 
       - name: Keep the APK as a run artifact
+        if: steps.sec.outputs.have == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: noor-apk
@@ -118,7 +129,7 @@ jobs:
           retention-days: 14
 
       - name: Attach to the GitHub Release
-        if: steps.tag.outputs.tag != ''
+        if: steps.sec.outputs.have == 'true' && steps.tag.outputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.tag.outputs.tag }}
