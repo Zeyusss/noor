@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildItems, DAYS, DEFAULTS, normPrefs, type BuildInput } from "../src/features/prayer/alertList";
+import { buildItems, DAYS, DEFAULTS, normPrefs, windowOk, type BuildInput } from "../src/features/prayer/alertList";
 import { NO_TUNE } from "../src/features/prayer/prayer";
 
 const CAIRO = { lat: 30.0444, lon: 31.2357, tz: "Africa/Cairo" };
@@ -113,4 +113,15 @@ test("louder voices: valid choice, and the Fajr adhan follows the louder file", 
   assert.equal(items[0].sound, "fajr-loud"); assert.equal(items[1].sound, "muezzin1-loud");
   const plain = buildItems(base({ prefs: { ...on, sound: "muezzin3" }, days: 1 }));
   assert.equal(plain[0].sound, "fajr"); assert.equal(plain[1].sound, "muezzin3");
+});
+
+test("dhikr window: user chosen start and end, bad windows fall back, both salawat forms are in the pool", async () => {
+  const items = buildItems(base({ prefs: { ...on, dhikr: true, dhikrEvery: 60, dhikrFrom: "09:30", dhikrTo: "11:30" }, days: 1, dhikr: ["x"] })).filter((i) => i.kind === "dhikr");
+  assert.deepEqual(items.map((i) => cairoClock(i.at)), ["09:30", "10:30", "11:30"]);
+  assert.deepEqual([windowOk("08:00", "22:00"), windowOk("22:00", "08:00"), windowOk("10:00", "10:20"), windowOk("8:00", "22:00")], [true, false, false, false]);
+  const p = normPrefs({ dhikrFrom: "22:00", dhikrTo: "08:00" });
+  assert.equal(p.dhikrFrom, "08:00"); assert.equal(p.dhikrTo, "22:00");
+  const pool = (await import("../src/data/dhikrPool.json")).default as string[];
+  const bare = pool.map((x) => x.replace(/[\u064B-\u065F\u0670]/g, ""));
+  assert.ok(bare.some((x) => x.includes("على نبينا محمد")) && bare.some((x) => x.includes("وبارك على سيدنا محمد")));
 });

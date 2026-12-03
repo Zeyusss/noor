@@ -5,8 +5,8 @@ import { Capacitor, registerPlugin } from "@capacitor/core";
 import { makeStore } from "../../shared/lib/store";
 import { prayerStore } from "./prayer";
 import dhikrPool from "../../data/dhikrPool.json";
-import { DAYS, buildItems, normPrefs, isAdhanVoice, text, LEADS, DHIKR_EVERY, DEFAULTS, type AlertSound, type Item, type NativePrefs } from "./alertList";
-export { LEADS, DHIKR_EVERY, normPrefs, isAdhanVoice };
+import { DAYS, buildItems, normPrefs, isAdhanVoice, text, LEADS, DHIKR_EVERY, windowOk, DEFAULTS, type AlertSound, type Item, type NativePrefs } from "./alertList";
+export { LEADS, DHIKR_EVERY, normPrefs, isAdhanVoice, windowOk };
 export type { AlertSound, NativePrefs };
 import { cityLabel } from "./cities";
 

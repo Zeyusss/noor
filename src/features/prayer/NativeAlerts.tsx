@@ -5,7 +5,7 @@ import { btn } from "../more/ui";
 import { Collapsible, Row, Section, Switch } from "../more/settingsUi";
 import { FIVE } from "./log";
 import { usePrayerStore } from "./prayer";
-import { DHIKR_EVERY, LEADS, alertProblems, openBattery, openAppSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
+import { DHIKR_EVERY, LEADS, windowOk, alertProblems, openBattery, openAppSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
 
 /** Keeps the phone's scheduled alerts in step with the saved place, method and choices. Renders nothing. */
 export function NativeAlertSync() {
@@ -196,7 +196,7 @@ function DhikrSection() {
   const label = (n: number) => n < 60 ? (lang === "ar" ? `${n.toLocaleString("ar-EG")} دقيقة` : `${n} min`) : n === 60 ? L("ساعة", "1 hour") : lang === "ar" ? `${(n / 60).toLocaleString("ar-EG")} ساعات` : `${n / 60} hours`;
   const sounds: [typeof p.dhikrSound, string][] = [["phone", L("صوت إشعار الهاتف", "Phone notification sound")], ["chime", L("نغمة نور القصيرة", "Noor short chime")], ["none", L("بدون صوت", "No sound")]];
   return (
-    <Section title={L("ذكر دوري", "Dhikr reminders")} hint={L("إشعار قصير بذكر من حصن المسلم كل مدة تختارها، من الثامنة صباحًا إلى العاشرة مساءً. يعمل والتطبيق مغلق لمدة 30 يومًا، ويتجدد كلما فتحت التطبيق. معطّل افتراضيًا.", "A short notification with a dhikr from Hisn al-Muslim every interval you choose, between 8 AM and 10 PM. Works when the app is closed for 30 days and refreshes each time you open the app. Off by default.")}>
+    <Section title={L("ذكر دوري", "Dhikr reminders")} hint={L("إشعار قصير بذكر من حصن المسلم كل مدة تختارها، بين الوقتين اللذين تحددهما (افتراضيًا من 8 صباحًا إلى 10 مساءً). يعمل والتطبيق مغلق لمدة 30 يومًا، ويتجدد كلما فتحت التطبيق. معطّل افتراضيًا.", "A short notification with a dhikr from Hisn al-Muslim every interval you choose, between the hours you set (8 AM to 10 PM by default). Works when the app is closed for 30 days and refreshes each time you open the app. Off by default.")}>
       <Switch on={p.dhikr} label={L("تفعيل الذكر الدوري", "Dhikr reminders")} onClick={toggle} />
       {p.dhikr && (
         <>
@@ -204,6 +204,18 @@ function DhikrSection() {
             <p className="text-sm font-semibold text-ink">{L("كل كم؟", "How often")}</p>
             <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label={L("المدة بين التذكيرات", "Time between reminders")}>
               {DHIKR_EVERY.map((n) => <button key={n} type="button" role="radio" aria-checked={p.dhikrEvery === n} onClick={() => nativePrefs.set({ ...p, dhikrEvery: n })} className={`min-h-10 rounded-full border px-3 text-sm font-semibold ${p.dhikrEvery === n ? "border-brown bg-brown text-white" : "border-gold/50 text-brown"}`}>{label(n)}</button>)}
+            </div>
+          </Row>
+          <Row>
+            <p className="text-sm font-semibold text-ink">{L("الوقت", "Hours")}</p>
+            <p className="mt-0.5 text-xs text-muted">{L("يصلك التذكير من وقت البدء إلى وقت الانتهاء، وبقية اليوم هادئة.", "Reminders come between the start and the end time. The rest of the day is quiet.")}</p>
+            <div className="mt-2 flex flex-wrap gap-4">
+              <label className="block text-sm font-semibold text-ink">{L("من", "From")}
+                <input type="time" value={p.dhikrFrom} onChange={(e) => { if (!e.target.value) return; if (windowOk(e.target.value, p.dhikrTo)) { setMsg(""); nativePrefs.set({ ...p, dhikrFrom: e.target.value }); } else setMsg(L("وقت البدء لازم يكون قبل وقت الانتهاء بنصف ساعة على الأقل.", "The start time must be at least 30 minutes before the end time.")); }} className="mt-1 block min-h-11 rounded-xl border border-gold/50 bg-card px-3 text-base text-ink" />
+              </label>
+              <label className="block text-sm font-semibold text-ink">{L("إلى", "To")}
+                <input type="time" value={p.dhikrTo} onChange={(e) => { if (!e.target.value) return; if (windowOk(p.dhikrFrom, e.target.value)) { setMsg(""); nativePrefs.set({ ...p, dhikrTo: e.target.value }); } else setMsg(L("وقت الانتهاء لازم يكون بعد وقت البدء بنصف ساعة على الأقل.", "The end time must be at least 30 minutes after the start time.")); }} className="mt-1 block min-h-11 rounded-xl border border-gold/50 bg-card px-3 text-base text-ink" />
+              </label>
             </div>
           </Row>
           <Row>
