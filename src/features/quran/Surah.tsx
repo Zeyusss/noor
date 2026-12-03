@@ -49,6 +49,11 @@ const Gear = () => (
 
 
 const mushafMode = makeStore<boolean>("qk.mushaf", false);
+/** Mushaf mode: every text line gets a fixed height and a thin gold rule under it, so the text sits on ruled lines like a printed mushaf. */
+const mushafRules = (fs: number): React.CSSProperties => {
+  const lh = Math.round(fs * 2.35);
+  return { fontSize: fs, lineHeight: `${lh}px`, backgroundImage: `linear-gradient(to bottom, transparent ${lh - 1.5}px, color-mix(in srgb, var(--gold) 45%, transparent) ${lh - 1.5}px)`, backgroundSize: `100% ${lh}px`, backgroundAttachment: "local", paddingTop: 0, paddingBottom: 0 };
+};
 
 export default function Surah() {
   const { id } = useParams();
@@ -213,7 +218,7 @@ function Reader({ n }: { n: number }) {
               </div>
             )}
             {mushaf && !memo ? (
-              <div lang="ar" dir="rtl" className="quran-text mx-4 mb-4 rounded-2xl border border-gold/30 bg-card/70 px-4 py-3 text-justify text-ink" style={{ fontSize: Math.round(size * 0.82), lineHeight: 2.7 }}>
+              <div lang="ar" dir="rtl" className="quran-text mx-4 mb-4 rounded-2xl border border-gold/30 bg-card/70 px-4 text-justify text-ink" style={mushafRules(Math.round(size * 0.82))}>
                 {ar.ayahs.filter((a) => !(n === 1 && a.numberInSurah === 1)).map((a) => (
                   <span key={a.number} id={`a${a.numberInSurah}`} data-ayah={a.numberInSurah} className={`scroll-mt-4 box-decoration-clone rounded-lg px-1.5 py-1 transition-colors ${here && player.index === a.numberInSurah - 1 && (player.playing || player.time > 0) ? "bg-gold/40" : ""}`}>
                     <TajweedText text={stripBismillah(a, n, bismillah)} marked={tjData?.[0].ayahs[a.numberInSurah - 1]?.text} />{" "}
