@@ -5,7 +5,7 @@ import { FIVE } from "./log";
 import { prayerInstants, type Loc, type Tune } from "./prayer";
 
 export interface Item { id: number; at: number; sound: string; title: string; body: string; kind?: "adhan" | "remind" | "kahf" | "dhikr" }
-export type AlertSound = "muezzin1" | "muezzin2" | "muezzin3" | "haram" | "chime" | "system";
+export type AlertSound = "muezzin1" | "muezzin2" | "muezzin3" | "haram" | "muezzin1-loud" | "muezzin3-loud" | "haram-loud" | "chime" | "system";
 export const LEADS = [0, 5, 10, 15, 30] as const;
 /** Periodic dhikr reminder: minutes between reminders, the sound, and the daily window (08:00 to 22:00 on the phone's clock). */
 export const DHIKR_EVERY = [30, 60, 120, 180, 360] as const;
@@ -16,14 +16,16 @@ export const DEFAULTS: NativePrefs = { on: false, per: { Fajr: true, Dhuhr: true
 /** Saved choices with defaults filled in. Earlier test builds saved "adhan" and "adhan2" as the sound name. */
 export const normPrefs = (p: Omit<Partial<NativePrefs>, "sound"> & { sound?: string }): NativePrefs => {
   const legacy = p.sound === "adhan" || p.sound === "adhan2" ? "muezzin1" : p.sound;
-  const ok = ["muezzin1", "muezzin2", "muezzin3", "haram", "chime", "system"].includes(legacy ?? "");
+  const ok = ADHAN_VOICES.concat(["chime", "system"]).includes(legacy ?? "");
   return { on: !!p.on, per: { ...DEFAULTS.per, ...(p.per ?? {}) }, sound: (ok ? legacy : "muezzin1") as AlertSound, fajr: p.fajr ?? true, alarm: p.alarm ?? true,
     remind: (LEADS as readonly number[]).includes(p.remind as number) ? (p.remind as number) : 0, kahf: !!p.kahf,
     kahfTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(p.kahfTime ?? "") ? (p.kahfTime as string) : "09:00",
     dhikr: !!p.dhikr, dhikrEvery: (DHIKR_EVERY as readonly number[]).includes(p.dhikrEvery as number) ? (p.dhikrEvery as number) : 60,
     dhikrSound: p.dhikrSound === "chime" || p.dhikrSound === "none" ? p.dhikrSound : "phone" };
 };
-export const isAdhanVoice = (s: AlertSound) => s === "muezzin1" || s === "muezzin2" || s === "muezzin3" || s === "haram";
+/** The louder choices are the same recordings with the volume raised and the quiet parts evened out (see NOTICE.md). */
+const ADHAN_VOICES: string[] = ["muezzin1", "muezzin2", "muezzin3", "haram", "muezzin1-loud", "muezzin3-loud", "haram-loud"];
+export const isAdhanVoice = (s: AlertSound) => ADHAN_VOICES.includes(s);
 
 export const DAYS = 60; // scheduled ahead each time the app opens; the phone keeps them after a restart. The native part warns when under 7 days are left.
 const NAMES: Record<Five, [string, string]> = { Fajr: ["الفجر", "Fajr"], Dhuhr: ["الظهر", "Dhuhr"], Asr: ["العصر", "Asr"], Maghrib: ["المغرب", "Maghrib"], Isha: ["العشاء", "Isha"] };
@@ -37,7 +39,7 @@ export function text(name: Five | null, city: string, at: Date, l: number) {
     ? { title: name ? `It is now time for the ${NAMES[name][1]} adhan` : "Noor adhan test", body: `${place} · May Allah accept from you` }
     : { title: name ? `حان الآن موعد أذان ${NAMES[name][0]}` : "تجربة أذان نور", body: `${place} · تقبل الله` };
 }
-export const soundFor = (p: NativePrefs, name: Five | null) => (name === "Fajr" && p.fajr && isAdhanVoice(p.sound) ? "fajr" : p.sound);
+export const soundFor = (p: NativePrefs, name: Five | null) => (name === "Fajr" && p.fajr && isAdhanVoice(p.sound) ? (p.sound.endsWith("-loud") ? "fajr-loud" : "fajr") : p.sound);
 
 function remindText(name: Five, city: string, at: Date, lead: number, l: number) {
   const time = at.toLocaleTimeString(l ? "en" : "ar-EG", { hour: "numeric", minute: "2-digit" });

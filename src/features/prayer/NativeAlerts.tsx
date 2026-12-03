@@ -65,6 +65,9 @@ export default function NativeAlerts() {
     ["muezzin2", L("مؤذن ٢", "Muezzin 2"), L("صوت مختلف", "A different voice")],
     ["muezzin3", L("مؤذن ٣", "Muezzin 3"), L("قصير", "Short")],
     ["haram", L("الحرم المكي", "Makkah (Haram)"), L("تسجيل من المسجد الحرام", "Recorded at the Great Mosque")],
+    ["muezzin1-loud", L("مؤذن ١ (صوت أعلى)", "Muezzin 1 (louder)"), L("نفس التسجيل بصوت أعلى", "Same recording, louder")],
+    ["muezzin3-loud", L("مؤذن ٣ (صوت أعلى)", "Muezzin 3 (louder)"), L("نفس التسجيل بصوت أعلى", "Same recording, louder")],
+    ["haram-loud", L("الحرم المكي (صوت أعلى)", "Makkah (louder)"), L("نفس التسجيل بصوت أعلى", "Same recording, louder")],
     ["chime", L("نغمة قصيرة", "Short chime"), L("من غير أذان", "No adhan")],
     ["system", L("صوت الإشعار العادي", "Default sound"), L("صوت هاتفك", "Your phone's sound")],
   ];
@@ -106,7 +109,7 @@ export default function NativeAlerts() {
             {isAdhanVoice(p.sound) && (
               <div className="border-t border-gold/20">
                 {sw(p.fajr, L("أذان فجر خاص", "Special Fajr adhan"), () => { stopPreview(); set({ fajr: !p.fajr }); }, L("فيه «الصلاة خير من النوم»", "With “prayer is better than sleep”"))}
-                {p.fajr && <div className="px-4 pb-3"><button type="button" onClick={() => preview("fajr")} className="min-h-11 rounded-full border border-brown px-4 text-sm font-semibold text-brown">{playing === "fajr" ? L("■ إيقاف", "■ Stop") : L("▶ استمع إلى أذان الفجر", "▶ Listen to the Fajr adhan")}</button></div>}
+                {p.fajr && <div className="px-4 pb-3"><button type="button" onClick={() => preview(p.sound.endsWith("-loud") ? "fajr-loud" : "fajr")} className="min-h-11 rounded-full border border-brown px-4 text-sm font-semibold text-brown">{playing === "fajr" || playing === "fajr-loud" ? L("■ إيقاف", "■ Stop") : L("▶ استمع إلى أذان الفجر", "▶ Listen to the Fajr adhan")}</button></div>}
               </div>
             )}
           </Collapsible>

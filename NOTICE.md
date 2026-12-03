@@ -48,6 +48,10 @@ credit below must stay, and the CC BY-SA recordings stay under CC BY-SA.
   Islamic Center Malmö (Besim Azemi). CC BY 3.0.
   <https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm>
 - `chime.ogg`: a short tone made for this project.
+- `muezzin1-loud.ogg`, `muezzin3-loud.ogg`, `haram-loud.ogg`, `fajr-loud.ogg`: the same recordings as
+  `muezzin1`, `muezzin3`, `haram` and `fajr` above, with the volume raised (about 4 LU louder, evened out with a
+  compressor and a peak limiter, made with ffmpeg). Nothing else was changed, so each file keeps the license and the
+  credit of its source recording.
 
 ## Adhkar and tasbih phrases
 

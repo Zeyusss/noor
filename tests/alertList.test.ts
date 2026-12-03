@@ -106,3 +106,11 @@ test("normPrefs: bad dhikr values fall back to every 60 minutes with the phone s
   const p = normPrefs({ dhikr: true, dhikrEvery: 7, dhikrSound: "x" as never });
   assert.equal(p.dhikrEvery, 60); assert.equal(p.dhikrSound, "phone"); assert.equal(p.dhikr, true);
 });
+
+test("louder voices: valid choice, and the Fajr adhan follows the louder file", () => {
+  assert.equal(normPrefs({ sound: "haram-loud" }).sound, "haram-loud");
+  const items = buildItems(base({ prefs: { ...on, sound: "muezzin1-loud", fajr: true }, days: 1 }));
+  assert.equal(items[0].sound, "fajr-loud"); assert.equal(items[1].sound, "muezzin1-loud");
+  const plain = buildItems(base({ prefs: { ...on, sound: "muezzin3" }, days: 1 }));
+  assert.equal(plain[0].sound, "fajr"); assert.equal(plain[1].sound, "muezzin3");
+});
