@@ -112,8 +112,13 @@ export default function NativeAlerts() {
             </div>
           </Row>
           <Row>
+            <p className="text-sm font-semibold text-ink">{L("تنبيه منطوق قبل الأذان", "Spoken heads-up before the adhan")}</p>
+            <p className="mt-0.5 text-xs text-muted">{L("قبل كل أذان بعشر دقائق يصلك إشعار بصوت منطوق: «باقي على صلاة كذا عشر دقائق». الصوت مولّد بالذكاء الاصطناعي ويحترم وضع الصامت.", "Ten minutes before each adhan a notification speaks: \"ten minutes left until the prayer\". The voice is AI-generated and respects silent mode.")}</p>
+            <div className="mt-2"><Switch on={p.pre} label={L("تنبيه قبل الأذان بعشر دقائق", "Heads-up 10 minutes before")} onClick={() => set({ pre: !p.pre })} /></div>
+          </Row>
+          <Row>
             <p className="text-sm font-semibold text-ink">{L("سؤال بعد الأذان", "Did-you-pray check")}</p>
-            <p className="mt-0.5 text-xs text-muted">{L("بعد الأذان بـ ١٢ دقيقة يصلك إشعار خفيف: صليت ولا لا؟ ولا يظهر لو سجّلت الصلاة قبله.", "12 minutes after the adhan a light notification asks whether you prayed. It does not appear if you already logged the prayer.")}</p>
+            <p className="mt-0.5 text-xs text-muted">{L("بعد الأذان بـ ١٥ دقيقة يصلك إشعار خفيف: صليت ولا لا؟ ولا يظهر لو سجّلت الصلاة قبله.", "15 minutes after the adhan a light notification asks whether you prayed. It does not appear if you already logged the prayer.")}</p>
             <div className="mt-2"><Switch on={p.ask} label={L("سؤال «صليت؟»", "Did-you-pray check")} onClick={() => set({ ask: !p.ask })} /></div>
           </Row>
           <Collapsible title={L("صوت الأذان", "Adhan voice")} summary={cur ? cur[1] : ""} defaultOpen>

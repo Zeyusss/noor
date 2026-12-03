@@ -363,7 +363,7 @@ public class AdhanService extends Service {
             }
             mp = new MediaPlayer();
             mp.setAudioAttributes(attrs);
-            AssetFileDescriptor fd = getAssets().openFd("public/adhan/dhikr/d" + clip + ".ogg");
+            AssetFileDescriptor fd = getAssets().openFd(item.optString("file", "").length() > 0 ? "public/adhan/" + item.optString("file") : "public/adhan/dhikr/d" + clip + ".ogg");
             mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength()); fd.close();
             mp.setOnCompletionListener(m -> finish(true));
             mp.setOnErrorListener((m, w, e) -> { finish(true); return true; });
