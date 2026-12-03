@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useL } from "../../shared/components/SubPage";
-import { askNotifications, batteryUnrestricted, fullscreenAllowed, isNative, openAppSettings, openBattery, openExactSettings, openFullscreenSettings, permissionState } from "../prayer/native";
+import { askNotifications, batteryUnrestricted, isNative, openAppSettings, openBattery, openExactSettings, permissionState } from "../prayer/native";
 
 type Geo = "granted" | "denied" | "prompt" | "unknown";
 
@@ -9,13 +9,11 @@ export function PermissionList() {
   const { L } = useL();
   const [perm, setPerm] = useState<{ notifications: string; exact: boolean } | null>(null);
   const [battery, setBattery] = useState<boolean | null>(null);
-  const [full, setFull] = useState<boolean | null>(null);
   const [geo, setGeo] = useState<Geo>("unknown");
   const refresh = () => {
     if (!isNative) return;
     permissionState().then(setPerm).catch(() => {});
     batteryUnrestricted().then(setBattery).catch(() => {});
-    fullscreenAllowed().then(setFull).catch(() => {});
     try { navigator.permissions?.query({ name: "geolocation" as PermissionName }).then((r) => setGeo(r.state as Geo)).catch(() => {}); } catch { /* not supported */ }
   };
   useEffect(() => {
@@ -35,8 +33,6 @@ export function PermissionList() {
       state: perm ? (perm.exact ? L("مسموح", "Allowed") : L("غير مسموح", "Not allowed")) : "", ok: perm ? perm.exact : null, btn: L("فتح الإعداد", "Open setting"), act: () => { openExactSettings().catch(() => {}); } },
     { k: "battery", title: L("البطارية بدون قيود", "Unrestricted battery"), why: L("حتى لا يؤخر الهاتف الأذان وهو مقفول (شاومي وأوبو وسامسونج).", "So the phone does not delay the adhan while locked (Xiaomi, Oppo, Samsung)."),
       state: battery === null ? "" : battery ? L("بدون قيود", "Unrestricted") : L("بقيود", "Restricted"), ok: battery, btn: L("فتح الإعداد", "Open setting"), act: () => openBattery() },
-    { k: "full", title: L("الشاشة الكاملة فوق القفل", "Full screen over the lock screen"), why: L("اختياري. لعرض شاشة الأذان فوق شاشة القفل. الشاشة الكاملة مغلقة افتراضيًا.", "Optional. To show the adhan screen over the lock screen. It is off by default."),
-      state: full === null ? "" : full ? L("مسموح", "Allowed") : L("غير مسموح", "Not allowed"), ok: full, btn: L("فتح الإعداد", "Open setting"), act: () => openFullscreenSettings() },
     { k: "geo", title: L("الموقع التقريبي", "Approximate location"), why: L("اختياري. لتحديد مدينتك للمواقيت والقبلة، ولا يغادر هاتفك. يمكنك اختيار مدينة بدله.", "Optional. To find your city for prayer times and Qibla; it never leaves your phone. You can pick a city instead."),
       state: geo === "granted" ? L("مسموح", "Allowed") : geo === "denied" ? L("مرفوض", "Refused") : geo === "prompt" ? L("لم يُطلب بعد", "Not asked yet") : L("يُطلب عند أول استخدام", "Asked on first use"),
       ok: geo === "granted" ? true : geo === "denied" ? false : null, btn: L("إعدادات التطبيق", "App settings"), act: () => openAppSettings() },

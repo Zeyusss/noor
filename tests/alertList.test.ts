@@ -128,11 +128,6 @@ test("adhan alerts carry the prayer name (used by the Prayed button); other aler
   assert.ok(items.filter((i) => i.kind !== "adhan").every((i) => i.p === undefined));
 });
 
-test("normPrefs: the full-screen adhan screen is off by default and keeps a saved choice", () => {
-  assert.equal(normPrefs({}).fullscreen, false);
-  assert.equal(normPrefs({ fullscreen: true }).fullscreen, true);
-});
-
 test("spoken dhikr: each reminder carries the clip number of its own text; other sounds carry none", () => {
   const pool = ["a", "b", "c"];
   const sp = buildItems(base({ prefs: { ...on, dhikr: true, dhikrSound: "spoken" }, days: 1, dhikr: pool })).filter((i) => i.kind === "dhikr");

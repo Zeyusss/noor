@@ -135,20 +135,6 @@ public class AdhanService extends Service {
         }
     }
 
-    /** Whether Android lets this app use full-screen intents right now (always allowed before Android 14). */
-    static boolean fullscreenGranted(Context c) {
-        if (Build.VERSION.SDK_INT >= 34) {
-            NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
-            return nm.canUseFullScreenIntent();
-        }
-        return true;
-    }
-
-    /** The full-screen adhan screen shows only when the user turned the setting on AND Android allows it. */
-    static boolean fullscreenAllowed(Context c) {
-        return AdhanScheduler.prefs(c).getBoolean("fullscreen", false) && fullscreenGranted(c);
-    }
-
     static PendingIntent nudgePending(Context c, String p, String k) {
         Intent i = new Intent(c, AdhanReceiver.class).setAction(NUDGE);
         if (p != null) i.putExtra("p", p).putExtra("k", k);
@@ -309,13 +295,6 @@ public class AdhanService extends Service {
         PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, AdhanService.class).setAction("STOP"), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         NotificationCompat.Builder nb = base(this, item, CH_PLAY).setOngoing(true).setPriority(NotificationCompat.PRIORITY_HIGH)
             .addAction(0, getString(R.string.adhan_stop), stop);
-        // the optional full-screen adhan screen (off by default; the user grants Android's permission themselves)
-        if (fullscreenAllowed(this)) {
-            Intent fs = new Intent(this, AdhanScreenActivity.class)
-                .putExtra("p", item.optString("p")).putExtra("at", item.optLong("at", System.currentTimeMillis()))
-                .putExtra("nid", item.optInt("id", 1)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            nb.setFullScreenIntent(PendingIntent.getActivity(this, 6100 + Math.max(0, prayerIndex(item.optString("p"))), fs, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE), true);
-        }
         Notification n = withActions(this, nb, item, false).build();
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(ID_PLAY, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);

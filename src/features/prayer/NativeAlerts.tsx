@@ -6,7 +6,7 @@ import { btn } from "../more/ui";
 import { Collapsible, Row, Section, Switch } from "../more/settingsUi";
 import { FIVE } from "./log";
 import { usePrayerStore } from "./prayer";
-import { applyPrayedFromNotifications, DHIKR_EVERY, fullscreenAllowed, LEADS, openFullscreenSettings, takeRoute, windowOk, alertProblems, openBattery, openAppSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
+import { applyPrayedFromNotifications, DHIKR_EVERY, LEADS, takeRoute, windowOk, alertProblems, openBattery, openAppSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
 
 /** Keeps the phone's scheduled alerts in step with the saved place, method and choices. Renders nothing. */
 export function NativeAlertSync() {
@@ -61,21 +61,6 @@ export default function NativeAlerts() {
     }
     set({ on: !p.on });
   };
-  // the full-screen adhan screen: check Android's permission when it is on (Android 14+ asks for it in system settings)
-  const [fsOk, setFsOk] = useState(true);
-  useEffect(() => {
-    if (!isNative || !p.fullscreen) return;
-    const run = () => fullscreenAllowed().then(setFsOk);
-    run();
-    const v = () => { if (document.visibilityState === "visible") run(); };
-    document.addEventListener("visibilitychange", v);
-    return () => document.removeEventListener("visibilitychange", v);
-  }, [p.fullscreen]);
-  const toggleFullscreen = async () => {
-    const next = !p.fullscreen;
-    set({ fullscreen: next });
-    if (next) setFsOk(await fullscreenAllowed());
-  };
   const sw = (on: boolean, label: string, onClick: () => void, hint?: string) => <Switch on={on} label={label} hint={hint} onClick={onClick} />;
   const sounds: [AlertSound, string, string][] = [
     ["muezzin1", L("مؤذن ١", "Muezzin 1"), L("هادئ وطويل", "Calm, long")],
@@ -126,13 +111,6 @@ export default function NativeAlerts() {
             )}
           </Collapsible>
           {sw(p.alarm, L("شغّل الأذان حتى في وضع الصامت أو الاهتزاز", "Play even on silent or vibrate"), () => set({ alarm: !p.alarm }), L("يعمل بصوت المنبّه. إذا كان صوت المنبّه صفرًا أو كان «عدم الإزعاج» يمنع المنبّهات فلن تسمعه. لإيقاف الأذان استخدم زر «إيقاف» في الإشعار أو داخل التطبيق.", "Plays at the alarm volume. If the alarm volume is zero or Do Not Disturb blocks alarms, you will not hear it. To stop the adhan use the Stop button in the notification or inside the app."))}
-          {sw(p.fullscreen, L("شاشة الأذان الكاملة", "Full-screen adhan screen"), toggleFullscreen, L("وقت الأذان تظهر شاشة كاملة فوق شاشة القفل: اسم الصلاة ووقتها، زر «صليت»، متابعة الأسبوع، واختصارا المصحف والقبلة. على أندرويد ١٤ وأحدث يطلب النظام إذنًا تمنحه بنفسك من الإعدادات. معطّلة افتراضيًا.", "At adhan time a full screen appears over the lock screen: the prayer name and time, a Prayed button, the week tracker, and Quran and Qibla shortcuts. On Android 14+ the system asks you to grant a permission yourself. Off by default."))}
-          {p.fullscreen && !fsOk && (
-            <Row>
-              <p className="text-xs text-ink">{L("أندرويد لم يسمح بعد بالشاشة الكاملة لنور. افتح الإعدادات وامنح الإذن بنفسك.", "Android has not allowed Noor's full screen yet. Open settings and grant it yourself.")}</p>
-              <button type="button" onClick={() => openFullscreenSettings()} className={`${btn} mt-2`}>{L("فتح إعدادات الشاشة الكاملة", "Open full-screen settings")}</button>
-            </Row>
-          )}
           <Row>
             {st && !st.exact && (
               <div className="mb-3 rounded-xl border border-gold/40 p-3">
