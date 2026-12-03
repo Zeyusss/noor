@@ -80,3 +80,29 @@ test("normPrefs fills defaults and rejects bad saved values", () => {
   const p = normPrefs({ on: true, sound: "adhan2", remind: 7, kahfTime: "25:99" });
   assert.equal(p.sound, "muezzin1"); assert.equal(p.remind, 0); assert.equal(p.kahfTime, "09:00"); assert.equal(p.per.Fajr, true);
 });
+
+test("dhikr reminder: every N minutes from 08:00 to 22:00 for 30 days, own kind and ids, texts rotate, off by default", () => {
+  assert.equal(DEFAULTS.dhikr, false);
+  assert.equal(buildItems(base({ dhikr: ["a", "b"] })).some((i) => i.kind === "dhikr"), false);
+  const pool = ["a", "b", "c"];
+  const items = buildItems(base({ prefs: { ...on, dhikr: true, dhikrEvery: 180, dhikrSound: "chime" }, dhikr: pool })).filter((i) => i.kind === "dhikr");
+  // 08:00, 11:00, 14:00, 17:00, 20:00 each day; the first day starts at 00:00 Cairo so all 5 are ahead
+  assert.equal(items.length, 30 * 5);
+  assert.deepEqual(items.slice(0, 5).map((i) => cairoClock(i.at)), ["08:00", "11:00", "14:00", "17:00", "20:00"]);
+  assert.ok(items.every((i) => i.sound === "chime" && pool.includes(i.body)));
+  assert.deepEqual(items.slice(0, 4).map((i) => i.body), ["a", "b", "c", "a"]);
+  assert.equal(new Set(items.map((i) => i.id)).size, items.length);
+  assert.ok(items.at(-1)!.at - NOW < 31 * 86400000);
+});
+
+test("dhikr reminder: slots that already passed today are dropped, and it works with the adhan switched off (no location)", () => {
+  const noon = Date.UTC(2026, 11, 2, 10, 0, 0); // 12:00 Cairo
+  const items = buildItems(base({ loc: null, now: noon, days: 1, prefs: { ...on, dhikr: true, dhikrEvery: 60 }, dhikr: ["x"] }));
+  assert.equal(items.length, 10); // 13:00 ... 22:00
+  assert.equal(cairoClock(items[0].at), "13:00"); assert.equal(cairoClock(items.at(-1)!.at), "22:00");
+});
+
+test("normPrefs: bad dhikr values fall back to every 60 minutes with the phone sound", () => {
+  const p = normPrefs({ dhikr: true, dhikrEvery: 7, dhikrSound: "x" as never });
+  assert.equal(p.dhikrEvery, 60); assert.equal(p.dhikrSound, "phone"); assert.equal(p.dhikr, true);
+});

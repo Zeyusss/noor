@@ -74,6 +74,18 @@ public class AdhanService extends Service {
         NotificationChannel rem = new NotificationChannel(CH_REMIND, "تذكيرات الصلاة والجمعة / Prayer and Friday reminders", NotificationManager.IMPORTANCE_DEFAULT);
         rem.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(rem);
+        // periodic dhikr reminders: the phone's notification sound, a short chime shipped with the app, or no sound
+        NotificationChannel dp = new NotificationChannel(CH_DHIKR_PHONE, "ذكر دوري (صوت الهاتف) / Dhikr reminders (phone sound)", NotificationManager.IMPORTANCE_DEFAULT);
+        dp.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(dp);
+        NotificationChannel dc = new NotificationChannel(CH_DHIKR_CHIME, "ذكر دوري (نغمة نور) / Dhikr reminders (Noor chime)", NotificationManager.IMPORTANCE_DEFAULT);
+        dc.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/raw/noor_chime"),
+            new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+        dc.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(dc);
+        NotificationChannel dq = new NotificationChannel(CH_DHIKR_QUIET, "ذكر دوري (بدون صوت) / Dhikr reminders (silent)", NotificationManager.IMPORTANCE_LOW);
+        dq.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(dq);
     }
 
     static PendingIntent open(Context c) {
@@ -105,7 +117,25 @@ public class AdhanService extends Service {
         nm.notify(it.optInt("id", 2), n);
     }
 
-    static final int ID_RENEW = 7002;
+    static final int ID_RENEW = 7002, ID_DHIKR = 7003;
+    static final String CH_DHIKR_PHONE = "noor_dhikr_phone_v1", CH_DHIKR_CHIME = "noor_dhikr_chime_v1", CH_DHIKR_QUIET = "noor_dhikr_quiet_v1";
+
+    /** Periodic dhikr reminder: one notification, always the same id so they replace each other. "sound" is phone, chime or none. */
+    static void dhikrNotification(Context c, JSONObject it) {
+        channels(c);
+        String sound = it.optString("sound", "phone");
+        String ch = "chime".equals(sound) ? CH_DHIKR_CHIME : "none".equals(sound) ? CH_DHIKR_QUIET : CH_DHIKR_PHONE;
+        NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
+        Notification n = new NotificationCompat.Builder(c, ch)
+            .setSmallIcon(R.drawable.ic_stat_noor)
+            .setContentTitle(it.optString("title")).setContentText(it.optString("body"))
+            .setStyle(new NotificationCompat.BigTextStyle().bigText(it.optString("body")))
+            .setColor(0xFF4C3423).setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(open(c))
+            .setAutoCancel(true).setPriority("none".equals(sound) ? NotificationCompat.PRIORITY_LOW : NotificationCompat.PRIORITY_DEFAULT)
+            .setTimeoutAfter(6 * 60 * 60 * 1000L).build();
+        nm.notify(ID_DHIKR, n);
+    }
 
     /** Quiet notification (phone's own sound settings): the saved alert list is about to run out. Same id each time, so it never piles up. */
     static void renewNotification(Context c) {

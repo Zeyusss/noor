@@ -5,7 +5,7 @@ import { btn } from "../more/ui";
 import { Collapsible, Row, Section, Switch } from "../more/settingsUi";
 import { FIVE } from "./log";
 import { usePrayerStore } from "./prayer";
-import { LEADS, alertProblems, openBattery, openAppSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, type AlertSound } from "./native";
+import { DHIKR_EVERY, LEADS, alertProblems, openBattery, openAppSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
 
 /** Keeps the phone's scheduled alerts in step with the saved place, method and choices. Renders nothing. */
 export function NativeAlertSync() {
@@ -144,6 +144,7 @@ export default function NativeAlerts() {
       {msg && !p.on && <Row><p role="status" className="text-xs text-brown">{msg}</p></Row>}
     </Section>
     <KahfSection />
+    <DhikrSection />
     </>
   );
 }
@@ -170,6 +171,47 @@ function KahfSection() {
             <input type="time" value={p.kahfTime} onChange={(e) => e.target.value && nativePrefs.set({ ...p, kahfTime: e.target.value })} className="mt-1 block min-h-11 rounded-xl border border-gold/50 bg-card px-3 text-base text-ink" />
           </label>
         </Row>
+      )}
+      {msg && <Row><p role="status" className="text-xs text-brown">{msg}</p></Row>}
+    </Section>
+  );
+}
+
+/** Periodic dhikr reminder: off by default. A short notification every 30 minutes to 6 hours between 08:00 and 22:00. */
+function DhikrSection() {
+  const { L, lang } = useL();
+  const p = normPrefs(nativePrefs.use());
+  const [msg, setMsg] = useState("");
+  const toggle = async () => {
+    if (!p.dhikr) {
+      const ok = await askNotifications();
+      if (!ok) { setMsg(L("الإشعارات مغلقة للتطبيق. فعّلها من إعدادات الأندرويد > التطبيقات > نور > الإشعارات.", "Notifications are off for the app. Turn them on in Android Settings > Apps > Noor > Notifications.")); return; }
+      setMsg("");
+    }
+    nativePrefs.set({ ...p, dhikr: !p.dhikr });
+  };
+  const label = (n: number) => n < 60 ? (lang === "ar" ? `${n.toLocaleString("ar-EG")} دقيقة` : `${n} min`) : n === 60 ? L("ساعة", "1 hour") : lang === "ar" ? `${(n / 60).toLocaleString("ar-EG")} ساعات` : `${n / 60} hours`;
+  const sounds: [typeof p.dhikrSound, string][] = [["phone", L("صوت إشعار الهاتف", "Phone notification sound")], ["chime", L("نغمة نور القصيرة", "Noor short chime")], ["none", L("بدون صوت", "No sound")]];
+  return (
+    <Section title={L("ذكر دوري", "Dhikr reminders")} hint={L("إشعار قصير بذكر من حصن المسلم كل مدة تختارها، من الثامنة صباحًا إلى العاشرة مساءً. يعمل والتطبيق مغلق لمدة 30 يومًا، ويتجدد كلما فتحت التطبيق. معطّل افتراضيًا.", "A short notification with a dhikr from Hisn al-Muslim every interval you choose, between 8 AM and 10 PM. Works when the app is closed for 30 days and refreshes each time you open the app. Off by default.")}>
+      <Switch on={p.dhikr} label={L("تفعيل الذكر الدوري", "Dhikr reminders")} onClick={toggle} />
+      {p.dhikr && (
+        <>
+          <Row>
+            <p className="text-sm font-semibold text-ink">{L("كل كم؟", "How often")}</p>
+            <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label={L("المدة بين التذكيرات", "Time between reminders")}>
+              {DHIKR_EVERY.map((n) => <button key={n} type="button" role="radio" aria-checked={p.dhikrEvery === n} onClick={() => nativePrefs.set({ ...p, dhikrEvery: n })} className={`min-h-10 rounded-full border px-3 text-sm font-semibold ${p.dhikrEvery === n ? "border-brown bg-brown text-white" : "border-gold/50 text-brown"}`}>{label(n)}</button>)}
+            </div>
+          </Row>
+          <Row>
+            <p className="text-sm font-semibold text-ink">{L("الصوت", "Sound")}</p>
+            <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label={L("صوت الذكر الدوري", "Dhikr reminder sound")}>
+              {sounds.map(([id, name]) => <button key={id} type="button" role="radio" aria-checked={p.dhikrSound === id} onClick={() => nativePrefs.set({ ...p, dhikrSound: id })} className={`min-h-10 rounded-full border px-3 text-sm font-semibold ${p.dhikrSound === id ? "border-brown bg-brown text-white" : "border-gold/50 text-brown"}`}>{name}</button>)}
+            </div>
+            <p className="mt-2 text-xs text-muted">{L("الصوت يتبع وضع الصامت في هاتفك. يمكنك أيضًا تغييره من إعدادات إشعارات نور في أندرويد.", "The sound follows your phone's silent mode. You can also change it in Noor's notification settings in Android.")}</p>
+            <button type="button" onClick={() => testDhikr().then(() => setMsg(L("سيصلك إشعار بعد 6 ثوانٍ.", "A reminder arrives in 6 seconds.")), () => setMsg(L("تعذّر التجربة. تأكد من أن الإشعارات مسموحة.", "Test failed. Check that notifications are allowed.")))} className={`${btn} mt-3`}>{L("جرّب بعد 6 ثوانٍ", "Test in 6 seconds")}</button>
+          </Row>
+        </>
       )}
       {msg && <Row><p role="status" className="text-xs text-brown">{msg}</p></Row>}
     </Section>

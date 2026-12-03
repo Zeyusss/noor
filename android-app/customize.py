@@ -7,6 +7,8 @@ A = "android/app/src/main"
 os.makedirs(f"{A}/res/raw", exist_ok=True)
 # adhan sounds now live in the web assets (public/adhan) and are played by the native NoorAdhan service; no res/raw files
 for f in glob.glob(f"{A}/res/raw/*"): os.remove(f)
+# the one raw file: the short chime that the dhikr reminder channel uses as its notification sound (made for this project)
+shutil.copy("../public/adhan/chime.ogg", f"{A}/res/raw/noor_chime.ogg")
 JV = f"{A}/java/io/github/zeyusss/nur"
 for f in glob.glob("native-src/*.java"): shutil.copy(f, JV)
 open(f"{JV}/MainActivity.java", "w").write("""package io.github.zeyusss.nur;

@@ -4,8 +4,9 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { makeStore } from "../../shared/lib/store";
 import { prayerStore } from "./prayer";
-import { DAYS, buildItems, normPrefs, isAdhanVoice, text, LEADS, DEFAULTS, type AlertSound, type Item, type NativePrefs } from "./alertList";
-export { LEADS, normPrefs, isAdhanVoice };
+import dhikrPool from "../../data/dhikrPool.json";
+import { DAYS, buildItems, normPrefs, isAdhanVoice, text, LEADS, DHIKR_EVERY, DEFAULTS, type AlertSound, type Item, type NativePrefs } from "./alertList";
+export { LEADS, DHIKR_EVERY, normPrefs, isAdhanVoice };
 export type { AlertSound, NativePrefs };
 import { cityLabel } from "./cities";
 
@@ -46,11 +47,11 @@ export async function syncAlerts(): Promise<number> {
   try { const pending = (await LN.getPending()).notifications.filter((n) => n.id < 1900000000); if (pending.length) await LN.cancel({ notifications: pending.map((n) => ({ id: n.id })) }); } catch { /* nothing pending */ }
   const s = prayerStore.get();
   const wantAdhan = p.on && !!s.loc;
-  if (!wantAdhan && !p.kahf) { await Native.cancelAll().catch(() => {}); return 0; }
+  if (!wantAdhan && !p.kahf && !p.dhikr) { await Native.cancelAll().catch(() => {}); return 0; }
   const st = await permissionState();
   if (st.notifications !== "granted") return 0;
   const l = lang() === "ar" ? 0 : 1;
-  const items = buildItems({ loc: wantAdhan ? s.loc : null, method: s.method, school: s.school, tune: s.tune, prefs: p, now: Date.now(), days: DAYS, l,
+  const items = buildItems({ loc: wantAdhan ? s.loc : null, method: s.method, school: s.school, tune: s.tune, prefs: p, now: Date.now(), days: DAYS, l, dhikr: dhikrPool,
     city: wantAdhan ? cityLabel(s.loc!, l === 0 ? "ar" : "en") ?? "" : "" });
   const r = await Native.schedule({ items, alarmStream: p.alarm });
   return r.count;
@@ -70,6 +71,11 @@ export async function alertProblems(): Promise<Problem[]> {
 export async function testAlert() {
   const p = normPrefs(nativePrefs.get()), l = lang() === "ar" ? 0 : 1, at = new Date(Date.now() + 6000);
   await Native.test({ item: { id: 1, at: at.getTime(), sound: p.sound, ...text(null, cityLabel(prayerStore.get().loc, l === 0 ? "ar" : "en") ?? "", at, l) }, alarmStream: p.alarm });
+}
+/** A dhikr reminder 6 seconds from now, with the chosen sound. */
+export async function testDhikr() {
+  const p = normPrefs(nativePrefs.get()), l = lang() === "ar" ? 0 : 1, at = new Date(Date.now() + 6000);
+  await Native.test({ item: { id: 2, at: at.getTime(), sound: p.dhikrSound, kind: "dhikr", title: l ? "Dhikr reminder" : "تذكير بالذكر", body: dhikrPool[0] }, alarmStream: false });
 }
 export const stopAdhan = () => Native.stop().catch(() => {});
 export const adhanPlaying = () => Native.isPlaying().then((r) => r.playing).catch(() => false);

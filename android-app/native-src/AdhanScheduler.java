@@ -40,7 +40,10 @@ public class AdhanScheduler {
             if (s == null) return;
             JSONArray a = new JSONArray(s);
             long last = 0, now = System.currentTimeMillis();
-            for (int k = 0; k < a.length(); k++) last = Math.max(last, a.getJSONObject(k).getLong("at"));
+            for (int k = 0; k < a.length(); k++) {
+                JSONObject o = a.getJSONObject(k);
+                if (!"dhikr".equals(o.optString("kind"))) last = Math.max(last, o.getLong("at")); // dhikr reminders run for 30 days only and do not count
+            }
             if (last - now < WARN_MS) AdhanService.renewNotification(c);
         } catch (Exception ignored) { }
     }
