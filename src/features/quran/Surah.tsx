@@ -104,6 +104,11 @@ function Reader({ n }: { n: number }) {
   const player = usePlayer();
   const favs = useFavorites();
   const here = player.surah?.number === n && !player.full;
+  // the verse at the reading line follows the scroll: it is highlighted, and moves down to the next verse as you scroll
+  const [reading, setReading] = useState<number | null>(null);
+  const [sel, setSel] = useState<number | null>(null); // mushaf mode: the verse picked with a long press (its actions open at the bottom)
+  const hl = (num: number): "sel" | "play" | "read" | "" =>
+    sel === num ? "sel" : here && player.index === num - 1 && (player.playing || player.time > 0) ? "play" : !memo && !(here && player.playing) && reading === num ? "read" : "";
   // follow the ayah that is playing
   useEffect(() => {
     if (!here || !player.playing) return;
@@ -130,11 +135,44 @@ function Reader({ n }: { n: number }) {
     return () => { clearTimeout(arm); io.disconnect(); };
   }, [ready, n, hash]);
 
+  // reading line: one third down the screen. The verse that has a line box across it is the current one (inline verses use their own line boxes).
+  useEffect(() => {
+    if (!ready) return;
+    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-ayah]"));
+    let raf = 0;
+    const find = () => {
+      raf = 0;
+      const y = window.innerHeight * 0.33; let pick: number | null = null;
+      for (const el of els) {
+        const rs = el.getClientRects();
+        if (!rs.length) continue;
+        if (rs[0].top > y) break;
+        pick = Number(el.dataset.ayah);
+        for (const r of Array.from(rs)) if (r.top <= y && r.bottom >= y) { setReading((v) => (v === pick ? v : pick)); return; }
+      }
+      if (pick !== null) setReading((v) => (v === pick ? v : pick));
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(find); };
+    find();
+    window.addEventListener("scroll", on, { passive: true }); window.addEventListener("resize", on);
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
+  }, [ready, mushaf, memo]);
+
   const info = useMemo(() => {
     if (!ready) return "";
     const kind = ready.ar.revelationType === "Meccan" ? t("meccan") : t("medinan");
     return `${t("juzLabel")} ${ready.ar.ayahs[0].juz} | ${ayahCount(ready.ar.numberOfAyahs, lang)} | ${kind}`;
   }, [ready, t, lang]);
+
+  // long press (about half a second, finger not moving) on a verse in mushaf mode picks it
+  const lp = useRef<{ t: number; x: number; y: number }>({ t: 0, x: 0, y: 0 });
+  const press = (num: number) => ({
+    onPointerDown: (e: React.PointerEvent) => { lp.current.x = e.clientX; lp.current.y = e.clientY; clearTimeout(lp.current.t); lp.current.t = window.setTimeout(() => { setSel(num); navigator.vibrate?.(15); }, 500); },
+    onPointerMove: (e: React.PointerEvent) => { if (Math.abs(e.clientX - lp.current.x) > 10 || Math.abs(e.clientY - lp.current.y) > 10) clearTimeout(lp.current.t); },
+    onPointerUp: () => clearTimeout(lp.current.t), onPointerCancel: () => clearTimeout(lp.current.t), onPointerLeave: () => clearTimeout(lp.current.t),
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+  });
+  useEffect(() => { setSel(null); }, [mushaf, memo]);
 
   return (
     <main className="flex min-h-full flex-1 flex-col">
@@ -215,7 +253,7 @@ function Reader({ n }: { n: number }) {
             {mushaf && !memo ? (
               <div lang="ar" dir="rtl" className="quran-text mx-4 mb-4 rounded-2xl border border-gold/30 bg-card/70 px-4 text-justify text-ink" style={ruled(Math.round(size * 0.82))}>
                 {ar.ayahs.filter((a) => !(n === 1 && a.numberInSurah === 1)).map((a) => (
-                  <span key={a.number} id={`a${a.numberInSurah}`} data-ayah={a.numberInSurah} style={RULED_INLINE} className={`scroll-mt-4 box-decoration-clone rounded-lg px-1.5 transition-colors ${here && player.index === a.numberInSurah - 1 && (player.playing || player.time > 0) ? "bg-gold/40" : ""}`}>
+                  <span key={a.number} id={`a${a.numberInSurah}`} data-ayah={a.numberInSurah} style={RULED_INLINE} {...press(a.numberInSurah)} className={`scroll-mt-4 box-decoration-clone rounded-lg px-1.5 transition-colors ${{ sel: "bg-gold/55", play: "bg-gold/40", read: "bg-gold/25", "": "" }[hl(a.numberInSurah)]}`}>
                     <TajweedText text={stripBismillah(a, n, bismillah)} marked={tjData?.[0].ayahs[a.numberInSurah - 1]?.text} />{" "}
                     <span className="inline-block align-middle" style={RULED_INLINE}><OrnamentNumber n={a.numberInSurah.toLocaleString("ar-EG")} size={Math.round(size * 0.82 * 1.1)} /></span>{" "}
                   </span>
@@ -224,7 +262,7 @@ function Reader({ n }: { n: number }) {
             ) : (
             <ol className="mx-4">
               {ar.ayahs.filter((a) => !(n === 1 && a.numberInSurah === 1)).map((a, i) => (
-                <li key={a.number} id={`a${a.numberInSurah}`} data-ayah={a.numberInSurah} className={`scroll-mt-4 rounded-xl px-2 py-5 transition-colors ${i ? "border-t border-gold/30" : ""} ${here && player.index === a.numberInSurah - 1 && (player.playing || player.time > 0) ? "bg-gold/15" : ""}`}>
+                <li key={a.number} id={`a${a.numberInSurah}`} data-ayah={a.numberInSurah} className={`scroll-mt-4 rounded-xl px-2 py-5 transition-colors ${i ? "border-t border-gold/30" : ""} ${{ sel: "bg-gold/30", play: "bg-gold/15", read: "bg-gold/10", "": "" }[hl(a.numberInSurah)]}`}>
                   <p lang="ar" dir="rtl" className={`quran-text text-right text-ink transition-[filter] ${hide && shownAyah !== a.numberInSurah ? "cursor-pointer select-none blur-md" : ""}`} style={{ fontSize: size, lineHeight: 2.1 }}
                     onClick={hide ? () => setShownAyah(shownAyah === a.numberInSurah ? null : a.numberInSurah) : undefined}>
                     <TajweedText text={stripBismillah(a, n, bismillah)} marked={tjData?.[0].ayahs[a.numberInSurah - 1]?.text} />{" "}
@@ -257,6 +295,34 @@ function Reader({ n }: { n: number }) {
       </AsyncView>
       {ready && <SurahNav n={n} />}
       </div>
+      {sel !== null && ready && mushaf && !memo && (() => {
+        const a = ready.ar.ayahs[sel - 1]; if (!a) return null;
+        const txt = stripBismillah(a, n, ready.bismillah), on = favs.ayahs.some((f) => f.surah === n && f.ayah === sel);
+        const bt = "min-h-11 flex-1 rounded-full border border-gold/50 px-2 text-sm font-bold text-brown";
+        return (
+          <div role="dialog" aria-label={lang === "ar" ? `الآية ${sel}` : `Verse ${sel}`} className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[480px] rounded-t-2xl border border-gold/40 bg-card p-4 shadow-card" dir={lang === "ar" ? "rtl" : "ltr"}>
+            <div className="flex items-start justify-between gap-3">
+              <p lang="ar" dir="rtl" className="quran-text line-clamp-2 flex-1 text-lg leading-8 text-ink">{txt}</p>
+              <button type="button" onClick={() => setSel(null)} aria-label={lang === "ar" ? "إغلاق" : "Close"} className="grid size-11 shrink-0 place-items-center rounded-full border border-gold/40 text-brown">×</button>
+            </div>
+            <p className="mt-1 text-xs text-muted">{ready.ar.name} · {lang === "ar" ? `الآية ${sel.toLocaleString("ar-EG")}` : `Verse ${sel}`}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" className={bt} onClick={() => { here ? player.playAyah(sel - 1) : player.playSurah(n, sel - 1); }}>{t("play")}</button>
+              <button type="button" className={bt} aria-pressed={on} onClick={() => favorites.toggleAyah({ surah: n, ayah: sel, name: ready.ar.name })}>{lang === "ar" ? (on ? "✓ مفضلة" : "مفضلة") : (on ? "✓ Saved" : "Save")}</button>
+              <button type="button" className={bt} aria-pressed={taf.open.includes(sel)} onClick={() => toggleTaf(sel)}>{t("tafsir")}</button>
+              <button type="button" className={bt} onClick={() => copyAyah(txt, sel, ready.ar.name)}>{t("copy")}</button>
+              <button type="button" className={bt} disabled={sharing} onClick={() => shareAyah(txt, sel, ready.ar.name, undefined)}>{lang === "ar" ? "مشاركة" : "Share"}</button>
+            </div>
+            {taf.open.includes(sel) && (
+              <div className="mt-3 max-h-48 overflow-y-auto rounded-xl border border-gold/30 p-3 text-sm leading-7 text-ink" dir="rtl" lang="ar" role="status">
+                <span className="mb-1 block text-xs font-bold text-brown">{t("tafsirTitle")}</span>
+                {taf.text === "load" || taf.text === null ? t("loading") : taf.text === "err"
+                  ? <span>{t("tafsirFail")} <button onClick={loadTaf} className="font-bold text-brown underline">{t("retry")}</button></span>
+                  : taf.text[sel - 1]}
+              </div>)}
+          </div>
+        );
+      })()}
       {note && <div role="status" className="fixed inset-x-0 bottom-24 z-30 mx-auto w-fit rounded-full bg-brown px-4 py-2 text-sm text-white shadow-card">{note}</div>}
       <MiniPlayer />
     </main>
