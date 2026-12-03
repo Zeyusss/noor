@@ -19,6 +19,7 @@ import { TajweedText, TajweedLegend, tajweedOn } from "./tajweed";
 import { useSettings, settings, FONT_STEPS } from "../settings/settings";
 import { keepAwakeOn, useWakeLock } from "../../shared/hooks/useWakeLock";
 import { ayahCount } from "../../shared/lib/plural";
+import { ruled, RULED_INLINE } from "../../shared/lib/ruled";
 
 // The translation is optional: if it cannot be loaded (for example offline and not downloaded), the Arabic still opens.
 async function load(n: number, translation: string | null) {
@@ -49,12 +50,6 @@ const Gear = () => (
 
 
 const mushafMode = makeStore<boolean>("qk.mushaf", false);
-/** Mushaf mode: every text line gets a fixed height and a thin gold rule under it, so the text sits on ruled lines like a printed mushaf. */
-const mushafRules = (fs: number): React.CSSProperties => {
-  const lh = Math.round(fs * 2.35);
-  return { fontSize: fs, lineHeight: `${lh}px`, backgroundImage: `linear-gradient(to bottom, transparent ${lh - 1.5}px, color-mix(in srgb, var(--gold) 45%, transparent) ${lh - 1.5}px)`, backgroundSize: `100% ${lh}px`, backgroundAttachment: "local", paddingTop: 0, paddingBottom: 0 };
-};
-
 export default function Surah() {
   const { id } = useParams();
   const n = Number(id);
@@ -218,11 +213,11 @@ function Reader({ n }: { n: number }) {
               </div>
             )}
             {mushaf && !memo ? (
-              <div lang="ar" dir="rtl" className="quran-text mx-4 mb-4 rounded-2xl border border-gold/30 bg-card/70 px-4 text-justify text-ink" style={mushafRules(Math.round(size * 0.82))}>
+              <div lang="ar" dir="rtl" className="quran-text mx-4 mb-4 rounded-2xl border border-gold/30 bg-card/70 px-4 text-justify text-ink" style={ruled(Math.round(size * 0.82))}>
                 {ar.ayahs.filter((a) => !(n === 1 && a.numberInSurah === 1)).map((a) => (
-                  <span key={a.number} id={`a${a.numberInSurah}`} data-ayah={a.numberInSurah} className={`scroll-mt-4 box-decoration-clone rounded-lg px-1.5 py-1 transition-colors ${here && player.index === a.numberInSurah - 1 && (player.playing || player.time > 0) ? "bg-gold/40" : ""}`}>
+                  <span key={a.number} id={`a${a.numberInSurah}`} data-ayah={a.numberInSurah} style={RULED_INLINE} className={`scroll-mt-4 box-decoration-clone rounded-lg px-1.5 transition-colors ${here && player.index === a.numberInSurah - 1 && (player.playing || player.time > 0) ? "bg-gold/40" : ""}`}>
                     <TajweedText text={stripBismillah(a, n, bismillah)} marked={tjData?.[0].ayahs[a.numberInSurah - 1]?.text} />{" "}
-                    <span className="inline-block align-middle"><OrnamentNumber n={a.numberInSurah.toLocaleString("ar-EG")} size={Math.round(size * 1.15)} /></span>{" "}
+                    <span className="inline-block align-middle" style={RULED_INLINE}><OrnamentNumber n={a.numberInSurah.toLocaleString("ar-EG")} size={Math.round(size * 0.82 * 1.1)} /></span>{" "}
                   </span>
                 ))}
               </div>
