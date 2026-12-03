@@ -74,13 +74,13 @@ export default function NativeAlerts() {
     ["system", L("صوت الإشعار العادي", "Default sound"), L("صوت هاتفك", "Your phone's sound")],
   ];
   const cur = sounds.find((x) => x[0] === p.sound);
-  const sectionTitle = L("الأذان والتنبيهات", "Adhan and alerts");
+  const sectionTitle = L("الأذان", "Adhan");
   return (
     <>
-    <Section title={sectionTitle} hint={L("يعمل حتى والتطبيق مغلق. تُسجَّل المواقيت في منبّه أندرويد لمدة 60 يومًا، وتتجدد كلما فتحت التطبيق. إذا بقي أقل من 7 أيام يصلك إشعار هادئ لتفتح التطبيق.", "Works when the app is closed. Times are set in Android's alarm system for 60 days and refresh each time you open the app. If less than 7 days are left you get a quiet notification to open the app.")}>
+    <Section title={sectionTitle} hint={L("يعمل حتى والتطبيق مغلق.", "Works when the app is closed.")}>
       {st && st.notifications === "denied" && <Row><p className="text-xs text-gold-dark">{L("الإشعارات مغلقة للتطبيق، لذلك لن يُرفع الأذان.", "Notifications are off for the app, so the adhan will not ring.")}</p><button type="button" onClick={() => openAppSettings()} className={`${btn} mt-2`}>{L("افتح إعدادات التطبيق", "Open app settings")}</button></Row>}
       {!ps.loc && <Row><p className="text-xs text-brown">{L("اختر مدينتك أولًا من الأعلى.", "Choose your city first (above).")}</p></Row>}
-      {sw(p.on, L("تفعيل تنبيهات الصلاة", "Prayer alerts"), toggleMain)}
+      {sw(p.on, L("تشغيل الأذان", "Turn the adhan on"), toggleMain)}
       {p.on && (
         <>
           <Row>
@@ -91,7 +91,7 @@ export default function NativeAlerts() {
           </Row>
           <Switch on={p.pre} label={L("قبل الصلاة وبعدها", "Before and after the prayer")} onClick={() => set({ pre: !p.pre })}
             hint={L("قبل الأذان بعشر دقائق يصلك صوت منطوق: «باقي على صلاة كذا عشر دقائق» (صوت مولّد بالذكاء الاصطناعي). وبعد الأذان بـ١٥ دقيقة يسألك إشعار: صليت ولا لا؟ ويعمل حتى لو الهاتف على الصامت.", "Ten minutes before the adhan a voice says how long is left (AI-generated voice). Fifteen minutes after, a notification asks if you prayed. The voice plays even when the phone is on silent.")} />
-          <Collapsible title={L("صوت الأذان", "Adhan voice")} summary={cur ? cur[1] : ""} defaultOpen>
+          <Collapsible title={L("صوت الأذان", "Adhan voice")} summary={cur ? cur[1] : ""}>
             <div className="space-y-2 p-3" role="radiogroup">
               {sounds.map(([id, label, sub]) => (
                 <div key={id} className={`flex items-center gap-2 rounded-xl border p-1.5 ${p.sound === id ? "border-brown bg-brown/5" : "border-gold/30"}`}>
@@ -112,6 +112,33 @@ export default function NativeAlerts() {
           </Collapsible>
           {sw(p.alarm, L("شغّل الأذان حتى في وضع الصامت أو الاهتزاز", "Play even on silent or vibrate"), () => set({ alarm: !p.alarm }), L("يعمل بصوت المنبّه. إذا كان صوت المنبّه صفرًا أو كان «عدم الإزعاج» يمنع المنبّهات فلن تسمعه. لإيقاف الأذان استخدم زر «إيقاف» في الإشعار أو داخل التطبيق.", "Plays at the alarm volume. If the alarm volume is zero or Do Not Disturb blocks alarms, you will not hear it. To stop the adhan use the Stop button in the notification or inside the app."))}
           <Row>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => { stopPreview(); testAlert().then(() => setMsg(L("سيصلك تنبيه بعد 6 ثوانٍ ويعمل الصوت. يمكنك البقاء في التطبيق أو إغلاق الشاشة.", "The alert arrives in 6 seconds and the sound plays. Stay in the app or lock the screen.")), () => setMsg(L("تعذّر التجربة. تأكد من أن الإشعارات مسموحة.", "Test failed. Check that notifications are allowed."))); }} className={btn}>{L("جرّب بعد 6 ثوانٍ", "Test in 6 seconds")}</button>
+              <button type="button" onClick={() => { stopAdhan(); stopPreview(); }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("إيقاف الأذان", "Stop the adhan")}</button>
+            </div>
+            {msg && <p role="status" className="mt-2 text-xs text-brown">{msg}</p>}
+          </Row>
+        </>
+      )}
+      {msg && !p.on && <Row><p role="status" className="text-xs text-brown">{msg}</p></Row>}
+    </Section>
+    </>
+  );
+}
+
+/** The two optional reminders: Friday Al-Kahf and the periodic dhikr. */
+export function NativeReminders() {
+  return (<><KahfSection /><DhikrSection /></>);
+}
+
+/** If the adhan is late or silent: exact alarms and battery settings, kept out of the main adhan settings. */
+export function AdhanTroubleshoot() {
+  const { L } = useL();
+  const [st, setSt] = useState<{ notifications: string; exact: boolean } | null>(null);
+  useEffect(() => { const run = () => permissionState().then(setSt).catch(() => {}); run(); const v = () => document.visibilityState === "visible" && run(); document.addEventListener("visibilitychange", v); return () => document.removeEventListener("visibilitychange", v); }, []);
+  return (
+    <Section title={L("لو الأذان بيتأخر أو مش بيشتغل", "If the adhan is late or silent")}>
+      <Row>
             {st && !st.exact && (
               <div className="mb-3 rounded-xl border border-gold/40 p-3">
                 <p className="text-xs text-ink">{L("لكي يصدر الأذان في الدقيقة المحددة يلزم السماح بـ \"المنبّهات والتذكيرات\". بدونها قد يؤخر أندرويد التنبيه بضع دقائق.", "For the adhan to ring on the exact minute, allow \"Alarms & reminders\". Without it Android may delay the alert by minutes.")}</p>
@@ -119,13 +146,9 @@ export default function NativeAlerts() {
               </div>
             )}
             {st && st.exact && <p className="mb-3 text-xs text-green">{L("✓ المنبّهات الدقيقة مسموحة.", "✓ Exact alarms are allowed.")}</p>}
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => { stopPreview(); testAlert().then(() => setMsg(L("سيصلك تنبيه بعد 6 ثوانٍ ويعمل الصوت. يمكنك البقاء في التطبيق أو إغلاق الشاشة.", "The alert arrives in 6 seconds and the sound plays. Stay in the app or lock the screen.")), () => setMsg(L("تعذّر التجربة. تأكد من أن الإشعارات مسموحة.", "Test failed. Check that notifications are allowed."))); }} className={btn}>{L("جرّب بعد 6 ثوانٍ", "Test in 6 seconds")}</button>
-              <button type="button" onClick={() => { stopAdhan(); stopPreview(); }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("إيقاف الأذان", "Stop the adhan")}</button>
-            </div>
-            {msg && <p role="status" className="mt-2 text-xs text-brown">{msg}</p>}
-            <div className="mt-3">
-              <Collapsible title={L("الأذان بيتأخر أو مش بيشتغل؟ إعدادات البطارية", "Adhan late or silent? Battery settings")}>
+      </Row>
+            <div>
+              <Collapsible title={L("إعدادات البطارية حسب نوع الهاتف", "Battery settings by phone brand")}>
                 <div className="space-y-2 px-4 pb-3 text-xs leading-6 text-ink">
                   <p>{L("بعض الهواتف توقف التطبيقات في الخلفية لتوفير البطارية، فيتأخر الأذان أو لا يصدر. اجعل بطارية نور «بدون قيود» وفعّل التشغيل التلقائي. أسماء القوائم تختلف قليلًا حسب إصدار النظام.", "Some phones stop background apps to save battery, so the adhan can be late or silent. Set Noor's battery use to Unrestricted and allow auto-start. Menu names vary a little by system version.")}</p>
                   <p><b>{L("سامسونج:", "Samsung:")}</b> {L("الإعدادات ← التطبيقات ← نور ← البطارية ← «غير مقيّد». وفي «العناية بالجهاز ← البطارية ← حدود استخدام الخلفية» تأكد أن نور ليس ضمن «التطبيقات النائمة».", "Settings > Apps > Noor > Battery > Unrestricted. Under Device care > Battery > Background usage limits, make sure Noor is not in Sleeping apps.")}</p>
@@ -138,14 +161,7 @@ export default function NativeAlerts() {
                 </div>
               </Collapsible>
             </div>
-          </Row>
-        </>
-      )}
-      {msg && !p.on && <Row><p role="status" className="text-xs text-brown">{msg}</p></Row>}
     </Section>
-    <KahfSection />
-    <DhikrSection />
-    </>
   );
 }
 
@@ -163,7 +179,7 @@ function KahfSection() {
     nativePrefs.set({ ...p, kahf: !p.kahf });
   };
   return (
-    <Section title={L("تذكير الجمعة", "Friday reminder")} hint={L("إشعار واحد كل جمعة. معطّل افتراضيًا.", "One notification each Friday. Off by default.")}>
+    <Section title={L("الجمعة", "Friday")} hint={L("إشعار واحد كل جمعة. معطّل افتراضيًا.", "One notification each Friday. Off by default.")}>
       <Switch on={p.kahf} label={L("تذكير بسورة الكهف يوم الجمعة", "Remind me to read Al-Kahf on Fridays")} onClick={toggle} />
       {p.kahf && (
         <Row>
@@ -193,7 +209,7 @@ function DhikrSection() {
   const label = (n: number) => n < 60 ? (lang === "ar" ? `${n.toLocaleString("ar-EG")} دقيقة` : `${n} min`) : n === 60 ? L("ساعة", "1 hour") : lang === "ar" ? `${(n / 60).toLocaleString("ar-EG")} ساعات` : `${n / 60} hours`;
   const sounds: [typeof p.dhikrSound, string][] = [["phone", L("صوت إشعار الهاتف", "Phone notification sound")], ["chime", L("نغمة نور القصيرة", "Noor short chime")], ["spoken", L("ذكر منطوق", "Spoken dhikr")], ["none", L("بدون صوت", "No sound")]];
   return (
-    <Section title={L("ذكر دوري", "Dhikr reminders")} hint={L("إشعار قصير بذكر من حصن المسلم كل مدة تختارها، بين الوقتين اللذين تحددهما (افتراضيًا من 8 صباحًا إلى 10 مساءً). يعمل والتطبيق مغلق لمدة 30 يومًا، ويتجدد كلما فتحت التطبيق. معطّل افتراضيًا.", "A short notification with a dhikr from Hisn al-Muslim every interval you choose, between the hours you set (8 AM to 10 PM by default). Works when the app is closed for 30 days and refreshes each time you open the app. Off by default.")}>
+    <Section title={L("ذكر كل فترة", "Dhikr every while")} hint={L("ذكر قصير من حصن المسلم كل مدة تختارها. مغلق افتراضيًا.", "A short dhikr from Hisn al-Muslim every interval you choose. Off by default.")}>
       <Switch on={p.dhikr} label={L("تفعيل الذكر الدوري", "Dhikr reminders")} onClick={toggle} />
       {p.dhikr && (
         <>

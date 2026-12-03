@@ -4,7 +4,7 @@ import SubPage, { useL } from "../../shared/components/SubPage";
 import { ReciterPicker } from "../quran/EditionPickers";
 import { quranService } from "../quran/quranService";
 import { alertOn, chime } from "../prayer/PrayerAlert";
-import NativeAlerts from "../prayer/NativeAlerts";
+import NativeAlerts, { AdhanTroubleshoot, NativeReminders } from "../prayer/NativeAlerts";
 import { isNative } from "../prayer/native";
 import { METHODS, TUNE_MAX, defaultMethod, prayerStore, usePrayerStore, type Tune } from "../prayer/prayer";
 import { restartOnboarding } from "../onboarding/onboarding";
@@ -45,7 +45,7 @@ export function MoreSettings() {
   return (
     <SubPage title={L("الإعدادات", "Settings")} sub={L("خصّص نور كما يناسبك", "Make Noor yours")}>
       <div className="mx-4 space-y-6">
-        <Section title={L("المواقيت", "Prayer times")} hint={L("تُحسب على هاتفك، ولا يغادر موقعك جهازك.", "Calculated on your phone. Your location never leaves it.")}>
+        <Section title={L("المدينة والمواقيت", "City and prayer times")} hint={L("تُحسب على هاتفك ولا يغادر موقعك جهازك.", "Calculated on your phone. Your location never leaves it.")}>
           <Row>
             <div className="flex items-center justify-between gap-3">
               <span className="min-w-0"><span className={labelCls}>{L("المدينة", "City")}</span><span className="block text-sm text-muted">{ps.loc ? (cityLabel(ps.loc, lang) ?? `${ps.loc.lat.toFixed(2)}, ${ps.loc.lon.toFixed(2)}`) : L("لم تُحدَّد بعد", "Not set yet")}</span></span>
@@ -81,9 +81,25 @@ export function MoreSettings() {
               {Object.values(ps.tune).some(Boolean) && <button type="button" onClick={() => prayerStore.resetTune()} className="mt-3 min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("إلغاء كل التعديلات", "Clear all adjustments")}</button>}
             </Row>
           </Collapsible>
+          <Collapsible title={L("العصر والتاريخ الهجري", "Asr and Hijri date")} summary={L("للضبط الدقيق", "Fine tuning")}>
+            <Row>
+              <label className={labelCls}>{L("وقت العصر", "Asr time")}
+                <select className={field} value={ps.school} onChange={(e) => prayerStore.setSchool(Number(e.target.value) as 0 | 1)}>
+                  <option value={0}>{L("الجمهور (ظل المثل)", "Standard (shadow = 1x)")}</option><option value={1}>{L("الأحناف (ظل المثلين)", "Hanafi (shadow = 2x)")}</option>
+                </select>
+              </label>
+            </Row>
+            <Row>
+              <label className={labelCls}>{L("تعديل التاريخ الهجري", "Hijri date adjustment")}
+                <select className={field} value={adj} onChange={(e) => { const v = Number(e.target.value) as -1 | 0 | 1; hadj.set(v); prayerStore.setAdj(v); }}>
+                  <option value={0}>{L("من غير تعديل", "No adjustment")}</option><option value={1}>{L("يوم زيادة", "+1 day")}</option><option value={-1}>{L("يوم نقص", "-1 day")}</option>
+                </select>
+              </label>
+            </Row>
+          </Collapsible>
         </Section>
 
-        {isNative ? <NativeAlerts /> : (
+        {isNative ? <><NativeAlerts /><NativeReminders /></> : (
           <Section title={L("التنبيه", "Alert")}>
             <Row>
               <p className="text-xs text-muted">{L("نغمة وإشعار داخل التطبيق عند دخول الوقت. يعمل والتطبيق مفتوح فقط: صفحة الويب لا تستطيع التنبيه وهي مغلقة.", "A chime and banner inside the app when the time comes. It works only while the app is open: a web page cannot ring when closed.")}</p>
@@ -120,23 +136,7 @@ export function MoreSettings() {
           </Link>
         </Section>
 
-        <Section title={L("متقدّم", "Advanced")}>
-          <Collapsible title={L("وقت العصر والتاريخ الهجري", "Asr time and Hijri date")} summary={L("لضبط الحساب بدقة", "Fine tuning")}>
-            <Row>
-              <label className={labelCls}>{L("وقت العصر", "Asr time")}
-                <select className={field} value={ps.school} onChange={(e) => prayerStore.setSchool(Number(e.target.value) as 0 | 1)}>
-                  <option value={0}>{L("الجمهور (ظل المثل)", "Standard (shadow = 1x)")}</option><option value={1}>{L("الأحناف (ظل المثلين)", "Hanafi (shadow = 2x)")}</option>
-                </select>
-              </label>
-            </Row>
-            <Row>
-              <label className={labelCls}>{L("تعديل التاريخ الهجري", "Hijri date adjustment")}
-                <select className={field} value={adj} onChange={(e) => { const v = Number(e.target.value) as -1 | 0 | 1; hadj.set(v); prayerStore.setAdj(v); }}>
-                  <option value={0}>{L("من غير تعديل", "No adjustment")}</option><option value={1}>{L("يوم زيادة", "+1 day")}</option><option value={-1}>{L("يوم نقص", "-1 day")}</option>
-                </select>
-              </label>
-            </Row>
-          </Collapsible>
+        <Section title={L("بياناتك", "Your data")}>
           <Collapsible title={L("القرآن بدون إنترنت", "Quran offline")} summary={L("حمّل نص القرآن على جهازك", "Save the Quran text on this device")}>
             <Row>
               <p className="text-xs text-muted">{L("يحمّل نص القرآن كله (والترجمة المختارة) على جهازك. أما الصوت فيُحمَّل من صفحة التحميلات.", "Saves the whole Quran text (and the chosen translation) on this device. Audio is downloaded from the Downloads screen.")}</p>
@@ -159,6 +159,19 @@ export function MoreSettings() {
             <p className="text-xs text-muted">{L("يمسح كل ما يحفظه نور على هذا الجهاز: الإعدادات والتقدّم والتحميلات وتنبيهات الأذان.", "Removes everything Noor keeps on this device: settings, progress, downloads and adhan alerts.")}</p>
             <Link to="/more/delete-data" className="mt-2 inline-flex min-h-11 items-center rounded-full border border-[#9b2c2c] px-5 text-sm font-semibold text-[#9b2c2c]">{L("حذف كل بياناتي", "Delete all my data")}</Link>
           </Row>
+        </Section>
+
+        {isNative && <AdhanTroubleshoot />}
+
+        <Section title={L("مساعدة", "Help")}>
+          <Link to="/more/permissions" className="flex min-h-12 items-center justify-between gap-3 px-4 py-2">
+            <span><span className={labelCls}>{L("الأذونات", "Permissions")}</span><span className="block text-xs text-muted">{L("ما يستخدمه التطبيق ولماذا", "What the app uses and why")}</span></span>
+            <span className="text-gold-dark" aria-hidden>{L("‹", "›")}</span>
+          </Link>
+          <Link to="/help" className="flex min-h-12 items-center justify-between gap-3 px-4 py-2">
+            <span><span className={labelCls}>{L("المساعدة والدعم", "Help and support")}</span></span>
+            <span className="text-gold-dark" aria-hidden>{L("‹", "›")}</span>
+          </Link>
         </Section>
       </div>
     </SubPage>
