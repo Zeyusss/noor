@@ -98,17 +98,45 @@ public class AdhanService extends Service {
         am.cancel(nudgePending(c, null, null));
         if (prayerIndex(p) < 0 || k == null) return;
         if ("PRAYED".equals(what)) {
-            synchronized (AdhanService.class) {
-                try {
-                    android.content.SharedPreferences sp = AdhanScheduler.prefs(c);
-                    org.json.JSONArray a = new org.json.JSONArray(sp.getString("prayed", "[]"));
-                    a.put(new JSONObject().put("k", k).put("p", p));
-                    sp.edit().putString("prayed", a.toString()).apply();
-                } catch (Exception ignored) { }
-            }
+            savePrayed(c, p, k);
         } else if ("LATER".equals(what)) {
             am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + NUDGE_MIN * 60 * 1000L, nudgePending(c, p, k));
         }
+    }
+
+    /** Saves a "Prayed" mark (from a notification action or the full-screen adhan screen) and mirrors it into the week snapshot the screen draws. */
+    static void savePrayed(Context c, String p, String k) {
+        synchronized (AdhanService.class) {
+            try {
+                android.content.SharedPreferences sp = AdhanScheduler.prefs(c);
+                org.json.JSONArray a = new org.json.JSONArray(sp.getString("prayed", "[]"));
+                a.put(new JSONObject().put("k", k).put("p", p));
+                sp.edit().putString("prayed", a.toString()).apply();
+            } catch (Exception ignored) { }
+            try {
+                android.content.SharedPreferences sp = AdhanScheduler.prefs(c);
+                JSONObject log = new JSONObject(sp.getString("log", "{}"));
+                org.json.JSONArray a = log.optJSONArray(k);
+                if (a == null) a = new org.json.JSONArray();
+                boolean has = false;
+                for (int i = 0; i < a.length(); i++) if (p.equals(a.optString(i))) { has = true; break; }
+                if (!has) { a.put(p); log.put(k, a); sp.edit().putString("log", log.toString()).apply(); }
+            } catch (Exception ignored) { }
+        }
+    }
+
+    /** Whether Android lets this app use full-screen intents right now (always allowed before Android 14). */
+    static boolean fullscreenGranted(Context c) {
+        if (Build.VERSION.SDK_INT >= 34) {
+            NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
+            return nm.canUseFullScreenIntent();
+        }
+        return true;
+    }
+
+    /** The full-screen adhan screen shows only when the user turned the setting on AND Android allows it. */
+    static boolean fullscreenAllowed(Context c) {
+        return AdhanScheduler.prefs(c).getBoolean("fullscreen", false) && fullscreenGranted(c);
     }
 
     static PendingIntent nudgePending(Context c, String p, String k) {
@@ -256,6 +284,13 @@ public class AdhanService extends Service {
         PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, AdhanService.class).setAction("STOP"), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         NotificationCompat.Builder nb = base(this, item, CH_PLAY).setOngoing(true).setPriority(NotificationCompat.PRIORITY_HIGH)
             .addAction(0, getString(R.string.adhan_stop), stop);
+        // the optional full-screen adhan screen (off by default; the user grants Android's permission themselves)
+        if (fullscreenAllowed(this)) {
+            Intent fs = new Intent(this, AdhanScreenActivity.class)
+                .putExtra("p", item.optString("p")).putExtra("at", item.optLong("at", System.currentTimeMillis()))
+                .putExtra("nid", item.optInt("id", 1)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            nb.setFullScreenIntent(PendingIntent.getActivity(this, 6100 + Math.max(0, prayerIndex(item.optString("p"))), fs, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE), true);
+        }
         Notification n = withActions(this, nb, item, false).build();
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(ID_PLAY, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);

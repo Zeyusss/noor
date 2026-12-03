@@ -131,3 +131,8 @@ test("adhan alerts carry the prayer name (used by the Prayed button); other aler
   assert.deepEqual(items.filter((i) => i.kind === "adhan").slice(0, 5).map((i) => i.p), ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]);
   assert.ok(items.filter((i) => i.kind !== "adhan").every((i) => i.p === undefined));
 });
+
+test("normPrefs: the full-screen adhan screen is off by default and keeps a saved choice", () => {
+  assert.equal(normPrefs({}).fullscreen, false);
+  assert.equal(normPrefs({ fullscreen: true }).fullscreen, true);
+});

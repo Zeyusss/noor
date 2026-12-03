@@ -4,7 +4,7 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { makeStore } from "../../shared/lib/store";
 import { prayerStore } from "./prayer";
-import { markPrayed, type Five } from "./log";
+import { markPrayed, prayerLog, type Five } from "./log";
 import dhikrPool from "../../data/dhikrPool.json";
 import { DAYS, buildItems, normPrefs, isAdhanVoice, text, LEADS, DHIKR_EVERY, windowOk, DEFAULTS, type AlertSound, type Item, type NativePrefs } from "./alertList";
 export { LEADS, DHIKR_EVERY, normPrefs, isAdhanVoice, windowOk };
@@ -18,6 +18,11 @@ interface NoorAdhanPlugin {
   stop(): Promise<void>;
   isPlaying(): Promise<{ playing: boolean }>;
   takePrayed(): Promise<{ items: { k: string; p: string }[] }>;
+  setOptions(o: { fullscreen: boolean }): Promise<void>;
+  fullscreenState(): Promise<{ allowed: boolean }>;
+  openFullscreenSettings(): Promise<void>;
+  setLogSnapshot(o: { json: string }): Promise<void>;
+  takeRoute(): Promise<{ route: string }>;
   wipe(): Promise<void>;
   batteryState(): Promise<{ unrestricted: boolean }>;
   openBattery(): Promise<void>;
@@ -45,6 +50,9 @@ export async function openExactSettings() { const { LN } = await plugin(); await
 export async function syncAlerts(): Promise<number> {
   if (!isNative) return 0;
   const { LN } = await plugin(), p = normPrefs(nativePrefs.get());
+  // the full-screen adhan screen reads its setting and the week tracker from the phone while the app is closed
+  Native.setOptions({ fullscreen: p.fullscreen }).catch(() => {});
+  pushLogSnapshot();
   // alerts made by earlier test builds went through the notification system; clear any that are left
   try { const pending = (await LN.getPending()).notifications.filter((n) => n.id < 1900000000); if (pending.length) await LN.cancel({ notifications: pending.map((n) => ({ id: n.id })) }); } catch { /* nothing pending */ }
   const s = prayerStore.get();
@@ -83,7 +91,16 @@ export async function testDhikr() {
 export async function applyPrayedFromNotifications() {
   if (!isNative) return;
   try { for (const x of (await Native.takePrayed()).items) markPrayed(x.k, x.p as Five); } catch { /* nothing pending */ }
+  pushLogSnapshot();
 }
+
+/** The full-screen adhan screen (optional, off by default). */
+export const fullscreenAllowed = () => Native.fullscreenState().then((r) => r.allowed).catch(() => true);
+export const openFullscreenSettings = () => Native.openFullscreenSettings().catch(() => {});
+/** Mirrors the prayer log onto the phone so the full-screen adhan screen can draw the week while the app is closed. */
+export function pushLogSnapshot() { if (isNative) Native.setLogSnapshot({ json: JSON.stringify(prayerLog.get()) }).catch(() => {}); }
+/** Where the full-screen adhan screen asked to go ("quran" or "qibla"), or "" if nowhere. */
+export const takeRoute = () => Native.takeRoute().then((r) => r.route || "").catch(() => "");
 export const stopAdhan = () => Native.stop().catch(() => {});
 export const adhanPlaying = () => Native.isPlaying().then((r) => r.playing).catch(() => false);
 

@@ -9,6 +9,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
 
@@ -81,6 +82,51 @@ public class NoorAdhanPlugin extends Plugin {
     public void isPlaying(PluginCall call) {
         JSObject r = new JSObject();
         r.put("playing", AdhanService.isPlaying());
+        call.resolve(r);
+    }
+
+    /** App options the native part needs while the app is closed. Today: the full-screen adhan screen on/off. */
+    @PluginMethod
+    public void setOptions(PluginCall call) {
+        AdhanScheduler.prefs(getContext()).edit().putBoolean("fullscreen", Boolean.TRUE.equals(call.getBoolean("fullscreen", false))).apply();
+        call.resolve();
+    }
+
+    /** Whether Android currently lets this app use full-screen intents (Android 14+ special app access; always allowed before). */
+    @PluginMethod
+    public void fullscreenState(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("allowed", AdhanService.fullscreenGranted(getContext()));
+        call.resolve(r);
+    }
+
+    /** Opens the system's full-screen intent setting for this app (Android 14+); older versions fall back to the app's settings page. */
+    @PluginMethod
+    public void openFullscreenSettings(PluginCall call) {
+        try {
+            if (Build.VERSION.SDK_INT >= 34) {
+                Intent i = new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + getContext().getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(i);
+                call.resolve();
+            } else openAppSettings(call);
+        } catch (Exception e) { openAppSettings(call); }
+    }
+
+    /** The prayer log, mirrored so the full-screen adhan screen can draw the week while the app is closed. */
+    @PluginMethod
+    public void setLogSnapshot(PluginCall call) {
+        AdhanScheduler.prefs(getContext()).edit().putString("log", call.getString("json", "{}")).apply();
+        call.resolve();
+    }
+
+    /** Where the full-screen adhan screen asked to go (Quran or Qibla): returned once, then cleared. */
+    @PluginMethod
+    public void takeRoute(PluginCall call) {
+        android.content.SharedPreferences sp = AdhanScheduler.prefs(getContext());
+        String route = sp.getString("route", "");
+        if (!route.isEmpty()) sp.edit().remove("route").apply();
+        JSObject r = new JSObject();
+        r.put("route", route);
         call.resolve(r);
     }
 

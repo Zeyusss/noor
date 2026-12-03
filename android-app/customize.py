@@ -133,10 +133,11 @@ for feat in ['<uses-feature android:name="android.hardware.location.gps" android
 # approximate location is enough (city-level for prayer times and Qibla): no precise-location permission
 m = re.sub(r'\s*<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />', '', m)
 m = re.sub(r'\s*<receiver android:name="\.Noor(Widget|Strip)Provider".*?</receiver>', '', m, flags=re.S)
-for perm in ["FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "WAKE_LOCK"]:
+for perm in ["FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "WAKE_LOCK", "USE_FULL_SCREEN_INTENT"]:
     if f"android.permission.{perm}" not in m: m = m.replace("</manifest>", f'    <uses-permission android:name="android.permission.{perm}" />\n</manifest>')
 if "AdhanService" not in m:
-    m = m.replace("    </application>", """        <service android:name=".AdhanService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+    m = m.replace("    </application>", """        <activity android:name=".AdhanScreenActivity" android:exported="false" android:launchMode="singleInstance" android:excludeFromRecents="true" android:showWhenLocked="true" android:turnScreenOn="true" android:theme="@style/AppTheme.NoActionBar" />
+        <service android:name=".AdhanService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <receiver android:name=".AdhanReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -201,7 +202,7 @@ if re.findall(r"versionCode (\d+)", g) != [str(code)]: fail(f"versionCode in bui
 if re.findall(r'versionName "([^"]*)"', g) != [name]: fail(f"versionName in build.gradle is not {name!r}")
 for need in ("noorSign", "signingConfigs {", "signingConfig signingConfigs.noorRelease"):
     if need not in g: fail(f"build.gradle is missing the signing patch ({need!r})")
-for need in ("AdhanReceiver", "AdhanService", 'android:allowBackup="false"'):
+for need in ("AdhanReceiver", "AdhanService", "AdhanScreenActivity", "USE_FULL_SCREEN_INTENT", 'android:allowBackup="false"'):
     if need not in man: fail(f"AndroidManifest.xml is missing {need}")
 # a release build must really be signed: CI sets NOOR_REQUIRE_SIGNING=1 and gives KEYSTORE_PATH
 if os.environ.get("NOOR_REQUIRE_SIGNING") == "1":

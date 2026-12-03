@@ -15,8 +15,8 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const toMin = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
 /** The reminders run from the first time to the second, inside one day (the rest of the day is quiet). The end must be at least 30 minutes after the start. */
 export const windowOk = (from: string, to: string) => TIME.test(from) && TIME.test(to) && toMin(to) - toMin(from) >= 30;
-export interface NativePrefs { on: boolean; per: Record<Five, boolean>; sound: AlertSound; fajr: boolean; alarm: boolean; remind: number; kahf: boolean; kahfTime: string; dhikr: boolean; dhikrEvery: number; dhikrSound: DhikrSound; dhikrFrom: string; dhikrTo: string }
-export const DEFAULTS: NativePrefs = { on: false, per: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }, sound: "muezzin1", fajr: true, alarm: true, remind: 0, kahf: false, kahfTime: "09:00", dhikr: false, dhikrEvery: 60, dhikrSound: "phone", dhikrFrom: "08:00", dhikrTo: "22:00" };
+export interface NativePrefs { on: boolean; per: Record<Five, boolean>; sound: AlertSound; fajr: boolean; alarm: boolean; remind: number; kahf: boolean; kahfTime: string; dhikr: boolean; dhikrEvery: number; dhikrSound: DhikrSound; dhikrFrom: string; dhikrTo: string; fullscreen: boolean }
+export const DEFAULTS: NativePrefs = { on: false, per: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }, sound: "muezzin1", fajr: true, alarm: true, remind: 0, kahf: false, kahfTime: "09:00", dhikr: false, dhikrEvery: 60, dhikrSound: "phone", dhikrFrom: "08:00", dhikrTo: "22:00", fullscreen: false };
 /** Saved choices with defaults filled in. Earlier test builds saved "adhan" and "adhan2" as the sound name. */
 export const normPrefs = (p: Omit<Partial<NativePrefs>, "sound"> & { sound?: string }): NativePrefs => {
   const legacy = p.sound === "adhan" || p.sound === "adhan2" ? "muezzin1" : p.sound;
@@ -26,6 +26,7 @@ export const normPrefs = (p: Omit<Partial<NativePrefs>, "sound"> & { sound?: str
     kahfTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(p.kahfTime ?? "") ? (p.kahfTime as string) : "09:00",
     dhikr: !!p.dhikr, dhikrEvery: (DHIKR_EVERY as readonly number[]).includes(p.dhikrEvery as number) ? (p.dhikrEvery as number) : 60,
     dhikrSound: p.dhikrSound === "chime" || p.dhikrSound === "none" ? p.dhikrSound : "phone",
+    fullscreen: !!p.fullscreen,
     ...(windowOk(p.dhikrFrom ?? "", p.dhikrTo ?? "") ? { dhikrFrom: p.dhikrFrom as string, dhikrTo: p.dhikrTo as string } : { dhikrFrom: "08:00", dhikrTo: "22:00" }) };
 };
 /** The louder choices are the same recordings with the volume raised and the quiet parts evened out (see NOTICE.md). */
