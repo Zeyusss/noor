@@ -174,3 +174,17 @@ test("one switch for the spoken heads-up (before) and the did-you-pray question 
   assert.equal(normPrefs({ v: 3, pre: true, ask: false }).ask, true);
   assert.equal(normPrefs({}).pre, true); assert.equal(normPrefs({}).ask, true);
 });
+
+test("daily messages: 08:00 and 00:00 each day, different texts on different days, fixed by the date, off by default", () => {
+  const pool = { morning: [{ t: "a", src: "s1" }, { t: "b", src: "s2" }, { t: "c", src: "s3" }], night: [{ t: "x", src: "s4" }, { t: "y", src: "s5" }] };
+  assert.equal(normPrefs({}).daily, false);
+  assert.equal(buildItems(base({ prefs: { ...on, daily: false }, days: 3, daily: pool })).filter((i) => i.kind === "daily").length, 0);
+  const it = buildItems(base({ prefs: { ...on, daily: true }, days: 3, daily: pool })).filter((i) => i.kind === "daily");
+  assert.ok(it.length >= 5);
+  assert.equal(new Set(it.map((i) => i.id)).size, it.length);
+  const am = it.filter((i) => new Date(i.at).getHours() === 8), pm = it.filter((i) => new Date(i.at).getHours() === 0);
+  assert.ok(am.length >= 2 && pm.length >= 2);
+  assert.equal(new Set(am.map((i) => i.body)).size, am.length);
+  const again = buildItems(base({ prefs: { ...on, daily: true }, days: 3, daily: pool })).filter((i) => i.kind === "daily");
+  assert.deepEqual(again.map((i) => i.body), it.map((i) => i.body));
+});

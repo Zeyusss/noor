@@ -6,6 +6,7 @@ import { makeStore } from "../../shared/lib/store";
 import { prayerStore } from "./prayer";
 import { markPrayed, prayerLog, type Five } from "./log";
 import dhikrPool from "../../data/dhikrPool.json";
+import dailyPool from "../../data/dailyPool.json";
 import { DAYS, buildItems, normPrefs, isAdhanVoice, text, LEADS, DHIKR_EVERY, windowOk, DEFAULTS, type AlertSound, type Item, type NativePrefs } from "./alertList";
 export { LEADS, DHIKR_EVERY, normPrefs, isAdhanVoice, windowOk };
 export type { AlertSound, NativePrefs };
@@ -53,11 +54,11 @@ export async function syncAlerts(): Promise<number> {
   try { const pending = (await LN.getPending()).notifications.filter((n) => n.id < 1900000000); if (pending.length) await LN.cancel({ notifications: pending.map((n) => ({ id: n.id })) }); } catch { /* nothing pending */ }
   const s = prayerStore.get();
   const wantAdhan = p.on && !!s.loc;
-  if (!wantAdhan && !p.kahf && !p.dhikr) { await Native.cancelAll().catch(() => {}); return 0; }
+  if (!wantAdhan && !p.kahf && !p.dhikr && !p.daily) { await Native.cancelAll().catch(() => {}); return 0; }
   const st = await permissionState();
   if (st.notifications !== "granted") return 0;
   const l = lang() === "ar" ? 0 : 1;
-  const items = buildItems({ loc: wantAdhan ? s.loc : null, method: s.method, school: s.school, tune: s.tune, prefs: p, now: Date.now(), days: DAYS, l, dhikr: dhikrPool,
+  const items = buildItems({ loc: wantAdhan ? s.loc : null, method: s.method, school: s.school, tune: s.tune, prefs: p, now: Date.now(), days: DAYS, l, dhikr: dhikrPool, daily: dailyPool,
     city: wantAdhan ? cityLabel(s.loc!, l === 0 ? "ar" : "en") ?? "" : "" });
   const r = await Native.schedule({ items, alarmStream: p.alarm });
   return r.count;

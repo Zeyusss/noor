@@ -128,7 +128,7 @@ export default function NativeAlerts() {
 
 /** The two optional reminders: Friday Al-Kahf and the periodic dhikr. */
 export function NativeReminders() {
-  return (<><KahfSection /><DhikrSection /></>);
+  return (<><DailySection /><KahfSection /><DhikrSection /></>);
 }
 
 /** If the adhan is late or silent: exact alarms and battery settings, kept out of the main adhan settings. */
@@ -161,6 +161,27 @@ export function AdhanTroubleshoot() {
                 </div>
               </Collapsible>
             </div>
+    </Section>
+  );
+}
+
+/** Two daily notifications: 08:00 and 00:00 on the phone's clock, a Quran verse or an authentic dhikr, a different one each day. Off by default. */
+function DailySection() {
+  const { L } = useL();
+  const p = normPrefs(nativePrefs.use());
+  const [msg, setMsg] = useState("");
+  const toggle = async () => {
+    if (!p.daily) {
+      const ok = await askNotifications();
+      if (!ok) { setMsg(L("الإشعارات مغلقة للتطبيق. فعّلها من إعدادات الأندرويد > التطبيقات > نور > الإشعارات.", "Notifications are off for the app. Turn them on in Android Settings > Apps > Noor > Notifications.")); return; }
+      setMsg("");
+    }
+    nativePrefs.set({ ...p, daily: !p.daily });
+  };
+  return (
+    <Section title={L("رسالة الصباح والليل", "Morning and night message")} hint={L("إشعاران في اليوم: الثامنة صباحًا بآية أو ذكر يفتح لك باب الأمل والتوكل، ومنتصف الليل بآية أو ذكر يهدّئ ويعين على الصبر. النصوص من القرآن وحصن المسلم، وتتغير كل يوم. معطّل افتراضيًا.", "Two a day: 8 AM with a verse or dhikr of hope and trust in Allah, and midnight with one for calm and patience. Texts come from the Quran and Hisn al-Muslim and change every day. Off by default.")}>
+      <Switch on={p.daily} label={L("آية وذكر الصباح والليل", "Morning and night verse or dhikr")} onClick={toggle} />
+      {msg && <Row><p role="status" className="text-xs text-brown">{msg}</p></Row>}
     </Section>
   );
 }

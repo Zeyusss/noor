@@ -4,7 +4,7 @@ import type { Five } from "./log";
 import { FIVE } from "./log";
 import { prayerInstants, type Loc, type Tune } from "./prayer";
 
-export interface Item { id: number; at: number; sound: string; title: string; body: string; kind?: "adhan" | "remind" | "kahf" | "dhikr" | "ask" | "pre"; p?: Five; clip?: number; ref?: number; file?: string }
+export interface Item { id: number; at: number; sound: string; title: string; body: string; kind?: "adhan" | "remind" | "kahf" | "dhikr" | "ask" | "pre" | "daily"; p?: Five; clip?: number; ref?: number; file?: string }
 export type AlertSound = "muezzin1" | "muezzin2" | "muezzin3" | "haram" | "muezzin1-loud" | "muezzin3-loud" | "haram-loud" | "chime" | "system";
 export const LEADS = [0, 5, 10, 15, 30] as const;
 /** Periodic dhikr reminder: minutes between reminders, the sound, and the daily window (08:00 to 22:00 on the phone's clock). */
@@ -17,10 +17,10 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const toMin = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
 /** The reminders run from the first time to the second, inside one day (the rest of the day is quiet). The end must be at least 30 minutes after the start. */
 export const windowOk = (from: string, to: string) => TIME.test(from) && TIME.test(to) && toMin(to) - toMin(from) >= 30;
-export interface NativePrefs { on: boolean; per: Record<Five, boolean>; sound: AlertSound; fajr: boolean; alarm: boolean; remind: number; kahf: boolean; kahfTime: string; dhikr: boolean; dhikrEvery: number; dhikrSound: DhikrSound; dhikrFrom: string; dhikrTo: string; ask: boolean; pre: boolean; v: number }
+export interface NativePrefs { on: boolean; per: Record<Five, boolean>; sound: AlertSound; fajr: boolean; alarm: boolean; remind: number; kahf: boolean; kahfTime: string; dhikr: boolean; dhikrEvery: number; dhikrSound: DhikrSound; dhikrFrom: string; dhikrTo: string; ask: boolean; pre: boolean; daily: boolean; v: number }
 /** Saved choices older than this version (no `v`) get the spoken dhikr and the Makkah loud adhan once, as the new defaults. A choice made afterwards is kept. */
 export const PREFS_V = 3;
-export const DEFAULTS: NativePrefs = { on: false, per: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }, sound: "haram-loud", fajr: true, alarm: true, remind: 0, kahf: false, kahfTime: "09:00", dhikr: false, dhikrEvery: 60, dhikrSound: "spoken", dhikrFrom: "08:00", dhikrTo: "22:00", ask: true, pre: true, v: PREFS_V };
+export const DEFAULTS: NativePrefs = { on: false, per: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }, sound: "haram-loud", fajr: true, alarm: true, remind: 0, kahf: false, kahfTime: "09:00", dhikr: false, dhikrEvery: 60, dhikrSound: "spoken", dhikrFrom: "08:00", dhikrTo: "22:00", ask: true, pre: true, daily: false, v: PREFS_V };
 /** Saved choices with defaults filled in. Earlier test builds saved "adhan" and "adhan2" as the sound name. */
 export const normPrefs = (p: Omit<Partial<NativePrefs>, "sound"> & { sound?: string }): NativePrefs => {
   const legacy = p.sound === "adhan" || p.sound === "adhan2" ? "muezzin1" : p.sound;
@@ -30,7 +30,7 @@ export const normPrefs = (p: Omit<Partial<NativePrefs>, "sound"> & { sound?: str
     kahfTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(p.kahfTime ?? "") ? (p.kahfTime as string) : "09:00",
     dhikr: !!p.dhikr, dhikrEvery: (DHIKR_EVERY as readonly number[]).includes(p.dhikrEvery as number) ? (p.dhikrEvery as number) : 60,
     dhikrSound: (p.v ?? 0) < PREFS_V ? "spoken" : p.dhikrSound === "chime" || p.dhikrSound === "none" || p.dhikrSound === "spoken" || p.dhikrSound === "phone" ? p.dhikrSound : "spoken",
-    ask: p.pre ?? true, pre: p.pre ?? true, v: PREFS_V, // one switch: the 10-minutes-before notification and the 15-minutes-after question go together
+    ask: p.pre ?? true, pre: p.pre ?? true, daily: !!p.daily, v: PREFS_V, // one switch: the 10-minutes-before notification and the 15-minutes-after question go together
     ...(windowOk(p.dhikrFrom ?? "", p.dhikrTo ?? "") ? { dhikrFrom: p.dhikrFrom as string, dhikrTo: p.dhikrTo as string } : { dhikrFrom: "08:00", dhikrTo: "22:00" }) };
 };
 /** The louder choices are the same recordings with the volume raised and the quiet parts evened out (see NOTICE.md). */
@@ -73,6 +73,13 @@ const askText = (n: Five, l: number) => (l ? { title: `Did you pray ${NAMES[n][1
 
 const dhikrText = (l: number, body: string) => (l ? { title: "Dhikr reminder", body } : { title: "تذكير بالذكر", body });
 
+export interface DailyText { t: string; src: string }
+/** Daily notifications: 08:00 (hope) and 00:00 (calm and patience). The text for a date is fixed by the date, so re-scheduling never changes it. */
+export const DAILY_AM = "08:00", DAILY_PM = "00:00";
+const dailyText = (pool: DailyText[], dayNo: number, kind: 0 | 1, l: number) => {
+  const x = pool[dayNo % pool.length];
+  return { title: kind === 0 ? (l ? "A new morning" : "صباح جديد") : (l ? "A quiet night" : "ليلة هادئة"), body: `${x.t}\n— ${x.src}` };
+};
 export interface BuildInput {
   /** null: no adhan alerts wanted (only the Friday reminder can be built) */
   loc: Loc | null; method: number; school: 0 | 1; tune: Tune; prefs: NativePrefs;
@@ -80,6 +87,8 @@ export interface BuildInput {
   now: number; days: number; l: number; city: string;
   /** dhikr texts for the periodic reminder (from src/data/dhikrPool.json); empty or missing: no dhikr reminders */
   dhikr?: string[];
+  /** texts for the two daily notifications (src/data/dailyPool.json); missing: none */
+  daily?: { morning: DailyText[]; night: DailyText[] };
   /** first day to build (default: today according to `now`) */
   from?: Date;
 }
@@ -111,6 +120,14 @@ export function buildItems(o: BuildInput): Item[] {
         items.push({ id: 1600000000 + ymd * 100 + k, at: at.getTime(), sound: p.dhikrSound, kind: "dhikr", ...(p.dhikrSound === "spoken" && seq % o.dhikr.length < DHIKR_CLIPS ? { clip: (seq % o.dhikr.length) + 1 } : {}), ...dhikrText(l, o.dhikr[seq % o.dhikr.length]) });
         seq++;
       }
+    }
+    if (p.daily && o.daily) {
+      const dayNo = Math.floor(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 86400000);
+      ([[0, DAILY_AM, o.daily.morning, 0], [1, DAILY_PM, o.daily.night, 7]] as const).forEach(([k, hhmm, pool, shift]) => {
+        if (!pool.length) return;
+        const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), Number(hhmm.slice(0, 2)), Number(hhmm.slice(3)), 0, 0);
+        if (at.getTime() > now + 5000) items.push({ id: 1900000000 + ymdOf(day) * 10 + k, at: at.getTime(), sound: "", kind: "daily", ...dailyText(pool, dayNo + shift, k, l) });
+      });
     }
     if (p.kahf && day.getDay() === 5) {
       const [hh, mm] = p.kahfTime.split(":").map(Number), at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hh, mm, 0, 0);
