@@ -55,6 +55,13 @@ credit below must stay, and the CC BY-SA recordings stay under CC BY-SA.
 - All files were re-made from the original Commons downloads on 2026-12-03 (mono, 44.1 kHz, Ogg Vorbis quality 4, volume set
   by two-pass loudness measurement without compression). Earlier builds used 32 kHz, which cut the high frequencies.
 
+## Spoken dhikr (Android app, files in `public/adhan/dhikr/`)
+
+`d1.ogg` to `d6.ogg` are the six spoken dhikr clips for the optional "Spoken dhikr" sound of the periodic reminder. **They are
+AI-generated speech, not a recording of a person.** They were made with Google Gemini text-to-speech (voice "Algieba") from
+the texts in `src/data/dhikrPool.json`, in the same order (d1 is the first text, d6 the last). They were only converted to mono
+Ogg Vorbis and their volume was levelled by plain gain. The app labels this sound as an AI-generated voice.
+
 ## Adhkar and tasbih phrases
 
 - The text comes from **Hisn al-Muslim**, taken from the public API at

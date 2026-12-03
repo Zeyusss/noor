@@ -4,12 +4,14 @@ import type { Five } from "./log";
 import { FIVE } from "./log";
 import { prayerInstants, type Loc, type Tune } from "./prayer";
 
-export interface Item { id: number; at: number; sound: string; title: string; body: string; kind?: "adhan" | "remind" | "kahf" | "dhikr"; p?: Five }
+export interface Item { id: number; at: number; sound: string; title: string; body: string; kind?: "adhan" | "remind" | "kahf" | "dhikr"; p?: Five; clip?: number }
 export type AlertSound = "muezzin1" | "muezzin2" | "muezzin3" | "haram" | "muezzin1-loud" | "muezzin3-loud" | "haram-loud" | "chime" | "system";
 export const LEADS = [0, 5, 10, 15, 30] as const;
 /** Periodic dhikr reminder: minutes between reminders, the sound, and the daily window (08:00 to 22:00 on the phone's clock). */
 export const DHIKR_EVERY = [30, 60, 120, 180, 360] as const;
-export type DhikrSound = "phone" | "chime" | "none";
+export type DhikrSound = "phone" | "chime" | "none" | "spoken";
+/** Spoken dhikr: public/adhan/dhikr/d1.ogg to d6.ogg, one per entry of dhikrPool.json, in the same order. */
+export const DHIKR_CLIPS = 6;
 export const DHIKR_DAYS = 30;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const toMin = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
@@ -25,7 +27,7 @@ export const normPrefs = (p: Omit<Partial<NativePrefs>, "sound"> & { sound?: str
     remind: (LEADS as readonly number[]).includes(p.remind as number) ? (p.remind as number) : 0, kahf: !!p.kahf,
     kahfTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(p.kahfTime ?? "") ? (p.kahfTime as string) : "09:00",
     dhikr: !!p.dhikr, dhikrEvery: (DHIKR_EVERY as readonly number[]).includes(p.dhikrEvery as number) ? (p.dhikrEvery as number) : 60,
-    dhikrSound: p.dhikrSound === "chime" || p.dhikrSound === "none" ? p.dhikrSound : "phone",
+    dhikrSound: p.dhikrSound === "chime" || p.dhikrSound === "none" || p.dhikrSound === "spoken" ? p.dhikrSound : "phone",
     fullscreen: !!p.fullscreen,
     ...(windowOk(p.dhikrFrom ?? "", p.dhikrTo ?? "") ? { dhikrFrom: p.dhikrFrom as string, dhikrTo: p.dhikrTo as string } : { dhikrFrom: "08:00", dhikrTo: "22:00" }) };
 };
@@ -94,7 +96,7 @@ export function buildItems(o: BuildInput): Item[] {
       for (let t = toMin(p.dhikrFrom), k = 0; t <= toMin(p.dhikrTo); t += p.dhikrEvery, k++) {
         const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, t, 0, 0);
         if (at.getTime() <= now + 5000) { seq++; continue; }
-        items.push({ id: 1600000000 + ymd * 100 + k, at: at.getTime(), sound: p.dhikrSound, kind: "dhikr", ...dhikrText(l, o.dhikr[seq % o.dhikr.length]) });
+        items.push({ id: 1600000000 + ymd * 100 + k, at: at.getTime(), sound: p.dhikrSound, kind: "dhikr", ...(p.dhikrSound === "spoken" && seq % o.dhikr.length < DHIKR_CLIPS ? { clip: (seq % o.dhikr.length) + 1 } : {}), ...dhikrText(l, o.dhikr[seq % o.dhikr.length]) });
         seq++;
       }
     }

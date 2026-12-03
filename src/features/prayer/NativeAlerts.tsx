@@ -218,7 +218,7 @@ function DhikrSection() {
     nativePrefs.set({ ...p, dhikr: !p.dhikr });
   };
   const label = (n: number) => n < 60 ? (lang === "ar" ? `${n.toLocaleString("ar-EG")} دقيقة` : `${n} min`) : n === 60 ? L("ساعة", "1 hour") : lang === "ar" ? `${(n / 60).toLocaleString("ar-EG")} ساعات` : `${n / 60} hours`;
-  const sounds: [typeof p.dhikrSound, string][] = [["phone", L("صوت إشعار الهاتف", "Phone notification sound")], ["chime", L("نغمة نور القصيرة", "Noor short chime")], ["none", L("بدون صوت", "No sound")]];
+  const sounds: [typeof p.dhikrSound, string][] = [["phone", L("صوت إشعار الهاتف", "Phone notification sound")], ["chime", L("نغمة نور القصيرة", "Noor short chime")], ["spoken", L("ذكر منطوق (صوت مولّد بالذكاء الاصطناعي)", "Spoken dhikr (AI-generated voice)")], ["none", L("بدون صوت", "No sound")]];
   return (
     <Section title={L("ذكر دوري", "Dhikr reminders")} hint={L("إشعار قصير بذكر من حصن المسلم كل مدة تختارها، بين الوقتين اللذين تحددهما (افتراضيًا من 8 صباحًا إلى 10 مساءً). يعمل والتطبيق مغلق لمدة 30 يومًا، ويتجدد كلما فتحت التطبيق. معطّل افتراضيًا.", "A short notification with a dhikr from Hisn al-Muslim every interval you choose, between the hours you set (8 AM to 10 PM by default). Works when the app is closed for 30 days and refreshes each time you open the app. Off by default.")}>
       <Switch on={p.dhikr} label={L("تفعيل الذكر الدوري", "Dhikr reminders")} onClick={toggle} />

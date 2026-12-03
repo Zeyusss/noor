@@ -43,7 +43,7 @@ public class AdhanService extends Service {
     private AudioFocusRequest focus;
     private PowerManager.WakeLock wl;
     private JSONObject item;
-    private boolean finishedNotified;
+    private boolean finishedNotified, spoken;
 
     static void start(Context c, String itemJson, boolean alarm) {
         Intent i = new Intent(c, AdhanService.class).putExtra("item", itemJson).putExtra("alarm", alarm);
@@ -52,6 +52,16 @@ public class AdhanService extends Service {
         } catch (Exception e) {
             // Android refused to start a service in the background: show a normal notification with the phone's own sound
             try { fallbackNotification(c, new JSONObject(itemJson)); } catch (Exception ignored) { }
+        }
+    }
+
+    /** Spoken dhikr: a short recorded voice (AI-generated) for the periodic reminder. Runs the same way as the adhan so Android lets it play with the screen off. */
+    static void startSpoken(Context c, String itemJson) {
+        Intent i = new Intent(c, AdhanService.class).putExtra("item", itemJson).putExtra("spoken", true);
+        try {
+            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
+        } catch (Exception e) {
+            try { dhikrNotification(c, new JSONObject(itemJson)); } catch (Exception ignored) { }
         }
     }
 
@@ -165,7 +175,7 @@ public class AdhanService extends Service {
     /** True while the adhan sound is on (used by the Home banner). */
     static boolean isPlaying() {
         AdhanService s = instance;
-        return s != null && s.mp != null;
+        return s != null && s.mp != null && !s.spoken;
     }
 
     static void channels(Context c) {
@@ -231,7 +241,7 @@ public class AdhanService extends Service {
     static void dhikrNotification(Context c, JSONObject it) {
         channels(c);
         String sound = it.optString("sound", "phone");
-        String ch = "chime".equals(sound) ? CH_DHIKR_CHIME : "none".equals(sound) ? CH_DHIKR_QUIET : CH_DHIKR_PHONE;
+        String ch = "chime".equals(sound) ? CH_DHIKR_CHIME : "none".equals(sound) || "spoken".equals(sound) ? CH_DHIKR_QUIET : CH_DHIKR_PHONE;
         NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
         Notification n = new NotificationCompat.Builder(c, ch)
             .setSmallIcon(R.drawable.ic_stat_noor)
@@ -239,7 +249,7 @@ public class AdhanService extends Service {
             .setStyle(new NotificationCompat.BigTextStyle().bigText(it.optString("body")))
             .setColor(0xFF4C3423).setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(open(c))
-            .setAutoCancel(true).setPriority("none".equals(sound) ? NotificationCompat.PRIORITY_LOW : NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true).setPriority("none".equals(sound) || "spoken".equals(sound) ? NotificationCompat.PRIORITY_LOW : NotificationCompat.PRIORITY_DEFAULT)
             .setTimeoutAfter(6 * 60 * 60 * 1000L).build();
         nm.notify(ID_DHIKR, n);
     }
@@ -278,6 +288,8 @@ public class AdhanService extends Service {
         String s = intent == null ? null : intent.getStringExtra("item");
         if (s == null) { stopSelf(); return START_NOT_STICKY; }
         try { item = new JSONObject(s); } catch (Exception e) { stopSelf(); return START_NOT_STICKY; }
+        spoken = intent.getBooleanExtra("spoken", false);
+        if (spoken) { playSpoken(); return START_NOT_STICKY; }
         boolean alarm = intent.getBooleanExtra("alarm", true);
         releaseAudio();
         channels(this);
@@ -309,6 +321,42 @@ public class AdhanService extends Service {
         }
         play(item.optString("sound", "muezzin1"), alarm);
         return START_NOT_STICKY;
+    }
+
+    /** Plays d<clip>.ogg for a dhikr reminder. Uses the notification audio channel, so silent and vibrate modes are respected. The text notification stays after it ends. */
+    private void playSpoken() {
+        releaseAudio();
+        channels(this);
+        int clip = item.optInt("clip", 0);
+        Notification n = new NotificationCompat.Builder(this, CH_DHIKR_QUIET)
+            .setSmallIcon(R.drawable.ic_stat_noor)
+            .setContentTitle(item.optString("title")).setContentText(item.optString("body"))
+            .setStyle(new NotificationCompat.BigTextStyle().bigText(item.optString("body")))
+            .setColor(0xFF4C3423).setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(open(this))
+            .setOngoing(true).setPriority(NotificationCompat.PRIORITY_LOW).build();
+        try {
+            if (Build.VERSION.SDK_INT >= 29) startForeground(ID_DHIKR, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            else startForeground(ID_DHIKR, n);
+        } catch (Exception e) { dhikrNotification(this, item); spoken = false; stopSelf(); return; }
+        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+        wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "noor:dhikr"); wl.acquire(60 * 1000L);
+        am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        AudioAttributes attrs = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(attrs).build();
+                am.requestAudioFocus(focus);
+            }
+            mp = new MediaPlayer();
+            mp.setAudioAttributes(attrs);
+            AssetFileDescriptor fd = getAssets().openFd("public/adhan/dhikr/d" + clip + ".ogg");
+            mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength()); fd.close();
+            mp.setOnCompletionListener(m -> finish(true));
+            mp.setOnErrorListener((m, w, e) -> { finish(true); return true; });
+            mp.setOnPreparedListener(MediaPlayer::start);
+            mp.prepareAsync();
+        } catch (Exception e) { finish(true); }
     }
 
     private final AudioManager.OnAudioFocusChangeListener focusListener = change -> {
@@ -356,6 +404,13 @@ public class AdhanService extends Service {
     private void finish(boolean leaveNote) {
         releaseAudio();
         stopForeground(true);
+        if (spoken) {
+            spoken = false;
+            if (item != null) dhikrNotification(this, item); // the text reminder stays after the voice
+            instance = null;
+            stopSelf();
+            return;
+        }
         if (leaveNote && item != null && !finishedNotified) {
             finishedNotified = true;
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);

@@ -28,7 +28,7 @@ public class AdhanReceiver extends BroadcastReceiver {
             try {
                 if (o != null) {
                     String kind = o.optString("kind", "adhan");
-                    if ("dhikr".equals(kind)) AdhanService.dhikrNotification(c, o);
+                    if ("dhikr".equals(kind)) { if ("spoken".equals(o.optString("sound")) && o.optInt("clip", 0) > 0) AdhanService.startSpoken(c, item); else AdhanService.dhikrNotification(c, o); }
                     else if ("remind".equals(kind) || "kahf".equals(kind)) AdhanService.remindNotification(c, o);
                     else AdhanService.start(c, item, intent.getBooleanExtra("alarm", true));
                     if (!test) AdhanScheduler.warnIfRunningOut(c);

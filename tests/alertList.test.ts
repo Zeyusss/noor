@@ -136,3 +136,14 @@ test("normPrefs: the full-screen adhan screen is off by default and keeps a save
   assert.equal(normPrefs({}).fullscreen, false);
   assert.equal(normPrefs({ fullscreen: true }).fullscreen, true);
 });
+
+test("spoken dhikr: each reminder carries the clip number of its own text; other sounds carry none", () => {
+  const pool = ["a", "b", "c"];
+  const sp = buildItems(base({ prefs: { ...on, dhikr: true, dhikrSound: "spoken" }, days: 1, dhikr: pool })).filter((i) => i.kind === "dhikr");
+  assert.ok(sp.length >= 3);
+  sp.forEach((it, n) => assert.equal(it.clip, (n % 3) + 1));
+  assert.ok(sp.every((it) => it.body === pool[(it.clip as number) - 1]));
+  const other = buildItems(base({ prefs: { ...on, dhikr: true, dhikrSound: "chime" }, days: 1, dhikr: pool })).filter((i) => i.kind === "dhikr");
+  assert.ok(other.every((it) => it.clip === undefined));
+  assert.equal(normPrefs({ dhikrSound: "spoken" }).dhikrSound, "spoken");
+});

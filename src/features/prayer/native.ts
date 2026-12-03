@@ -85,7 +85,7 @@ export async function testAlert() {
 /** A dhikr reminder 6 seconds from now, with the chosen sound. */
 export async function testDhikr() {
   const p = normPrefs(nativePrefs.get()), l = lang() === "ar" ? 0 : 1, at = new Date(Date.now() + 6000);
-  await Native.test({ item: { id: 2, at: at.getTime(), sound: p.dhikrSound, kind: "dhikr", title: l ? "Dhikr reminder" : "تذكير بالذكر", body: dhikrPool[0] }, alarmStream: false });
+  await Native.test({ item: { id: 2, at: at.getTime(), sound: p.dhikrSound, kind: "dhikr", ...(p.dhikrSound === "spoken" ? { clip: 1 } : {}), title: l ? "Dhikr reminder" : "تذكير بالذكر", body: dhikrPool[0] }, alarmStream: false });
 }
 /** Copies the "Prayed" taps made in adhan notifications (kept on the phone while the app was closed) into the prayer log. */
 export async function applyPrayedFromNotifications() {
