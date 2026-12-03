@@ -8,7 +8,20 @@ export interface Dhikr { t: string; n: number }
 export interface Cat { id: number; title: string; items: Dhikr[] }
 
 let loaded: Promise<Cat[]> | null = null;
-export const loadHisn = (): Promise<Cat[]> => (loaded ??= import("../../data/hisn.json").then((m) => m.default as Cat[]).catch((e) => { loaded = null; throw e; }));
+// Repeat counts: the data file has one number per dhikr. Four of them are 1 although the dhikr's own text says how many times to say it
+// (checked with a script over every text). These numbers are taken from that wording, nothing else is changed:
+// [category id, index in the category, count, what the text says]
+export const COUNT_FIX: [number, number, number, string][] = [
+  [27, 8, 7, "حسبي الله لا إله إلا هو ... (سبع مرات)"],
+  [37, 1, 3, "الله أكبر، الله أعز من خلقه جميعا ... (ثلاث مرات)"],
+  [49, 1, 7, "أسأل الله العظيم رب العرش العظيم أن يشفيك (سبع مرات)"],
+  [33, 0, 3, "سبحان الملك القدوس ثلاث مرات والثالثة يجهر بها"],
+];
+const withFixes = (cats: Cat[]): Cat[] => cats.map((c) => {
+  const fx = COUNT_FIX.filter((f) => f[0] === c.id);
+  return fx.length ? { ...c, items: c.items.map((it, i) => { const f = fx.find((x) => x[1] === i); return f ? { ...it, n: f[2] } : it; }) } : c;
+});
+export const loadHisn = (): Promise<Cat[]> => (loaded ??= import("../../data/hisn.json").then((m) => withFixes(m.default as Cat[])).catch((e) => { loaded = null; throw e; }));
 
 export const MORNING_EVENING = 27, SLEEP = 28, WAKE = 1, AFTER_PRAYER = 25;
 export type Kind = "morning" | "evening" | "sleep" | "after";

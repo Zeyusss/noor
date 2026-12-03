@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import SubPage, { useL } from "../../shared/components/SubPage";
 import AsyncView from "../../shared/components/AsyncView";
@@ -63,32 +63,53 @@ export function AdhkarReader() {
   const k = sp.get("k");
   const [state, retry] = useAsync(() => loadHisn(), []);
   const [counts, setCounts] = useState<Record<number, number>>({});
+  const [cur, setCur] = useState(0);
+  const timer = useRef<number>(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
   return (
     <SubPage title={L("الأذكار", "Adhkar")} back="/more/adhkar">
       <AsyncView state={state} retry={retry}>
         {(cats) => {
           const c = cats.find((x) => String(x.id) === id);
           if (!c) return <p className="py-10 text-center text-muted">{L("القسم غير موجود", "Not found")}</p>;
+          const total = c.items.length;
           const left = (i: number) => Math.max(0, c.items[i].n - (counts[i] ?? 0));
           const allDone = c.items.every((_, i) => left(i) === 0);
+          const i = Math.min(cur, total - 1), it = c.items[i], rest = left(i);
+          // one tap counts the current dhikr; when its count reaches zero the next dhikr that is not finished opens by itself
+          const tap = () => {
+            if (rest === 0) return;
+            const next = (counts[i] ?? 0) + 1;
+            setCounts((x) => ({ ...x, [i]: next }));
+            if (next >= it.n) {
+              clearTimeout(timer.current);
+              timer.current = window.setTimeout(() => {
+                const order = [...Array(total).keys()];
+                const nxt = order.slice(i + 1).find((j) => (counts[j] ?? 0) < c.items[j].n);
+                if (nxt !== undefined) { setCur(nxt); window.scrollTo({ top: 0, behavior: "smooth" }); }
+              }, 350);
+            }
+          };
           return (
             <>
-              <h2 className="mx-4 mb-3 text-center text-lg font-bold text-brown">{c.title}</h2>
-              <p className="mx-6 mb-3 text-center text-xs text-muted">{L("اضغط على الذكر لتعدّه. الأذكار التي لها عدد تُعدّ حتى تكتمل.", "Tap an item to count it. Items with a repeat count finish when it reaches zero.")}</p>
-              <ul className="mx-4 space-y-3">
-                {c.items.map((it, i) => (
-                  <li key={i}>
-                    <button onClick={() => setCounts((x) => ({ ...x, [i]: Math.min(it.n, (x[i] ?? 0) + 1) }))}
-                      className={`card block w-full p-4 text-start ${left(i) === 0 ? "opacity-55" : ""}`} aria-label={L("اضغط للعد", "Tap to count")}>
-                      <span lang="ar" dir="rtl" className="quran-text block text-[21px] leading-[2.1] text-ink">{it.t}</span>
-                      <span className="mt-2 flex items-center justify-between text-xs text-muted">
-                        <span>{it.n > 1 ? L(`التكرار: ${nf(it.n)} مرة`, `Repeat: ${it.n} times`) : L("مرة واحدة", "Once")}</span>
-                        <span className={`grid min-w-9 place-items-center rounded-full border px-2 py-1 font-bold ${left(i) === 0 ? "border-green bg-green text-white" : "border-gold text-brown"}`}>{left(i) === 0 ? "✓" : nf(left(i))}</span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <h2 className="mx-4 text-center text-lg font-bold text-brown">{c.title}</h2>
+              <p className="mt-1 text-center text-xs text-muted" aria-live="polite">{L(`الذكر ${nf(i + 1)} من ${nf(total)}`, `Dhikr ${i + 1} of ${total}`)}</p>
+              <div className="mx-4 mt-3 h-1.5 overflow-hidden rounded-full bg-beige" aria-hidden><div className="h-full bg-gold" style={{ width: `${(c.items.filter((_, j) => left(j) === 0).length / total) * 100}%` }} /></div>
+              <div className={`card mx-4 mt-4 p-4 ${rest === 0 ? "opacity-70" : ""}`}>
+                <span lang="ar" dir="rtl" className="quran-text block text-[22px] leading-[2.1] text-ink">{it.t}</span>
+                <p className="mt-2 text-center text-xs text-muted">{it.n > 1 ? L(`التكرار: ${nf(it.n)} مرة`, `Repeat: ${it.n} times`) : L("مرة واحدة", "Once")}</p>
+              </div>
+              <div className="my-6 flex flex-col items-center gap-2">
+                <button type="button" onClick={tap} aria-label={rest === 0 ? L("اكتمل", "Done") : L(`اضغط للعد، المتبقي ${nf(rest)}`, `Tap to count, ${rest} left`)}
+                  className={`grid size-36 place-items-center rounded-full border-4 text-5xl font-bold shadow-sm active:scale-95 ${rest === 0 ? "border-green bg-green text-white" : "border-gold bg-card text-brown"}`}>
+                  {rest === 0 ? "✓" : nf(rest)}
+                </button>
+                <span className="text-xs text-muted">{rest === 0 ? L("اكتمل هذا الذكر", "This dhikr is done") : L("اضغط الدائرة للعد", "Tap the circle to count")}</span>
+              </div>
+              <div className="mx-4 flex items-center justify-between gap-3">
+                <button type="button" disabled={i === 0} onClick={() => setCur(i - 1)} className="min-h-11 rounded-full border border-line px-5 text-sm font-semibold text-brown disabled:opacity-40">{L("السابق", "Previous")}</button>
+                <button type="button" disabled={i === total - 1} onClick={() => setCur(i + 1)} className="min-h-11 rounded-full border border-line px-5 text-sm font-semibold text-brown disabled:opacity-40">{L("التالي", "Next")}</button>
+              </div>
               {(allDone || k) && (
                 <div className="mt-5 text-center">
                   <Link to="/" onClick={() => k && markDone(k)} className="inline-block rounded-full bg-brown px-6 py-2 text-sm font-semibold text-white">{allDone ? L("تقبّل الله، العودة إلى الرئيسية", "Done, back to Home") : L("أتممتها، العودة إلى الرئيسية", "Mark as done and go Home")}</Link>
