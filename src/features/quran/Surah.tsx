@@ -49,6 +49,8 @@ const Gear = () => (
 );
 
 
+/** The reading line: 40% down the part of the screen that is really visible (the visual viewport, so it follows the phone's own bars and keyboard), measured when used. */
+const readLine = () => { const v = window.visualViewport; return (v ? v.offsetTop : 0) + (v?.height ?? window.innerHeight) * 0.4; };
 const mushafMode = makeStore<boolean>("qk.mushaf", false);
 export default function Surah() {
   const { id } = useParams();
@@ -130,7 +132,7 @@ function Reader({ n }: { n: number }) {
       if (!savingOn.current) return;
       const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
       if (hit) lastRead.set({ surah: n, ayah: Number((hit.target as HTMLElement).dataset.ayah), name: ready.ar.name });
-    }, { rootMargin: "0px 0px -66% 0px", threshold: 0 });
+    }, { rootMargin: "0px 0px -60% 0px", threshold: 0 });
     els.forEach((e) => io.observe(e));
     return () => { clearTimeout(arm); io.disconnect(); };
   }, [ready, n, hash]);
@@ -142,7 +144,7 @@ function Reader({ n }: { n: number }) {
     let raf = 0;
     const find = () => {
       raf = 0;
-      const y = window.innerHeight * 0.33; let pick: number | null = null;
+      const y = readLine(); let pick: number | null = null;
       for (const el of els) {
         const rs = el.getClientRects();
         if (!rs.length) continue;
@@ -300,7 +302,7 @@ function Reader({ n }: { n: number }) {
         const txt = stripBismillah(a, n, ready.bismillah), on = favs.ayahs.some((f) => f.surah === n && f.ayah === sel);
         const bt = "min-h-11 flex-1 rounded-full border border-gold/50 px-2 text-sm font-bold text-brown";
         return (
-          <div role="dialog" aria-label={lang === "ar" ? `الآية ${sel}` : `Verse ${sel}`} className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[480px] rounded-t-2xl border border-gold/40 bg-card p-4 shadow-card" dir={lang === "ar" ? "rtl" : "ltr"}>
+          <div role="dialog" aria-label={lang === "ar" ? `الآية ${sel}` : `Verse ${sel}`} className="fixed inset-x-3 z-40 mx-auto max-w-[456px] rounded-2xl border border-gold/40 bg-card p-4 shadow-card" style={{ bottom: "calc(max(env(safe-area-inset-bottom, 0px), 24px) + 56px)" }} dir={lang === "ar" ? "rtl" : "ltr"}>
             <div className="flex items-start justify-between gap-3">
               <p lang="ar" dir="rtl" className="quran-text line-clamp-2 flex-1 text-lg leading-8 text-ink">{txt}</p>
               <button type="button" onClick={() => setSel(null)} aria-label={lang === "ar" ? "إغلاق" : "Close"} className="grid size-11 shrink-0 place-items-center rounded-full border border-gold/40 text-brown">×</button>
