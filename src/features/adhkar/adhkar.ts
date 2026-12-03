@@ -21,20 +21,43 @@ export const COUNT_FIX: [number, number, number, string][] = [
 ];
 // Dhikr said in parts with different counts. The counts are those in the dhikr's own text (the number in brackets after each part);
 // each part's label is the text just before that number, cut by script. [category id, index, counts, how the text is cut]
+//  paren-take: like paren, the first parts only (the text goes on with steps that have no count), pain: cut at the words "قل:", "ثلاثا" and "سبع مرات:"
 //  paren: parts end at "(count)", bracket: parts end at "[count]", paren-comma: the first part lists three phrases (each said the first count) and the last part is the rest.
 // 25/3 (after prayer): the text puts one "(33)" after the three phrases, which is read as 33 for each, then the tahlil once, as in the hadith.
-export const STAGES: [number, number, number[], "paren" | "bracket" | "paren-comma"][] = [
+export type Cut = "paren" | "bracket" | "paren-comma" | "paren-take" | "pain";
+export const STAGES: [number, number, number[], Cut][] = [
   [28, 7, [33, 33, 34], "paren"],
   [25, 3, [33, 33, 33, 1], "paren-comma"],
   [25, 0, [3, 1], "paren"],
   [25, 1, [3, 1], "bracket"],
+  [124, 0, [3, 7], "pain"], // hand on the pain: "بسم الله" three times, then the last part seven times
+  [31, 0, [3, 3], "paren-take"], // after a bad dream: blow to the left three times, seek refuge three times (the other steps in the text are instructions)
+  [42, 0, [1, 3], "paren-comma"], // against the whisper in prayer: seek refuge once, spit to the left three times
 ];
-const tidy = (s: string) => s.replace(/^[\s()[\]،.]+|[\s()[\]،.]+$/g, "");
+const tidy = (s: string) => s.replace(/^[\s()[\]،.\-]+|[\s()[\]،.\-]+$/g, "");
+const MARKS = /[\u064B-\u065F\u0670\u0640]/;
+/** Position-preserving search without the vowel marks: returns [start, end) in the original text of the first match of `re` run on the bare text. */
+function findBare(t: string, re: RegExp, from = 0): [number, number] | null {
+  const map: number[] = []; let bare = "";
+  for (let i = 0; i < t.length; i++) if (!MARKS.test(t[i])) { map.push(i); bare += t[i]; }
+  const start = map.findIndex((p) => p >= from);
+  const m = re.exec(bare.slice(Math.max(0, start)));
+  if (!m || start < 0) return null;
+  const s0 = start + m.index, e0 = s0 + m[0].length;
+  return [map[s0], e0 < map.length ? map[e0] : t.length];
+}
 /** Cuts a dhikr's text into its counted parts, or returns null when the text does not have the expected shape. */
-export function splitStages(t: string, counts: number[], mode: "paren" | "bracket" | "paren-comma"): Stage[] | null {
-  const cut = t.split(mode === "bracket" ? /\[[^[\]]*\]/ : /\([^()]*\)/).map(tidy).filter(Boolean);
-  const parts = mode === "paren-comma" ? [...(cut[0] ?? "").split("،").map(tidy).filter(Boolean), ...cut.slice(1)] : cut;
-  return parts.length === counts.length ? parts.map((p, i) => ({ t: p, n: counts[i] })) : null;
+export function splitStages(t: string, counts: number[], mode: Cut): Stage[] | null {
+  let parts: string[];
+  if (mode === "pain") {
+    const a = findBare(t, /وقل:/), b = a && findBare(t, /ثلاثا\s*،/, a[1]), c = b && findBare(t, /سبع مرات:/, b[1]);
+    if (!a || !b || !c) return null;
+    parts = [tidy(t.slice(a[1], b[0])), tidy(t.slice(c[1]))];
+  } else {
+    const cut = t.split(mode === "bracket" ? /\[[^[\]]*\]/ : /\([^()]*\)/).map(tidy).filter(Boolean);
+    parts = mode === "paren-comma" ? [...(cut[0] ?? "").split("،").map(tidy).filter(Boolean), ...cut.slice(1)] : mode === "paren-take" ? cut.slice(0, counts.length) : cut;
+  }
+  return parts.length === counts.length && parts.every((p) => p.length > 2) ? parts.map((p, i) => ({ t: p, n: counts[i] })) : null;
 }
 /** Which part the user is in, given how many taps were counted for the whole dhikr. */
 export function stageNow(it: Dhikr, done: number): { i: number; left: number; of: number } | null {

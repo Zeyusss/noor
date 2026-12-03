@@ -31,6 +31,7 @@ test("multi-part adhkar: each part has the count its own text gives, labels are 
     assert.ok(st.every((x) => x.t.length > 2 && it.t.includes(x.t)), `${cat}/${idx} labels come from the text`);
     sums[`${cat}/${idx}`] = st.reduce((a, b) => a + b.n, 0);
   }
+  assert.equal(sums["124/0"], 10); assert.equal(sums["31/0"], 6); assert.equal(sums["42/0"], 4);
   assert.equal(sums["28/7"], 100); assert.equal(sums["25/3"], 100); assert.equal(sums["25/0"], 4); assert.equal(sums["25/1"], 4);
   // the counts really are in the wording of the text
   const strip = (s: string) => s.replace(/[\u064B-\u065F\u0670\u0640]/g, "");
