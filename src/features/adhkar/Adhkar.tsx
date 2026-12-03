@@ -4,10 +4,7 @@ import SubPage, { useL } from "../../shared/components/SubPage";
 import AsyncView from "../../shared/components/AsyncView";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { ruled } from "../../shared/lib/ruled";
-import { AFTER_PRAYER, MORNING_EVENING, SLEEP, WAKE, isSlug, loadHisn, markDone, stageNow, viewOf } from "./adhkar";
-
-const SOURCE_AR = "المصدر: حصن المسلم (hisnmuslim.com). النصوص مأخوذة كما هي من الموقع.";
-const SOURCE_EN = "Source: Hisn al-Muslim (hisnmuslim.com). Texts are used exactly as published there.";
+import { AFTER_PRAYER, MORNING_EVENING, SLEEP, WAKE, loadHisn, markDone, stageNow, viewOf } from "./adhkar";
 
 export function AdhkarIndex() {
   const { L, nf } = useL();
@@ -50,7 +47,6 @@ export function AdhkarIndex() {
                 ))}
                 {!list.length && <li className="py-6 text-center text-sm text-muted">{L("لا توجد نتائج", "No results")}</li>}
               </ul>
-              <p className="mx-6 mt-4 text-center text-xs text-muted">{L(SOURCE_AR, SOURCE_EN)}</p>
             </>
           );
         }}
@@ -124,8 +120,6 @@ export function AdhkarReader() {
                   <Link to="/" onClick={() => k && markDone(k)} className="inline-block rounded-full bg-brown px-6 py-2 text-sm font-semibold text-white">{allDone ? L("تقبّل الله، العودة إلى الرئيسية", "Done, back to Home") : L("أتممتها، العودة إلى الرئيسية", "Mark as done and go Home")}</Link>
                 </div>
               )}
-              {isSlug(id) && <p className="mx-6 mt-4 text-center text-xs text-muted">{L("الصباح والمساء قائمة واحدة في الكتاب. هنا حذفنا فقط ما نصّه خاص بالوقت الآخر. بعض الأذكار صيغتها صباحية كما في الكتاب، وفي بعضها صيغة المساء مكتوبة داخل النص.", "Morning and evening are one list in the book. Here we only left out what is worded for the other time. Some adhkar are worded for the morning as in the book, and some carry the evening wording inside the text.")}</p>}
-              <p className="mx-6 mt-4 text-center text-xs text-muted">{L(SOURCE_AR, SOURCE_EN)}</p>
             </div>
           );
         }}
