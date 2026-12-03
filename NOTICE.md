@@ -49,9 +49,11 @@ credit below must stay, and the CC BY-SA recordings stay under CC BY-SA.
   <https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm>
 - `chime.ogg`: a short tone made for this project.
 - `muezzin1-loud.ogg`, `muezzin3-loud.ogg`, `haram-loud.ogg`, `fajr-loud.ogg`: the same recordings as
-  `muezzin1`, `muezzin3`, `haram` and `fajr` above, with the volume raised (about 4 LU louder, evened out with a
-  compressor and a peak limiter, made with ffmpeg). Nothing else was changed, so each file keeps the license and the
-  credit of its source recording.
+  `muezzin1`, `muezzin3`, `haram` and `fajr` above, with the volume set a little higher by plain gain (no compressor, no
+  EQ) and a gentle peak limiter that only acts on the highest peaks, made with ffmpeg. Nothing else was changed, so each
+  file keeps the license and the credit of its source recording.
+- All files were re-made from the original Commons downloads on 2026-12-03 (mono, 44.1 kHz, Ogg Vorbis quality 4, volume set
+  by two-pass loudness measurement without compression). Earlier builds used 32 kHz, which cut the high frequencies.
 
 ## Adhkar and tasbih phrases
 

@@ -5,7 +5,9 @@ import android.app.KeyguardManager;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.graphics.Typeface;
+import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.format.DateFormat;
@@ -14,6 +16,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.json.JSONArray;
@@ -32,7 +35,7 @@ import java.util.Locale;
  * Drawn in code (no layout files), in the app's own colors.
  */
 public class AdhanScreenActivity extends Activity {
-    static final int CREAM = 0xFFF7F0E3, INK = 0xFF2B1D12, BROWN = 0xFF4C3423, GOLD = 0xFFC9A227, GREEN = 0xFF2E7D32, MUTED = 0xFF8A7A68, LINE = 0xFFE3D5BD, RED = 0xFFB3261E;
+    static final int CREAM = 0xFFF7F0E3, DARK = 0xFF1C140E, GOLD = 0xFFD9B45A, GREEN = 0xFF6FBF73, MUTED = 0xFF9C8B76, LINE = 0xFF4A3A2B, RED = 0xFFE0705F;
 
     private String p, k;
     private long at;
@@ -43,15 +46,15 @@ public class AdhanScreenActivity extends Activity {
     @Override
     public void onCreate(Bundle b) {
         super.onCreate(b);
-        // over the lock screen, screen on: the calls on Android 8.1+, the window flags before that
+        // over the lock screen with the screen on. The keyguard is NOT dismissed: asking for that put the system unlock layer over the
+        // window and swallowed touches. Quran and Qibla open the app, and Android asks for the unlock by itself when the phone is locked.
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true);
             setTurnScreenOn(true);
-            KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-            if (km != null) km.requestDismissKeyguard(this, null);
         } else {
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD);
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         }
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         Intent in = getIntent();
         p = in.getStringExtra("p");
         at = in.getLongExtra("at", System.currentTimeMillis());
@@ -63,47 +66,66 @@ public class AdhanScreenActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.setBackgroundColor(CREAM);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         int pad = dp(24);
-        root.setPadding(pad, dp(48), pad, pad);
+        root.setPadding(pad, dp(40), pad, dp(28));
 
+        // top: the app's star, a gold hairline, and the label
         ImageView mark = new ImageView(this);
         mark.setImageResource(R.drawable.ic_stat_noor);
-        mark.setColorFilter(BROWN);
-        int ms = dp(56);
-        root.addView(mark, new LinearLayout.LayoutParams(ms, ms));
+        mark.setColorFilter(GOLD);
+        root.addView(mark, new LinearLayout.LayoutParams(dp(36), dp(36)));
+        TextView label = text("حان الآن موعد الأذان", 16, GOLD, false);
+        label.setGravity(Gravity.CENTER);
+        root.addView(label, margins(0, 12, 0, 0));
 
-        root.addView(text("حان الآن موعد الأذان", 15, MUTED, false), margins(0, 18, 0, 0));
-        TextView name = text(pi >= 0 ? AdhanService.FIVE_AR[pi] : "", 44, BROWN, true);
-        root.addView(name, margins(0, 4, 0, 0));
-        root.addView(text(DateFormat.getTimeFormat(this).format(new Date(at)), 20, INK, false), margins(0, 2, 0, 0));
+        // middle: the prayer name and time, as large as the screen allows
+        TextView name = text(pi >= 0 ? AdhanService.FIVE_AR[pi] : "الأذان", 72, CREAM, true);
+        name.setGravity(Gravity.CENTER);
+        root.addView(name, margins(0, 36, 0, 0));
+        View rule = new View(this);
+        rule.setBackgroundColor(GOLD);
+        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(dp(64), dp(2));
+        rl.setMargins(0, dp(10), 0, dp(10));
+        root.addView(rule, rl);
+        TextView time = text(DateFormat.getTimeFormat(this).format(new Date(at)), 40, GOLD, false);
+        time.setGravity(Gravity.CENTER);
+        root.addView(time);
+
+        // elastic space pushes the controls to the bottom on tall screens and collapses on short ones
+        root.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
 
         week = new LinearLayout(this);
         week.setOrientation(LinearLayout.HORIZONTAL);
         week.setGravity(Gravity.CENTER);
-        root.addView(week, margins(0, 28, 0, 0));
+        root.addView(week, margins(0, 24, 0, 0));
         renderWeek();
 
-        record = button("صليت ✓ · Prayed", GREEN, 0xFFFFFFFF);
+        record = button("صليت ✓", GOLD, DARK, 26, 76, 0);
         record.setOnClickListener(v -> recordPrayed());
-        root.addView(record, margins(0, 28, 0, 0));
+        root.addView(record, margins(0, 24, 0, 0));
 
         LinearLayout shortcuts = new LinearLayout(this);
         shortcuts.setOrientation(LinearLayout.HORIZONTAL);
-        shortcuts.setGravity(Gravity.CENTER);
-        shortcuts.addView(outline("المصحف", "quran"));
-        View gap = new View(this);
-        shortcuts.addView(gap, new LinearLayout.LayoutParams(dp(12), 1));
-        shortcuts.addView(outline("القبلة", "qibla"));
+        TextView q = button("المصحف", 0, CREAM, 18, 56, 1);
+        q.setOnClickListener(v -> go("quran"));
+        TextView qb = button("القبلة", 0, CREAM, 18, 56, 1);
+        qb.setOnClickListener(v -> go("qibla"));
+        shortcuts.addView(q, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        shortcuts.addView(new View(this), new LinearLayout.LayoutParams(dp(12), 1));
+        shortcuts.addView(qb, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         root.addView(shortcuts, margins(0, 14, 0, 0));
 
-        TextView stop = text("إيقاف الأذان · Stop", 14, MUTED, false);
-        stop.setPadding(dp(16), dp(14), dp(16), dp(14));
+        TextView stop = button("إيقاف الأذان", 0, MUTED, 16, 52, 2);
         stop.setOnClickListener(v -> { AdhanService.stopNow(this); finish(); });
-        root.addView(stop, margins(0, 18, 0, 0));
+        root.addView(stop, margins(0, 6, 0, 0));
 
-        setContentView(root);
+        // a scroll view around everything: on a small screen the lower buttons stay reachable instead of falling off the bottom
+        ScrollView sv = new ScrollView(this);
+        sv.setFillViewport(true);
+        sv.setBackgroundColor(DARK);
+        sv.addView(root, new ScrollView.LayoutParams(ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
+        setContentView(sv);
     }
 
     /** The record button: save the mark (same small pending list the notification actions use), stop the adhan, refresh. */
@@ -113,6 +135,7 @@ public class AdhanScreenActivity extends Activity {
         AdhanService.stopNow(this);
         ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(nid);
         record.setText("تم التسجيل ✓");
+        record.setAlpha(0.6f);
         record.setEnabled(false);
         renderWeek();
     }
@@ -164,9 +187,9 @@ public class AdhanScreenActivity extends Activity {
             c.setGravity(Gravity.CENTER);
             GradientDrawable ring = new GradientDrawable();
             ring.setShape(GradientDrawable.OVAL);
-            ring.setColor(prayed ? GREEN : CREAM);
+            ring.setColor(prayed ? GREEN : 0x00000000);
             ring.setStroke(dp(1), prayed ? GREEN : LINE);
-            if (prayed) c.setTextColor(0xFFFFFFFF);
+            if (prayed) c.setTextColor(DARK);
             c.setBackground(ring);
             int cs = dp(34);
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(cs, cs);
@@ -186,28 +209,19 @@ public class AdhanScreenActivity extends Activity {
         return t;
     }
 
-    private TextView button(String s, int bg, int fg) {
-        TextView t = text(s, 17, fg, true);
+    /** kind 0: filled gold, 1: gold outline, 2: plain text. A real ripple, a full-width touch target, focusable and clickable. */
+    private TextView button(String s, int bg, int fg, int sp, int heightDp, int kind) {
+        TextView t = text(s, sp, fg, kind != 2);
         t.setGravity(Gravity.CENTER);
-        t.setMinHeight(dp(52));
+        t.setMinHeight(dp(heightDp));
+        t.setClickable(true);
+        t.setFocusable(true);
         GradientDrawable g = new GradientDrawable();
-        g.setColor(bg);
-        g.setCornerRadius(dp(26));
-        t.setBackground(g);
-        return t;
-    }
-
-    private TextView outline(String s, String route) {
-        TextView t = text(s, 15, BROWN, true);
-        t.setGravity(Gravity.CENTER);
-        t.setMinHeight(dp(48));
-        t.setPadding(dp(24), 0, dp(24), 0);
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(CREAM);
-        g.setStroke(dp(1), GOLD);
-        g.setCornerRadius(dp(24));
-        t.setBackground(g);
-        t.setOnClickListener(v -> go(route));
+        g.setCornerRadius(dp(14));
+        if (kind == 0) g.setColor(bg);
+        else if (kind == 1) { g.setColor(0x00000000); g.setStroke(dp(1), GOLD); }
+        else g.setColor(0x00000000);
+        t.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), g, null));
         return t;
     }
 
