@@ -29,6 +29,20 @@ public class NoorAdhanPlugin extends Plugin {
         } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
     }
 
+    /** In-app brightness: only this window (needs no permission). -1 = follow the phone setting. */
+    @PluginMethod
+    public void setBrightness(PluginCall call) {
+        final float v = call.getFloat("value", -1f);
+        try {
+            getActivity().runOnUiThread(() -> {
+                android.view.WindowManager.LayoutParams lp = getActivity().getWindow().getAttributes();
+                lp.screenBrightness = v < 0 ? android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE : Math.max(0.05f, Math.min(1f, v));
+                getActivity().getWindow().setAttributes(lp);
+            });
+            call.resolve();
+        } catch (Exception e) { call.reject("brightness failed"); }
+    }
+
     @PluginMethod
     public void cancelAll(PluginCall call) {
         AdhanScheduler.clear(getContext());

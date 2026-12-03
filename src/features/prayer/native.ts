@@ -24,6 +24,7 @@ interface NoorAdhanPlugin {
   batteryState(): Promise<{ unrestricted: boolean }>;
   openBattery(): Promise<void>;
   openAppSettings(): Promise<void>;
+  setBrightness(o: { value: number }): Promise<void>;
 }
 const Native = registerPlugin<NoorAdhanPlugin>("NoorAdhan");
 
@@ -105,4 +106,10 @@ export async function wipeNativeAlerts() {
   if (!isNative) return;
   await Native.wipe().catch(() => {});
   try { const { LN } = await plugin(); const p = (await LN.getPending()).notifications; if (p.length) await LN.cancel({ notifications: p.map((n) => ({ id: n.id })) }); await LN.removeAllDeliveredNotifications(); } catch { /* nothing pending */ }
+}
+
+/** Sets this app window's brightness (0.05 to 1), or -1 to follow the phone again. */
+export async function setNativeBrightness(value: number) {
+  if (!isNative) return;
+  try { await Native.setBrightness({ value }); } catch { /* old build without the method */ }
 }

@@ -15,6 +15,7 @@ import { hadj } from "./lib/hijri";
 import { field, btn } from "./ui";
 import { Collapsible, Row, Section, Switch, labelCls } from "./settingsUi";
 import { tajweedOn } from "../quran/tajweed";
+import BrightnessSlider from "../../shared/components/BrightnessSlider";
 import { keepAwakeOn } from "../../shared/hooks/useWakeLock";
 import { themeMode, setTheme, textScale, setTextScale, type ThemeMode } from "../../shared/lib/theme";
 
@@ -127,6 +128,7 @@ export function MoreSettings() {
               ))}
             </div>
           </Row>
+          <Row><BrightnessSlider /></Row>
           <Switch on={tj} onClick={() => tajweedOn.set(!tj)} label={L("ألوان التجويد", "Tajweed colours")} hint={L("تلوين أحكام التلاوة في صفحة السورة", "Colour the recitation rules in the surah page")} />
           <Switch on={awake} onClick={() => keepAwakeOn.set(!awake)} label={L("إبقاء الشاشة مضاءة أثناء القراءة", "Keep the screen on while reading")} hint={L("تنطفئ الشاشة تلقائيًا بعد ١٠ دقائق بدون لمس لتوفير البطارية", "The screen turns off after 10 minutes without a touch, to save battery")} />
           <Row><ReciterPicker className="w-full font-semibold text-ink" /></Row>

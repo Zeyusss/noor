@@ -57,6 +57,8 @@ function BackHandler() {
   return null;
 }
 
+import { BrightnessApply } from "./shared/lib/brightness";
+
 function Shell() {
   const { pathname } = useLocation();
   return (
@@ -65,6 +67,7 @@ function Shell() {
       <PrayerAlert />
       <NativeAlertSync />
       <BackHandler />
+      <BrightnessApply />
       <Onboarding />
       <KhatmaTracker />
       {tabPaths.includes(pathname) && <TabBar />}

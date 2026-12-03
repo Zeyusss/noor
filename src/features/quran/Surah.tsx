@@ -17,6 +17,7 @@ import { TranslationPicker, ReciterPicker } from "./EditionPickers";
 import { shareAyahCard, shareWithTranslation } from "./shareCard";
 import { TajweedText, TajweedLegend, tajweedOn } from "./tajweed";
 import { useSettings, settings, FONT_STEPS } from "../settings/settings";
+import BrightnessSlider from "../../shared/components/BrightnessSlider";
 import { keepAwakeOn, useWakeLock } from "../../shared/hooks/useWakeLock";
 import { ayahCount } from "../../shared/lib/plural";
 import { ruled, RULED_INLINE } from "../../shared/lib/ruled";
@@ -225,6 +226,7 @@ function Reader({ n }: { n: number }) {
                 <button onClick={() => setStep(fontStep + 1)} disabled={fontStep === FONT_STEPS.length - 1} aria-label={t("larger")} className="grid size-11 shrink-0 place-items-center rounded-full border border-gold/40 text-lg font-bold text-brown disabled:opacity-40">A+</button>
               </div>
             </div>
+            <BrightnessSlider />
           </div>
         )}
       </header>
