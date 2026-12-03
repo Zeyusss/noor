@@ -102,9 +102,9 @@ test("dhikr reminder: slots that already passed today are dropped, and it works 
   assert.equal(cairoClock(items[0].at), "13:00"); assert.equal(cairoClock(items.at(-1)!.at), "22:00");
 });
 
-test("normPrefs: bad dhikr values fall back to every 60 minutes with the phone sound", () => {
+test("normPrefs: bad dhikr values fall back to every 60 minutes with the default (spoken) sound", () => {
   const p = normPrefs({ dhikr: true, dhikrEvery: 7, dhikrSound: "x" as never });
-  assert.equal(p.dhikrEvery, 60); assert.equal(p.dhikrSound, "phone"); assert.equal(p.dhikr, true);
+  assert.equal(p.dhikrEvery, 60); assert.equal(p.dhikrSound, "spoken"); assert.equal(p.dhikr, true);
 });
 
 test("louder voices: valid choice, and the Fajr adhan follows the louder file", () => {
