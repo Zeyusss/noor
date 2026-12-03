@@ -18,7 +18,7 @@ import { btn, field } from "../more/ui";
 
 const VOICES: [string, string, string][] = [["haram-loud", "الحرم المكي (صوت أعلى)", "Makkah (louder)"], ["muezzin1", "مؤذن ١", "Muezzin 1"], ["muezzin2", "مؤذن ٢", "Muezzin 2"], ["muezzin3", "مؤذن ٣", "Muezzin 3"], ["haram", "الحرم المكي", "Makkah (Haram)"]];
 const Tag = ({ children }: { children: ReactNode }) => <em className="ms-2 rounded-full bg-beige px-2 py-0.5 text-[11px] font-bold not-italic text-brown">{children}</em>;
-const STEPS = isNative ? ["welcome", "language", "look", "features", "place", "alerts", "adhan", "perms", "done"] : ["welcome", "language", "look", "features", "place", "done"];
+const STEPS = isNative ? ["welcome", "look", "place", "alerts", "done"] : ["welcome", "look", "place", "done"];
 
 /** First-run intro and guided setup. Every screen can be skipped; the choices can all be changed later in Settings. */
 export default function Onboarding() {
@@ -73,20 +73,11 @@ function Flow() {
   let title = "", body: ReactNode = null, ifSkip = "", cta = L("التالي", "Next");
   let onNext: (() => void) | null = null;
   if (id === "welcome") {
-    body = (<div className="flex flex-col items-center pt-10 text-center"><Emblem size={120} /><h1 className="kufi mt-5 text-5xl text-brown">{L("نور", "Noor")}</h1>
-      <p className="mt-4 max-w-xs text-base leading-8 text-muted"><span className="block" dir="rtl">القرآن ومواقيت الصلاة والأذان والأذكار، في مكان واحد.</span><span className="mt-2 block" dir="ltr">The Quran, prayer times, adhan and daily remembrance, all in one place.</span></p></div>);
+    body = (<div className="flex flex-col items-center pt-4 text-center"><Emblem size={96} /><h1 className="kufi mt-5 text-5xl text-brown">{L("نور", "Noor")}</h1>
+      <p className="mt-4 max-w-xs text-base leading-8 text-muted"><span className="block" dir="rtl">القرآن ومواقيت الصلاة والأذان والأذكار، في مكان واحد.</span><span className="mt-2 block" dir="ltr">The Quran, prayer times, adhan and daily remembrance, all in one place.</span></p>
+      <div className="mt-6 w-full max-w-xs space-y-2 text-start" role="radiogroup" aria-label={L("اللغة", "Language")}>
+      {([["ar", "العربية", true], ["en", "English", false]] as const).map(([l, n, d]) => <button key={l} type="button" role="radio" aria-checked={lang === l} onClick={() => setLang(l)} className={`w-full text-start ${sel(lang === l)}`}>{radio(lang === l)}<span className="text-sm font-bold text-ink">{n}{d && <Tag>{L("افتراضي", "Default")}</Tag>}</span></button>)}</div></div>);
     cta = "ابدأ · Start";
-  } else if (id === "features") {
-    title = L("كل ما تحتاجه يوميًا", "Everything you need every day");
-    body = (<div className="space-y-2.5">{([["القرآن كامل", "Full Quran", "تجويد وتفسير وترجمة وتلاوات", "Tajweed, tafsir, translation and recitations"], ["المواقيت والأذان", "Prayer times and adhan", "القبلة وتنبيه عند موعد كل صلاة", "Qibla and an alert at every prayer"], ["أذكار وأدعية", "Adhkar and duas", "وتسبيح وختمة", "Tasbih and khatma"], ["أوفلاين", "Offline", "حمّل القرآن واقرأ بدون إنترنت", "Download the Quran and read without internet"]] as const).map(([a, e, sa, se]) => (
-      <div key={a} className="flex items-center gap-3 rounded-2xl border border-line bg-card p-3"><span className="text-2xl text-gold-dark" aria-hidden>✦</span><span><span className="block text-sm font-bold text-ink">{L(a, e)}</span><span className="block text-xs text-muted">{L(sa, se)}</span></span></div>))}</div>);
-    cta = L("هيا نضبط الإعدادات", "Let's set it up");
-  } else if (id === "language") {
-    title = L("اختر اللغة", "Choose your language");
-    body = (<div className="space-y-2.5" role="radiogroup">
-      {([["ar", "العربية", true], ["en", "English", false]] as const).map(([l, n, d]) => <button key={l} type="button" role="radio" aria-checked={lang === l} onClick={() => setLang(l)} className={`w-full text-start ${sel(lang === l)}`}>{radio(lang === l)}<span className="text-sm font-bold text-ink">{n}{d && <Tag>{L("افتراضي", "Default")}</Tag>}</span></button>)}
-      <p className="text-xs text-muted">{L("يمكنك تغييرها لاحقًا من الإعدادات.", "You can change it later in Settings.")}</p></div>);
-    ifSkip = L("العربية.", "Arabic.");
   } else if (id === "look") {
     title = L("المظهر والقراءة", "Look and reading");
     body = (<div className="card divide-y divide-gold/20 overflow-hidden"><LookAndReading withLanguage={false} /></div>);
@@ -118,15 +109,6 @@ function Flow() {
       <div className="overflow-hidden rounded-2xl border border-line bg-card divide-y divide-gold/20">
         {ROWS.map(([k, ar, en, ha, he]) => <Switch key={k} on={!!p[k]} label={L(ar, en)} hint={L(ha, he)} onClick={() => setP({ [k]: !p[k] } as Partial<typeof p>)} />)}
       </div>
-      {perm && perm.notifications === "granted" && <p role="status" className="text-xs font-bold text-green">{L("✓ الإشعارات مسموحة", "✓ Notifications allowed")}</p>}
-    </div>);
-    cta = perm?.notifications === "granted" ? L("التالي", "Next") : L("اسمح بالإشعارات وفعّلها كلها", "Allow notifications and turn them on");
-    onNext = async () => { try { await askNotifications(); await syncAlerts(); } catch { /* the Permissions step shows what is missing */ } refresh(); go(idx + 1); };
-    ifSkip = L("تبقى التنبيهات مفعّلة في الإعدادات لكن لن يظهر منها شيء حتى تسمح بالإشعارات.", "the switches stay on in Settings, but nothing shows until you allow notifications.");
-  } else if (id === "adhan") {
-    title = L("تنبيه الأذان", "Adhan alerts");
-    body = (<div className="space-y-2.5">
-      <div className="overflow-hidden rounded-2xl border border-line bg-card"><Switch on={p.on} label={L("فعّل تنبيهات الأذان", "Turn on adhan alerts")} hint={L("لكل الصلوات الخمس. يمكنك اختيار صلوات محددة من الإعدادات.", "For all five prayers. Pick prayers in Settings.")} onClick={() => setP({ on: !p.on })} /></div>
       {p.on && (<>
         <div className="space-y-2" role="radiogroup">{VOICES.map(([f, ar, en]) => (
           <div key={f} className={sel(p.sound === f)}>
@@ -134,7 +116,6 @@ function Flow() {
             <button type="button" onClick={() => preview(f)} aria-label={(playing === f ? L("إيقاف ", "Stop ") : L("استماع ", "Listen ")) + L(ar, en)} className="grid size-10 shrink-0 place-items-center rounded-full border border-gold/50 text-brown">{playing === f ? "■" : "▶"}</button>
           </div>))}</div>
         <div className="overflow-hidden rounded-2xl border border-line bg-card">
-          <Switch on={p.alarm} label={L("يعمل حتى في وضع الصامت", "Play even on silent")} hint={L("بصوت المنبّه. لإيقاف الأذان استخدم زر «إيقاف» في الإشعار أو داخل التطبيق.", "Uses the alarm volume. To stop the adhan use the Stop button in the notification or inside the app.")} onClick={() => setP({ alarm: !p.alarm })} />
           <div className="border-t border-gold/20"><Switch on={p.fajr} label={L("أذان فجر خاص", "Special Fajr adhan")} onClick={() => setP({ fajr: !p.fajr })} /></div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -142,14 +123,12 @@ function Flow() {
           <button type="button" onClick={() => { stopAdhan(); stopPreview(); }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("إيقاف", "Stop")}</button>
         </div>
         <p className="text-xs text-muted">{L("يمكنك تجربة الصوت الآن والتطبيق مفتوح، أو إغلاق الشاشة والانتظار.", "You can test now with the app open, or lock the screen and wait.")}</p>
-      </>)}</div>);
-    ifSkip = L("الأذان مفعّل للصلوات الخمس بصوت مؤذن ١ مع أذان فجر خاص، ويعمل حتى في وضع الصامت.", "the adhan stays on for all five prayers with Muezzin 1 and a special Fajr, and plays even on silent.");
-  } else if (id === "perms") {
-    title = L("الأذونات", "Permissions");
-    body = (<div className="space-y-2.5">
-      <p className="text-xs leading-relaxed text-muted">{L("هذه كل الأذونات التي يستخدمها نور ولماذا. اسمح بما تريد وتخطَّ الباقي، ويمكنك تغييرها لاحقًا من المزيد ‹ الأذونات.", "These are all the permissions Noor uses, and why. Allow what you want and skip the rest; change them later in More › Permissions.")}</p>
-      <PermissionList /></div>);
-    ifSkip = L("لا يُفرض أي إذن عليك. دون الإشعارات والمنبّهات الدقيقة قد لا يظهر الأذان في وقته.", "no permission is forced. Without notifications and exact alarms the adhan may not appear on time.");
+      </>)}
+      {perm && perm.notifications === "granted" && <p role="status" className="text-xs font-bold text-green">{L("✓ الإشعارات مسموحة", "✓ Notifications allowed")}</p>}
+    </div>);
+    cta = perm?.notifications === "granted" ? L("التالي", "Next") : L("اسمح بالإشعارات وفعّلها كلها", "Allow notifications and turn them on");
+    onNext = async () => { try { await askNotifications(); await syncAlerts(); } catch { /* the Permissions step shows what is missing */ } refresh(); go(idx + 1); };
+    ifSkip = L("تبقى التنبيهات مفعّلة في الإعدادات لكن لن يظهر منها شيء حتى تسمح بالإشعارات.", "the switches stay on in Settings, but nothing shows until you allow notifications.");
   } else {
     type Row = { k: string; ic: string; label: string; value: string; ok: boolean; fix?: string; act?: () => void };
     const rows: Row[] = [
@@ -163,7 +142,8 @@ function Flow() {
       const notifOk = !!perm && perm.notifications === "granted", exactOk = !!perm?.exact;
       rows.push({ k: "perm", ic: "✦", label: L("الصلاحيات", "Permissions"), value: !p.on ? L("غير مطلوبة والتنبيهات مغلقة", "Not needed while alerts are off") : notifOk && exactOk ? L("الإشعارات والمنبّهات مسموحة", "Notifications and alarms allowed") : !notifOk ? L("الإشعارات غير مسموحة بعد، لذلك لن يُرفع الأذان", "Notifications not allowed, so the adhan will not ring") : L("المنبّهات الدقيقة مغلقة، وقد يتأخر الأذان", "Exact alarms off, the adhan may be late"), ok: !p.on || (notifOk && exactOk), fix: L("اسمح", "Allow"), act: () => { if (!notifOk) askNotifications().then(refresh); else openExactSettings().catch(() => {}); } });
     }
-    const todo = rows.filter((r) => !r.ok).length;
+    const shown = isNative ? rows.filter((r) => r.k !== "perm") : rows;
+    const todo = shown.filter((r) => !r.ok).length;
     title = "";
     body = (<div className="pt-2">
       <div className="flex flex-col items-center text-center">
@@ -172,13 +152,14 @@ function Flow() {
         <p className="mt-2 max-w-xs text-sm leading-7 text-muted">{todo === 0 ? L("تم ضبط نور كما تريد. تقبّل الله طاعتك.", "Noor is set up your way. May your prayers be accepted.") : L((todo === 1 ? "بقي أمر واحد لتكمله ليعمل كل شيء." : todo === 2 ? "بقي أمران لتكملهما ليعمل كل شيء." : `بقيت ${nf(todo)} أمور لتكملها ليعمل كل شيء.`), `${todo} thing${todo > 1 ? "s" : ""} left to finish so everything works.`)}</p>
       </div>
       <div className="mt-5 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
-        {rows.map((r) => (
+        {shown.map((r) => (
           <div key={r.k} className={`flex items-center gap-3 p-3 ${r.ok ? "" : "bg-[#fff3dc]"}`}>
             <span className={`grid size-9 shrink-0 place-items-center rounded-full text-base ${r.ok ? "bg-green/10 text-green" : "bg-gold/25 text-[#7a4a10]"}`} aria-hidden>{r.ok ? "✓" : "!"}</span>
             <span className="min-w-0 flex-1"><span className="block text-xs font-bold text-muted">{r.label}</span><span className={`block text-sm leading-6 ${r.ok ? "text-ink" : "text-[#7a4a10]"}`}>{r.value}</span></span>
             {!r.ok && r.act && <button type="button" onClick={r.act} className="min-h-10 shrink-0 rounded-full bg-brown px-4 text-sm font-bold text-white">{r.fix}</button>}
           </div>))}
       </div>
+      {isNative && (<div className="mt-5 space-y-2.5"><h2 className="kufi text-lg text-brown">{L("الأذونات", "Permissions")}</h2><p className="text-xs leading-relaxed text-muted">{L("اسمح بما تريد، ولا يُفرض عليك شيء. دون الإشعارات والمنبّهات الدقيقة قد لا يظهر الأذان في وقته.", "Allow what you want, nothing is forced. Without notifications and exact alarms the adhan may not show on time.")}</p><PermissionList /></div>)}
       <p className="mt-4 text-center text-xs leading-relaxed text-muted">{L("لتغيير أي شيء: المزيد ‹ الإعدادات. ويمكنك مشاهدة المقدمة مرة أخرى من هناك.", "Change anything in More › Settings. You can replay this intro from there.")}</p></div>);
   }
   const last = id === "done", first = id === "welcome";
