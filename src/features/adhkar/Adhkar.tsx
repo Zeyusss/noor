@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import SubPage, { useL } from "../../shared/components/SubPage";
 import AsyncView from "../../shared/components/AsyncView";
 import { useAsync } from "../../shared/hooks/useAsync";
-import { AFTER_PRAYER, MORNING_EVENING, SLEEP, WAKE, loadHisn, markDone } from "./adhkar";
+import { AFTER_PRAYER, MORNING_EVENING, SLEEP, WAKE, loadHisn, markDone, stageNow } from "./adhkar";
 
 const SOURCE_AR = "المصدر: حصن المسلم (hisnmuslim.com). النصوص مأخوذة كما هي من الموقع.";
 const SOURCE_EN = "Source: Hisn al-Muslim (hisnmuslim.com). Texts are used exactly as published there.";
@@ -75,7 +75,7 @@ export function AdhkarReader() {
           const total = c.items.length;
           const left = (i: number) => Math.max(0, c.items[i].n - (counts[i] ?? 0));
           const allDone = c.items.every((_, i) => left(i) === 0);
-          const i = Math.min(cur, total - 1), it = c.items[i], rest = left(i);
+          const i = Math.min(cur, total - 1), it = c.items[i], rest = left(i), sg = stageNow(it, counts[i] ?? 0), shown = sg ? sg.left : rest;
           // one tap counts the current dhikr; when its count reaches zero the next dhikr that is not finished opens by itself
           const tap = () => {
             if (rest === 0) return;
@@ -97,13 +97,14 @@ export function AdhkarReader() {
               <div className="mx-4 mt-3 h-1.5 overflow-hidden rounded-full bg-beige" aria-hidden><div className="h-full bg-gold" style={{ width: `${(c.items.filter((_, j) => left(j) === 0).length / total) * 100}%` }} /></div>
               <div className={`card mx-4 mt-4 p-4 ${rest === 0 ? "opacity-70" : ""}`}>
                 <span lang="ar" dir="rtl" className="quran-text block text-[22px] leading-[2.1] text-ink">{it.t}</span>
-                <p className="mt-2 text-center text-xs text-muted">{it.n > 1 ? L(`التكرار: ${nf(it.n)} مرة`, `Repeat: ${it.n} times`) : L("مرة واحدة", "Once")}</p>
+                <p className="mt-2 text-center text-xs text-muted">{it.st ? L(`التكرار: ${it.st.map((x) => nf(x.n)).join(" ثم ")}`, `Repeat: ${it.st.map((x) => x.n).join(", then ")}`) : it.n > 1 ? L(`التكرار: ${nf(it.n)} مرة`, `Repeat: ${it.n} times`) : L("مرة واحدة", "Once")}</p>
               </div>
               <div className="my-6 flex flex-col items-center gap-2">
-                <button type="button" onClick={tap} aria-label={rest === 0 ? L("اكتمل", "Done") : L(`اضغط للعد، المتبقي ${nf(rest)}`, `Tap to count, ${rest} left`)}
+                <button type="button" onClick={tap} aria-label={rest === 0 ? L("اكتمل", "Done") : L(`اضغط للعد، المتبقي ${nf(shown)}`, `Tap to count, ${shown} left`)}
                   className={`grid size-36 place-items-center rounded-full border-4 text-5xl font-bold shadow-sm active:scale-95 ${rest === 0 ? "border-green bg-green text-white" : "border-gold bg-card text-brown"}`}>
-                  {rest === 0 ? "✓" : nf(rest)}
+                  {rest === 0 ? "✓" : nf(shown)}
                 </button>
+                {sg && rest > 0 && <span lang="ar" dir="rtl" className="quran-text max-w-[18rem] text-center text-lg text-brown">{L(`المرحلة ${nf(sg.i + 1)} من ${nf(sg.of)}: `, `Part ${sg.i + 1} of ${sg.of}: `)}{it.st![sg.i].t}</span>}
                 <span className="text-xs text-muted">{rest === 0 ? L("اكتمل هذا الذكر", "This dhikr is done") : L("اضغط الدائرة للعد", "Tap the circle to count")}</span>
               </div>
               <div className="mx-4 flex items-center justify-between gap-3">
