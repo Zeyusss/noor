@@ -69,7 +69,7 @@ export const ASK_MIN = 15;
 export const PRE_MIN = 10;
 const preText = (n: Five, l: number) => (l ? { title: `${NAMES[n][1]} in ten minutes`, body: `Ten minutes left until ${NAMES[n][1]}.` } : { title: `باقي على صلاة ${NAMES[n][0]} عشر دقائق`, body: `باقي على صلاة ${NAMES[n][0]} عشر دقائق` });
 const ymdOf = (d: Date) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() - 20000000;
-const askText = (n: Five, l: number) => (l ? { title: `Did you pray ${NAMES[n][1]}?`, body: "Tap Prayed to log it." } : { title: `هل صلّيت ${NAMES[n][0]}؟`, body: "صليت ولا لا؟" });
+const askText = (n: Five, l: number) => (l ? { title: `Did you pray ${NAMES[n][1]}?`, body: "Tap Will pray to log it." } : { title: `هل صلّيت ${NAMES[n][0]}؟`, body: "هتصلي دلوقتي ولا لسه؟" });
 
 const dhikrText = (l: number, body: string) => (l ? { title: "Dhikr reminder", body } : { title: "تذكير بالذكر", body });
 

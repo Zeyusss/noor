@@ -92,7 +92,7 @@ public class AdhanService extends Service {
         if (prayerIndex(p) < 0) return b;
         String k = dayKey(it.optLong("at", System.currentTimeMillis()));
         int nid = it.optInt("id", 1);
-        b.addAction(0, "صليت ✓ · Prayed", action(c, "PRAYED", p, k, nid));
+        b.addAction(0, "هصلي ✓ · Will pray", action(c, "PRAYED", p, k, nid));
         if (later) b.addAction(0, "لسه · Later", action(c, "LATER", p, k, nid));
         return b;
     }
@@ -153,7 +153,7 @@ public class AdhanService extends Service {
             .setColor(0xFF4C3423).setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(open(c)).setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT).setTimeoutAfter(3 * 60 * 60 * 1000L)
-            .addAction(0, "صليت ✓ · Prayed", action(c, "PRAYED", p, k, ID_NUDGE))
+            .addAction(0, "هصلي ✓ · Will pray", action(c, "PRAYED", p, k, ID_NUDGE))
             .addAction(0, "لسه · Later", action(c, "LATER", p, k, ID_NUDGE)).build();
         nm.notify(ID_NUDGE, n);
     }

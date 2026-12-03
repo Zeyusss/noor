@@ -17,9 +17,11 @@ export default function Tasbih() {
     navigator.vibrate?.(c >= target ? [40, 60, 40] : 12);
     T.set({ ...s, c: c >= target ? 0 : c, tot: s.tot + 1, i: s.i });
   };
+  // a tap anywhere on the page counts once (buttons and links keep their own job)
+  const pageTap = (e: React.MouseEvent) => { if ((e.target as HTMLElement).closest("a,button,input,select,summary,textarea")) return; tap(); };
   return (
-    <SubPage title={L("السبحة", "Tasbih")} sub={L("اضغط على الدائرة للعدّ", "Tap the circle to count")}>
-      <div className="px-4 text-center">
+    <SubPage title={L("السبحة", "Tasbih")} sub={L("اضغط في أي مكان للعدّ", "Tap anywhere to count")}>
+      <div onClick={pageTap} className="min-h-[calc(100dvh-9rem)] select-none px-4 text-center">
         <p lang="ar" dir="rtl" className="quran-text mb-4 min-h-[3.2rem] text-[30px] leading-[1.6] text-brown">{PHRASES[s.i]}</p>
         <button onClick={tap} aria-label={L("عدّ", "Count")} className="relative mx-auto grid size-[270px] place-items-center rounded-full border border-line bg-card shadow-card active:scale-[.98]">
           <svg viewBox="0 0 270 270" className="absolute inset-0 -rotate-90" aria-hidden>
