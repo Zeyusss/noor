@@ -41,7 +41,6 @@ public class AdhanScreenActivity extends Activity {
     private long at;
     private int nid;
     private LinearLayout week;
-    private TextView record;
 
     @Override
     public void onCreate(Bundle b) {
@@ -104,9 +103,6 @@ public class AdhanScreenActivity extends Activity {
         root.addView(week, margins(0, 24, 0, 0));
         renderWeek();
 
-        record = button("صليت ✓", GOLD, DARK, 26, 76, 0);
-        record.setOnClickListener(v -> recordPrayed());
-        root.addView(record, margins(0, 24, 0, 0));
 
         LinearLayout shortcuts = new LinearLayout(this);
         shortcuts.setOrientation(LinearLayout.HORIZONTAL);
@@ -129,18 +125,6 @@ public class AdhanScreenActivity extends Activity {
         sv.setBackgroundColor(DARK);
         sv.addView(root, new ScrollView.LayoutParams(ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
         setContentView(sv);
-    }
-
-    /** The record button: save the mark (same small pending list the notification actions use), stop the adhan, refresh. */
-    private void recordPrayed() {
-        // a test alert has no real prayer: nothing is saved, but the button still answers (check mark, sound stops)
-        if (AdhanService.prayerIndex(p) >= 0) AdhanService.savePrayed(this, p, k);
-        AdhanService.stopNow(this);
-        ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(nid);
-        record.setText(AdhanService.prayerIndex(p) >= 0 ? "✓ تم التسجيل" : "✓");
-        record.setAlpha(0.6f);
-        record.setEnabled(false);
-        renderWeek();
     }
 
     /** A shortcut: remember where to go, open the app (it reads the route when it shows), close this screen. */
