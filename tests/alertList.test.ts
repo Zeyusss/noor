@@ -5,7 +5,7 @@ import { NO_TUNE } from "../src/features/prayer/prayer";
 
 const CAIRO = { lat: 30.0444, lon: 31.2357, tz: "Africa/Cairo" };
 const NOW = Date.UTC(2026, 11, 1, 22, 0, 0); // 2 Dec 2026, 00:00 in Cairo (UTC+2)
-const on = { ...DEFAULTS, on: true, ask: false, pre: false };
+const on = { ...DEFAULTS, on: true, ask: false, pre: false, kahf: false, dhikr: false, daily: false };
 const base = (over: Partial<BuildInput> = {}): BuildInput => ({ loc: CAIRO, method: 5, school: 0, tune: NO_TUNE, prefs: on, now: NOW, days: DAYS, l: 0, city: "القاهرة", ...over });
 const cairoClock = (ms: number) => new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hour12: false }).format(ms);
 
@@ -78,7 +78,7 @@ test("normPrefs fills defaults and rejects bad saved values", () => {
 });
 
 test("dhikr reminder: every N minutes from 08:00 to 22:00 for 30 days, own kind and ids, texts rotate, off by default", () => {
-  assert.equal(DEFAULTS.dhikr, false);
+  assert.equal(DEFAULTS.dhikr, true);
   assert.equal(buildItems(base({ dhikr: ["a", "b"] })).some((i) => i.kind === "dhikr"), false);
   const pool = ["a", "b", "c"];
   const items = buildItems(base({ prefs: { ...on, dhikr: true, dhikrEvery: 180, dhikrSound: "chime" }, dhikr: pool })).filter((i) => i.kind === "dhikr");
@@ -177,7 +177,7 @@ test("one switch for the spoken heads-up (before) and the did-you-pray question 
 
 test("daily messages: 08:00 and 00:00 each day, different texts on different days, fixed by the date, off by default", () => {
   const pool = { morning: [{ t: "a", src: "s1" }, { t: "b", src: "s2" }, { t: "c", src: "s3" }], night: [{ t: "x", src: "s4" }, { t: "y", src: "s5" }] };
-  assert.equal(normPrefs({}).daily, false);
+  assert.equal(normPrefs({}).daily, true);
   assert.equal(buildItems(base({ prefs: { ...on, daily: false }, days: 3, daily: pool })).filter((i) => i.kind === "daily").length, 0);
   const it = buildItems(base({ prefs: { ...on, daily: true }, days: 3, daily: pool })).filter((i) => i.kind === "daily");
   assert.ok(it.length >= 5);

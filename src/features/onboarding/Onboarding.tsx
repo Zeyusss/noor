@@ -6,7 +6,7 @@ import Emblem from "../../shared/components/Emblem";
 import CityPicker from "../prayer/CityPicker";
 import { cityLabel } from "../prayer/cities";
 import { METHODS, prayerStore, usePrayerStore } from "../prayer/prayer";
-import { askNotifications, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, testAlert } from "../prayer/native";
+import { askNotifications, syncAlerts, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, testAlert } from "../prayer/native";
 import { onboard } from "./onboarding";
 import { themeMode, setTheme, textScale, setTextScale, type ThemeMode } from "../../shared/lib/theme";
 import { tajweedOn } from "../quran/tajweed";
@@ -18,7 +18,7 @@ import { btn, field } from "../more/ui";
 
 const VOICES: [string, string, string][] = [["haram-loud", "الحرم المكي (صوت أعلى)", "Makkah (louder)"], ["muezzin1", "مؤذن ١", "Muezzin 1"], ["muezzin2", "مؤذن ٢", "Muezzin 2"], ["muezzin3", "مؤذن ٣", "Muezzin 3"], ["haram", "الحرم المكي", "Makkah (Haram)"]];
 const Tag = ({ children }: { children: ReactNode }) => <em className="ms-2 rounded-full bg-beige px-2 py-0.5 text-[11px] font-bold not-italic text-brown">{children}</em>;
-const STEPS = isNative ? ["welcome", "language", "look", "features", "place", "adhan", "perms", "done"] : ["welcome", "language", "look", "features", "place", "done"];
+const STEPS = isNative ? ["welcome", "language", "look", "features", "place", "alerts", "adhan", "perms", "done"] : ["welcome", "language", "look", "features", "place", "done"];
 
 /** First-run intro and guided setup. Every screen can be skipped; the choices can all be changed later in Settings. */
 export default function Onboarding() {
@@ -51,12 +51,6 @@ function Flow() {
     au.current = a; setPlaying(f); a.play().catch(stopPreview);
   };
 
-  // the adhan step starts with alerts on (the default): only the first time the step is shown
-  useEffect(() => {
-    if (id !== "adhan" || onboard.get().adhanSeen) return;
-    nativePrefs.set({ ...nativePrefs.get(), on: true });
-    onboard.set({ ...onboard.get(), adhanSeen: true });
-  }, [id]);
   const p = normPrefs(nativePrefs.use());
   const setP = (v: Partial<typeof p>) => nativePrefs.set({ ...p, ...v });
 
@@ -77,6 +71,7 @@ function Flow() {
   const note = (t: string) => <p className="mt-3 rounded-xl border border-dashed border-gold/60 bg-beige/50 px-3 py-2 text-xs leading-relaxed text-brown"><b>{L("لو تخطيت: ", "If you skip: ")}</b>{t}</p>;
 
   let title = "", body: ReactNode = null, ifSkip = "", cta = L("التالي", "Next");
+  let onNext: (() => void) | null = null;
   if (id === "welcome") {
     body = (<div className="flex flex-col items-center pt-10 text-center"><Emblem size={120} /><h1 className="kufi mt-5 text-5xl text-brown">{L("نور", "Noor")}</h1>
       <p className="mt-4 max-w-xs text-base leading-8 text-muted"><span className="block" dir="rtl">القرآن ومواقيت الصلاة والأذان والأذكار، في مكان واحد.</span><span className="mt-2 block" dir="ltr">The Quran, prayer times, adhan and daily remembrance, all in one place.</span></p></div>);
@@ -120,6 +115,26 @@ function Flow() {
       </label>
       <p className="text-xs text-muted">{L("وقت العصر والتاريخ الهجري تجدهما في الإعدادات.", "Asr time and Hijri date are in Settings.")}</p></div>);
     ifSkip = L("ستطلب منك الشاشة الرئيسية اختيار مدينة، لأنه لا مواقيت ولا أذان دون مدينة. الحساب: " + (methodName?.ar ?? "") + ".", "the Home screen will ask you to choose a city, because there are no times or adhan without one. Method: " + (methodName?.en ?? "") + ".");
+  } else if (id === "alerts") {
+    const ROWS: [keyof typeof p, string, string, string, string][] = [
+      ["on", "الأذان للصلوات الخمس", "Adhan for the five prayers", "في وقته بالصوت الذي تختاره في الخطوة التالية", "At its time, with the voice you pick next"],
+      ["alarm", "الأذان يعمل حتى في الصامت والاهتزاز", "Adhan plays on silent and vibrate", "بصوت المنبّه، يتوقف بزر الإيقاف", "On the alarm volume, stops with the Stop button"],
+      ["pre", "قبل الصلاة بعشر دقائق وسؤال بعدها", "Ten minutes before, and a check after", "تنبيه منطوق قبل الأذان، وسؤال خفيف بعده", "A spoken heads-up before, a light question after"],
+      ["daily", "رسالة الصباح والليل", "Morning and night message", "الثامنة صباحًا ومنتصف الليل، آية أو ذكر كل يوم", "8 AM and midnight, a verse or dhikr each day"],
+      ["kahf", "تذكير سورة الكهف يوم الجمعة", "Al-Kahf reminder on Fridays", "إشعار واحد كل جمعة", "One notification each Friday"],
+      ["dhikr", "ذكر دوري", "Periodic dhikr", "كل ساعة من الثامنة صباحًا إلى العاشرة مساءً", "Every hour from 8 AM to 10 PM"],
+    ];
+    title = L("التنبيهات", "Notifications");
+    body = (<div className="space-y-3">
+      <p className="text-xs leading-relaxed text-muted">{L("كلها مفعّلة لك من البداية. أوقف ما لا تريده، ثم اضغط زر واحد ليسمح نور بالإشعارات ويجدولها كلها الآن.", "Everything is already on for you. Switch off what you don't want, then one tap lets Noor send notifications and schedules them all now.")}</p>
+      <div className="overflow-hidden rounded-2xl border border-line bg-card divide-y divide-gold/20">
+        {ROWS.map(([k, ar, en, ha, he]) => <Switch key={k} on={!!p[k]} label={L(ar, en)} hint={L(ha, he)} onClick={() => setP({ [k]: !p[k] } as Partial<typeof p>)} />)}
+      </div>
+      {perm && perm.notifications === "granted" && <p role="status" className="text-xs font-bold text-green">{L("✓ الإشعارات مسموحة", "✓ Notifications allowed")}</p>}
+    </div>);
+    cta = perm?.notifications === "granted" ? L("التالي", "Next") : L("اسمح بالإشعارات وفعّلها كلها", "Allow notifications and turn them on");
+    onNext = async () => { try { await askNotifications(); await syncAlerts(); } catch { /* the Permissions step shows what is missing */ } refresh(); go(idx + 1); };
+    ifSkip = L("تبقى التنبيهات مفعّلة في الإعدادات لكن لن يظهر منها شيء حتى تسمح بالإشعارات.", "the switches stay on in Settings, but nothing shows until you allow notifications.");
   } else if (id === "adhan") {
     title = L("تنبيه الأذان", "Adhan alerts");
     body = (<div className="space-y-2.5">
@@ -197,7 +212,7 @@ function Flow() {
             <button type="button" onClick={() => finish("/")} className="min-h-12 w-full rounded-full bg-brown text-base font-bold text-white">{L("افتح الرئيسية", "Open Home")}</button>
             <button type="button" onClick={() => finish("/more/settings")} className="min-h-12 w-full rounded-full border-[1.5px] border-brown text-sm font-bold text-brown">{L("راجع الإعدادات", "Review settings")}</button>
           </>) : (<>
-            <button type="button" onClick={() => go(idx + 1)} className="min-h-12 w-full rounded-full bg-brown text-base font-bold text-white">{cta}</button>
+            <button type="button" onClick={() => (onNext ? onNext() : go(idx + 1))} className="min-h-12 w-full rounded-full bg-brown text-base font-bold text-white">{cta}</button>
             <button type="button" onClick={() => (first ? finish("/") : go(idx + 1))} className="min-h-11 w-full text-center text-sm font-bold text-gold-dark underline">{first ? <span dir="ltr">تخطي الإعدادات · Skip setup</span> : L("تخطي", "Skip")}</button>
           </>)}
           <p className="text-center text-xs text-muted">{first ? <><span className="block" dir="rtl">يمكنك ضبط كل شيء من داخل التطبيق لاحقًا: المزيد ‹ الإعدادات.</span><span className="block" dir="ltr">You can set everything inside the app later: More › Settings.</span></> : L("يمكنك تغيير أي اختيار لاحقًا من المزيد ‹ الإعدادات.", "You can change any choice later in More › Settings.")}</p>
