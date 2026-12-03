@@ -336,7 +336,7 @@ public class AdhanService extends Service {
         return START_NOT_STICKY;
     }
 
-    /** Plays d<clip>.ogg for a dhikr reminder. Uses the notification audio channel, so silent and vibrate modes are respected. The text notification stays after it ends. */
+    /** Plays d<clip>.ogg for a dhikr reminder (notification audio stream: silent and vibrate modes are respected), or the pre-adhan voice (alarm stream: they are not). The text notification stays after it ends. */
     private void playSpoken() {
         releaseAudio();
         channels(this);
@@ -355,7 +355,10 @@ public class AdhanService extends Service {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "noor:dhikr"); wl.acquire(60 * 1000L);
         am = (AudioManager) getSystemService(AUDIO_SERVICE);
-        AudioAttributes attrs = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
+        // the ten-minutes-before voice is a prayer alert like the adhan: it plays on the alarm stream, so silent and vibrate do not mute it
+        // (the spoken dhikr stays on the notification stream and follows silent mode). The volume is the user's alarm volume.
+        boolean pre = "pre".equals(item.optString("kind"));
+        AudioAttributes attrs = new AudioAttributes.Builder().setUsage(pre ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
         try {
             if (Build.VERSION.SDK_INT >= 26) {
                 focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(attrs).build();
