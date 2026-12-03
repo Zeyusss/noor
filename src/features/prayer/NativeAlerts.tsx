@@ -104,16 +104,8 @@ export default function NativeAlerts() {
               {FIVE.map((n) => <button key={n} type="button" aria-pressed={p.per[n]} onClick={() => set({ per: { ...p.per, [n]: !p.per[n] } })} className={`min-h-10 rounded-full border px-3 text-sm font-semibold ${p.per[n] ? "border-brown bg-brown text-white" : "border-gold/40 text-muted"}`}>{L(NAMES[n][0], NAMES[n][1])}</button>)}
             </div>
           </Row>
-          <Row>
-            <p className="text-sm font-semibold text-ink">{L("تنبيه منطوق قبل الأذان", "Spoken heads-up before the adhan")}</p>
-            <p className="mt-0.5 text-xs text-muted">{L("قبل كل أذان بعشر دقائق يصلك إشعار بصوت منطوق: «باقي على صلاة كذا عشر دقائق». الصوت مولّد بالذكاء الاصطناعي ويحترم وضع الصامت.", "Ten minutes before each adhan a notification speaks: \"ten minutes left until the prayer\". The voice is AI-generated and respects silent mode.")}</p>
-            <div className="mt-2"><Switch on={p.pre} label={L("تنبيه قبل الأذان بعشر دقائق", "Heads-up 10 minutes before")} onClick={() => set({ pre: !p.pre })} /></div>
-          </Row>
-          <Row>
-            <p className="text-sm font-semibold text-ink">{L("سؤال بعد الأذان", "Did-you-pray check")}</p>
-            <p className="mt-0.5 text-xs text-muted">{L("بعد الأذان بـ ١٥ دقيقة يصلك إشعار خفيف: صليت ولا لا؟ ولا يظهر لو سجّلت الصلاة قبله.", "15 minutes after the adhan a light notification asks whether you prayed. It does not appear if you already logged the prayer.")}</p>
-            <div className="mt-2"><Switch on={p.ask} label={L("سؤال «صليت؟»", "Did-you-pray check")} onClick={() => set({ ask: !p.ask })} /></div>
-          </Row>
+          <Switch on={p.pre} label={L("قبل الصلاة وبعدها", "Before and after the prayer")} onClick={() => set({ pre: !p.pre })}
+            hint={L("قبل الأذان بعشر دقائق يصلك صوت منطوق: «باقي على صلاة كذا عشر دقائق» (صوت مولّد بالذكاء الاصطناعي). وبعد الأذان بـ١٥ دقيقة يسألك إشعار: صليت ولا لا؟ ويعمل حتى لو الهاتف على الصامت.", "Ten minutes before the adhan a voice says how long is left (AI-generated voice). Fifteen minutes after, a notification asks if you prayed. The voice plays even when the phone is on silent.")} />
           <Collapsible title={L("صوت الأذان", "Adhan voice")} summary={cur ? cur[1] : ""} defaultOpen>
             <div className="space-y-2 p-3" role="radiogroup">
               {sounds.map(([id, label, sub]) => (

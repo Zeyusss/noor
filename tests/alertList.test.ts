@@ -173,3 +173,9 @@ test("defaults: Makkah loud adhan and spoken dhikr, also for saved choices from 
   assert.equal(mine.sound, "muezzin1"); assert.equal(mine.dhikrSound, "none");
   assert.equal(normPrefs({ v: 3, dhikrSound: "phone" }).dhikrSound, "phone");
 });
+
+test("one switch for the spoken heads-up (before) and the did-you-pray question (after)", () => {
+  assert.equal(normPrefs({ v: 3, pre: false, ask: true }).ask, false);
+  assert.equal(normPrefs({ v: 3, pre: true, ask: false }).ask, true);
+  assert.equal(normPrefs({}).pre, true); assert.equal(normPrefs({}).ask, true);
+});

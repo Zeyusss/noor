@@ -30,7 +30,7 @@ export const normPrefs = (p: Omit<Partial<NativePrefs>, "sound"> & { sound?: str
     kahfTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(p.kahfTime ?? "") ? (p.kahfTime as string) : "09:00",
     dhikr: !!p.dhikr, dhikrEvery: (DHIKR_EVERY as readonly number[]).includes(p.dhikrEvery as number) ? (p.dhikrEvery as number) : 60,
     dhikrSound: (p.v ?? 0) < PREFS_V ? "spoken" : p.dhikrSound === "chime" || p.dhikrSound === "none" || p.dhikrSound === "spoken" || p.dhikrSound === "phone" ? p.dhikrSound : "spoken",
-    fullscreen: !!p.fullscreen, ask: p.ask ?? true, pre: p.pre ?? true, v: PREFS_V,
+    fullscreen: !!p.fullscreen, ask: p.pre ?? true, pre: p.pre ?? true, v: PREFS_V, // one switch: the 10-minutes-before notification and the 15-minutes-after question go together
     ...(windowOk(p.dhikrFrom ?? "", p.dhikrTo ?? "") ? { dhikrFrom: p.dhikrFrom as string, dhikrTo: p.dhikrTo as string } : { dhikrFrom: "08:00", dhikrTo: "22:00" }) };
 };
 /** The louder choices are the same recordings with the volume raised and the quiet parts evened out (see NOTICE.md). */

@@ -28,7 +28,7 @@ export function PermissionList() {
   type Item = { k: string; title: string; why: string; state: string; ok: boolean | null; btn?: string; act?: () => void };
   const asked = (st: string | undefined) => st === "granted" ? L("مسموح", "Allowed") : st === "denied" ? L("مرفوض", "Refused") : L("لم تُطلب بعد", "Not asked yet");
   const items: Item[] = [
-    { k: "notif", title: L("الإشعارات", "Notifications"), why: L("لإظهار الأذان والتذكيرات في وقتها.", "To show the adhan and reminders on time."),
+    { k: "notif", title: L("الإشعارات", "Notifications"), why: L("لإظهار الأذان والتذكيرات في وقتها. الأذان والتنبيه المنطوق قبل الصلاة يعملان بصوت المنبّه، فيُسمعان حتى لو الهاتف على الصامت (يلزم أن يكون صوت المنبّه مرفوعًا).", "To show the adhan and reminders on time. The adhan and the spoken heads-up play on the alarm volume, so you hear them even on silent (keep the alarm volume up)."),
       state: asked(perm?.notifications), ok: perm ? perm.notifications === "granted" : null, btn: L("سماح", "Allow"),
       act: () => { askNotifications().then((g) => { if (!g) openAppSettings(); refresh(); }).catch(() => openAppSettings()); } },
     { k: "exact", title: L("المنبّهات الدقيقة", "Exact alarms"), why: L("ليبدأ الأذان في الدقيقة المحددة دون تأخير.", "So the adhan starts on the exact minute."),
