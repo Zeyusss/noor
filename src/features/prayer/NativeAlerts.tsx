@@ -105,13 +105,6 @@ export default function NativeAlerts() {
             </div>
           </Row>
           <Row>
-            <p className="text-sm font-semibold text-ink">{L("تنبيه قبل الصلاة", "Reminder before the prayer")}</p>
-            <p className="mt-0.5 text-xs text-muted">{L("إشعار هادئ بصوت إشعارات هاتفك (يحترم وضع الصامت) قبل الأذان بالمدة التي تختارها. ويتبع الصلوات المختارة بالأعلى.", "A quiet notification with your phone's own sound (it follows silent mode), ahead of the adhan. It follows the prayers chosen above.")}</p>
-            <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label={L("تنبيه قبل الصلاة", "Reminder before the prayer")}>
-              {LEADS.map((n) => <button key={n} type="button" role="radio" aria-checked={p.remind === n} onClick={() => set({ remind: n })} className={`min-h-10 rounded-full border px-3 text-sm font-semibold ${p.remind === n ? "border-brown bg-brown text-white" : "border-gold/50 text-brown"}`}>{n === 0 ? L("إيقاف", "Off") : lang === "ar" ? `${n.toLocaleString("ar-EG")} د` : `${n} min`}</button>)}
-            </div>
-          </Row>
-          <Row>
             <p className="text-sm font-semibold text-ink">{L("تنبيه منطوق قبل الأذان", "Spoken heads-up before the adhan")}</p>
             <p className="mt-0.5 text-xs text-muted">{L("قبل كل أذان بعشر دقائق يصلك إشعار بصوت منطوق: «باقي على صلاة كذا عشر دقائق». الصوت مولّد بالذكاء الاصطناعي ويحترم وضع الصامت.", "Ten minutes before each adhan a notification speaks: \"ten minutes left until the prayer\". The voice is AI-generated and respects silent mode.")}</p>
             <div className="mt-2"><Switch on={p.pre} label={L("تنبيه قبل الأذان بعشر دقائق", "Heads-up 10 minutes before")} onClick={() => set({ pre: !p.pre })} /></div>

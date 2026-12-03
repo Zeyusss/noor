@@ -99,8 +99,6 @@ export function buildItems(o: BuildInput): Item[] {
         if (p.pre && pr > now + 5000) items.push({ id: 1800000000 + ymdOf(day) * 10 + i, at: pr, sound: "spoken", kind: "pre", p: name, file: `pre/${name.toLowerCase()}.ogg`, ...preText(name, l) });
         const q = at.getTime() + ASK_MIN * 60000;
         if (p.ask && q > now + 5000) items.push({ id: 1700000000 + ymdOf(day) * 10 + i, at: q, sound: "", kind: "ask", p: name, ref: at.getTime(), ...askText(name, l) });
-        const r = at.getTime() - p.remind * 60000;
-        if (p.remind > 0 && r > now + 5000) items.push({ id: idFor(day, i + 5), at: r, sound: "", kind: "remind", ...remindText(name, o.city, at, p.remind, l) });
       }
     }
     if (p.dhikr && o.dhikr?.length && d < DHIKR_DAYS) {

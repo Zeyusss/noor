@@ -32,14 +32,10 @@ test("a prayer switched off gets no alert", () => {
   assert.equal(items.length, 10 * 3);
 });
 
-test("pre-prayer reminder: one per alert, exactly N minutes before it, quiet (no sound), own ids", () => {
+test("old plain pre-prayer reminder is gone: a saved remind value schedules nothing", () => {
   const items = buildItems(base({ prefs: { ...on, remind: 10 }, days: 5 }));
-  const adhan = items.filter((i) => i.kind === "adhan"), rem = items.filter((i) => i.kind === "remind");
-  assert.equal(adhan.length, 25); assert.equal(rem.length, 25);
-  assert.ok(rem.every((r) => r.sound === ""));
-  for (const r of rem) assert.ok(adhan.some((a) => a.at - r.at === 10 * 60000), "reminder without its adhan");
-  assert.equal(new Set(items.map((i) => i.id)).size, items.length);
-});
+  assert.equal(items.filter((i) => i.kind === "remind").length, 0);
+})
 
 test("sound: Fajr gets the special Fajr adhan only with an adhan voice, the others use the chosen sound", () => {
   const a = buildItems(base({ days: 1 }));
