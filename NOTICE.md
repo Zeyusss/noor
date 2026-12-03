@@ -52,8 +52,13 @@ credit below must stay, and the CC BY-SA recordings stay under CC BY-SA.
   `muezzin1`, `muezzin3`, `haram` and `fajr` above, with the volume set a little higher by plain gain (no compressor, no
   EQ) and a gentle peak limiter that only acts on the highest peaks, made with ffmpeg. Nothing else was changed, so each
   file keeps the license and the credit of its source recording.
-- All files were re-made from the original Commons downloads on 2026-12-03 (mono, 44.1 kHz, Ogg Vorbis quality 4, volume set
-  by two-pass loudness measurement without compression). Earlier builds used 32 kHz, which cut the high frequencies.
+- All adhan files were re-made from the original Commons downloads on 2026-12-03 (mono, 44.1 kHz, Ogg Vorbis quality 4).
+  Changes: dead air and room noise before the first and after the last word were cut (0.3 s kept before, 0.6 s after, short
+  fades), a 40 Hz high-pass removes rumble and DC, a very light noise reduction (6 dB) was applied, and the volume was set by
+  plain gain to -16 LUFS (normal) or -13 LUFS (loud), with a peak limiter that only touches the highest peaks. No compressor.
+  In `fajr.ogg` and `fajr-loud.ogg` the start of the recording (a cough before the first takbir, 4.95 to 5.38 s of the
+  source) was cut out. Earlier builds used 32 kHz, which cut the high frequencies. The recordings of the Great Mosque of Mecca
+  and Malmö are 22 kHz at the source.
 
 ## Spoken dhikr (Android app, files in `public/adhan/dhikr/`)
 
@@ -61,6 +66,13 @@ credit below must stay, and the CC BY-SA recordings stay under CC BY-SA.
 AI-generated speech, not a recording of a person.** They were made with Google Gemini text-to-speech (voice "Algieba") from
 the texts in `src/data/dhikrPool.json`, in the same order (d1 is the first text, d6 the last). They were only converted to mono
 Ogg Vorbis and their volume was levelled by plain gain. The app labels this sound as an AI-generated voice.
+
+## Spoken "10 minutes before the prayer" clips (Android app, files in `public/adhan/pre/`)
+
+`fajr.ogg`, `dhuhr.ogg`, `asr.ogg`, `maghrib.ogg` and `isha.ogg` are short spoken announcements ("ten minutes left to the
+prayer") for the optional reminder before each adhan. **They are AI-generated speech, not a recording of a person.** They were
+made with Google Gemini text-to-speech (voice "Algieba"), generated via the assistant's speech tool, from texts written by
+the app's author. They were only converted to mono Ogg Vorbis and levelled by plain gain.
 
 ## Adhkar and tasbih phrases
 
