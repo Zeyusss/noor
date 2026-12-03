@@ -80,7 +80,7 @@ public class AdhanScreenActivity extends Activity {
         root.addView(label, margins(0, 12, 0, 0));
 
         // middle: the prayer name and time, as large as the screen allows
-        TextView name = text(pi >= 0 ? AdhanService.FIVE_AR[pi] : "الأذان", 72, CREAM, true);
+        TextView name = text(pi >= 0 ? "أذان " + AdhanService.FIVE_AR[pi] : "أذان", 56, CREAM, true);
         name.setGravity(Gravity.CENTER);
         root.addView(name, margins(0, 36, 0, 0));
         View rule = new View(this);
@@ -88,6 +88,9 @@ public class AdhanScreenActivity extends Activity {
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(dp(64), dp(2));
         rl.setMargins(0, dp(10), 0, dp(10));
         root.addView(rule, rl);
+        TextView wish = text("تقبل الله", 24, GOLD, false);
+        wish.setGravity(Gravity.CENTER);
+        root.addView(wish, margins(0, 0, 0, 8));
         TextView time = text(DateFormat.getTimeFormat(this).format(new Date(at)), 40, GOLD, false);
         time.setGravity(Gravity.CENTER);
         root.addView(time);
@@ -130,11 +133,11 @@ public class AdhanScreenActivity extends Activity {
 
     /** The record button: save the mark (same small pending list the notification actions use), stop the adhan, refresh. */
     private void recordPrayed() {
-        if (AdhanService.prayerIndex(p) < 0) return;
-        AdhanService.savePrayed(this, p, k);
+        // a test alert has no real prayer: nothing is saved, but the button still answers (check mark, sound stops)
+        if (AdhanService.prayerIndex(p) >= 0) AdhanService.savePrayed(this, p, k);
         AdhanService.stopNow(this);
         ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(nid);
-        record.setText("تم التسجيل ✓");
+        record.setText(AdhanService.prayerIndex(p) >= 0 ? "✓ تم التسجيل" : "✓");
         record.setAlpha(0.6f);
         record.setEnabled(false);
         renderWeek();
