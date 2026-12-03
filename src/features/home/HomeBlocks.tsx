@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ruled } from "../../shared/lib/ruled";
 import { Link } from "react-router-dom";
 import AsyncView from "../../shared/components/AsyncView";
 import OrnamentNumber from "../../shared/components/OrnamentNumber";
@@ -148,7 +149,7 @@ export function DuaCard() {
       <AsyncView state={state} retry={retry}>
         {(x) => (
           <>
-            <p lang="ar" dir="rtl" className="quran-text text-[22px] leading-[2.1] text-ink">{x.text}</p>
+            <p lang="ar" dir="rtl" className="quran-text text-ink" style={ruled(22, 2.3)}>{x.text}</p>
             <p className="mt-1 text-xs text-muted">{L("من القرآن", "From the Quran")} · {x.surah.name} · {nf(x.numberInSurah)}</p>
             <ShareCorner input={async () => ({ text: x.text, surahName: x.surah.name, ayah: x.numberInSurah, translation: await cardTranslation(x.number) })} />
             <Link to="/more/duas" className="mt-1 inline-flex min-h-11 items-center px-2 text-xs font-semibold text-brown underline">{L("كل الأدعية", "All supplications")}</Link>

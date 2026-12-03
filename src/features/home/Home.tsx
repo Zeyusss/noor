@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { ruled } from "../../shared/lib/ruled";
 import { ayahService, lastRead } from "../quran/quranService";
 import { useAsync } from "../../shared/hooks/useAsync";
 import AsyncView from "../../shared/components/AsyncView";
@@ -36,7 +37,7 @@ function VerseOfDay() {
       <AsyncView state={state} retry={retry}>
         {(a) => (
           <>
-            <p lang="ar" dir="rtl" className="quran-text text-[22px] leading-[2.1] text-ink">{a.text}</p>
+            <p lang="ar" dir="rtl" className="quran-text text-ink" style={ruled(22, 2.3)}>{a.text}</p>
             <p className="mt-2 text-xs text-muted">{a.surah.name} · {t("ayahWord")} {a.numberInSurah}</p>
             <ShareCorner input={async () => ({ text: a.text, surahName: a.surah.name, ayah: a.numberInSurah, translation: await cardTranslation(a.number) })} />
           </>

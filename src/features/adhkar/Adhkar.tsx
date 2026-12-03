@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import SubPage, { useL } from "../../shared/components/SubPage";
 import AsyncView from "../../shared/components/AsyncView";
 import { useAsync } from "../../shared/hooks/useAsync";
+import { ruled } from "../../shared/lib/ruled";
 import { AFTER_PRAYER, MORNING_EVENING, SLEEP, WAKE, isSlug, loadHisn, markDone, stageNow, viewOf } from "./adhkar";
 
 const SOURCE_AR = "المصدر: حصن المسلم (hisnmuslim.com). النصوص مأخوذة كما هي من الموقع.";
@@ -103,7 +104,7 @@ export function AdhkarReader() {
               <p className="mt-1 text-center text-xs text-muted" aria-live="polite">{L(`الذكر ${nf(i + 1)} من ${nf(total)}`, `Dhikr ${i + 1} of ${total}`)}</p>
               <div className="mx-4 mt-3 h-1.5 overflow-hidden rounded-full bg-beige" aria-hidden><div className="h-full bg-gold" style={{ width: `${(c.items.filter((_, j) => left(j) === 0).length / total) * 100}%` }} /></div>
               <div key={i} className={`card mx-4 mt-4 p-4 ${leaving ? "dhikr-out" : "dhikr-in"} ${rest === 0 && !leaving ? "opacity-70" : ""}`}>
-                <span lang="ar" dir="rtl" className="quran-text block text-[22px] leading-[2.1] text-ink">{it.t}</span>
+                <span lang="ar" dir="rtl" className="quran-text block text-ink" style={ruled(22, 2.3)}>{it.t}</span>
                 <p className="mt-2 text-center text-xs text-muted">{it.st ? L(`التكرار: ${it.st.map((x) => nf(x.n)).join(" ثم ")}`, `Repeat: ${it.st.map((x) => x.n).join(", then ")}`) : it.n > 1 ? L(`التكرار: ${nf(it.n)} مرة`, `Repeat: ${it.n} times`) : L("مرة واحدة", "Once")}</p>
               </div>
               <div className="my-6 flex flex-col items-center gap-2">
@@ -111,7 +112,7 @@ export function AdhkarReader() {
                   className={`grid size-36 place-items-center rounded-full border-4 text-5xl font-bold shadow-sm active:scale-95 ${rest === 0 ? "border-green bg-green text-white" : "border-gold bg-card text-brown"}`}>
                   {rest === 0 ? "✓" : nf(shown)}
                 </button>
-                {sg && rest > 0 && <span lang="ar" dir="rtl" className="quran-text max-w-[18rem] text-center text-lg text-brown">{L(`المرحلة ${nf(sg.i + 1)} من ${nf(sg.of)}: `, `Part ${sg.i + 1} of ${sg.of}: `)}{it.st![sg.i].t}</span>}
+                {sg && rest > 0 && <span lang="ar" dir="rtl" className="quran-text block max-w-[18rem] text-center text-brown" style={ruled(18, 2.3)}>{L(`المرحلة ${nf(sg.i + 1)} من ${nf(sg.of)}: `, `Part ${sg.i + 1} of ${sg.of}: `)}{it.st![sg.i].t}</span>}
                 <span className="text-xs text-muted">{rest === 0 ? L("اكتمل هذا الذكر", "This dhikr is done") : L("اضغط الدائرة للعد", "Tap the circle to count")}</span>
               </div>
               <div className="mx-4 flex items-center justify-between gap-3">

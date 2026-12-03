@@ -1,4 +1,5 @@
 import BackButton from "../../shared/components/BackButton";
+import { ruled } from "../../shared/lib/ruled";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { quranService, type SearchHit } from "./quranService";
@@ -90,7 +91,7 @@ export default function Search() {
                         <span>{t("ayahWord")} {nf(h.numberInSurah)}</span>
                       </span>
                       {arabic
-                        ? <span lang="ar" dir="rtl" className="quran-text block text-xl leading-[2] text-ink"><Mark text={text} word={word} /></span>
+                        ? <span lang="ar" dir="rtl" className="quran-text block text-ink" style={ruled(20, 2.3)}><Mark text={text} word={word} /></span>
                         : <span lang={tr.lang} dir={tr.dir} className="block text-sm leading-relaxed text-ink"><Mark text={text} word={word} /></span>}
                     </Link>
                   </li>

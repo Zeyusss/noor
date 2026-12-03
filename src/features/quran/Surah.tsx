@@ -279,8 +279,8 @@ function Reader({ n }: { n: number }) {
                       <button aria-label={on ? t("removeFav") : t("addFav")} aria-pressed={on} onClick={() => favorites.toggleAyah({ surah: n, ayah: a.numberInSurah, name: ar.name })} className="grid h-11 min-w-0 flex-1 place-items-center rounded-full"><IconBookmarkFill className="size-[18px]" on={on} /></button>); })()}
                   </div>
                   {taf.open.includes(a.numberInSurah) && (
-                    <div className="mt-2 rounded-xl border border-gold/30 bg-card/70 p-3 text-start text-sm leading-7 text-ink" dir="rtl" lang="ar" role="status">
-                      <span className="mb-1 block text-xs font-bold text-brown">{t("tafsirTitle")}</span>
+                    <div className="mt-2 rounded-xl border border-gold/30 bg-card/70 p-3 text-start text-ink" style={ruled(15, 2.2)} dir="rtl" lang="ar" role="status">
+                      <span className="block text-xs font-bold text-brown">{t("tafsirTitle")}</span>
                       {taf.text === "load" || taf.text === null ? t("loading") : taf.text === "err"
                         ? <span>{t("tafsirFail")} <button onClick={loadTaf} className="font-bold text-brown underline">{t("retry")}</button></span>
                         : taf.text[a.numberInSurah - 1]}

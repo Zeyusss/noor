@@ -1,4 +1,5 @@
 import SubPage, { useL } from "../../shared/components/SubPage";
+import { ruled } from "../../shared/lib/ruled";
 import AsyncView from "../../shared/components/AsyncView";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { ayahService } from "../quran/quranService";
@@ -13,7 +14,7 @@ function DuaItem({ s, a, i }: { s: number; a: number; i: number }) {
       <AsyncView state={state} retry={retry}>
         {(x) => (
           <>
-            <p lang="ar" dir="rtl" className="quran-text text-[22px] leading-[2.1] text-ink">{x.text}</p>
+            <p lang="ar" dir="rtl" className="quran-text text-ink" style={ruled(22, 2.3)}>{x.text}</p>
             <p className="mt-1 text-xs text-muted">{x.surah.name} · {L("آية", "ayah")} {nf(x.numberInSurah)}</p>
           </>
         )}
