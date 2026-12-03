@@ -213,9 +213,9 @@ function Reader({ n }: { n: number }) {
               </div>
             )}
             {mushaf && !memo ? (
-              <div lang="ar" dir="rtl" className="quran-text mx-4 mb-4 rounded-2xl border border-gold/30 bg-card/70 px-4 py-3 text-justify text-ink" style={{ fontSize: Math.round(size * 0.82), lineHeight: 2.1 }}>
+              <div lang="ar" dir="rtl" className="quran-text mx-4 mb-4 rounded-2xl border border-gold/30 bg-card/70 px-4 py-3 text-justify text-ink" style={{ fontSize: Math.round(size * 0.82), lineHeight: 2.7 }}>
                 {ar.ayahs.filter((a) => !(n === 1 && a.numberInSurah === 1)).map((a) => (
-                  <span key={a.number} id={`a${a.numberInSurah}`} data-ayah={a.numberInSurah} className={`scroll-mt-4 rounded-md transition-colors ${here && player.index === a.numberInSurah - 1 && (player.playing || player.time > 0) ? "bg-gold/25" : ""}`}>
+                  <span key={a.number} id={`a${a.numberInSurah}`} data-ayah={a.numberInSurah} className={`scroll-mt-4 box-decoration-clone rounded-lg px-1.5 py-1 transition-colors ${here && player.index === a.numberInSurah - 1 && (player.playing || player.time > 0) ? "bg-gold/40" : ""}`}>
                     <TajweedText text={stripBismillah(a, n, bismillah)} marked={tjData?.[0].ayahs[a.numberInSurah - 1]?.text} />{" "}
                     <span className="inline-block align-middle"><OrnamentNumber n={a.numberInSurah.toLocaleString("ar-EG")} size={Math.round(size * 1.15)} /></span>{" "}
                   </span>
