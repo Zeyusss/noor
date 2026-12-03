@@ -28,8 +28,8 @@ project, and the check `scripts/check-quran-data.mjs` fails the build if the dat
 
 ## Adhan sounds (Android app, files in `public/adhan/`)
 
-All five adhan recordings come from Wikimedia Commons. Only the loudness was
-levelled and the files were compressed (Ogg Vorbis) to save space. The files
+All five adhan recordings come from Wikimedia Commons. They were cleaned and levelled as
+described at the end of this list, and the files were compressed (Ogg Vorbis) to save space. The files
 keep the license of their source; for CC BY and CC BY-SA that means the
 credit below must stay, and the CC BY-SA recordings stay under CC BY-SA.
 
