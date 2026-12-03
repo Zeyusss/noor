@@ -4,7 +4,7 @@ import type { Five } from "./log";
 import { FIVE } from "./log";
 import { prayerInstants, type Loc, type Tune } from "./prayer";
 
-export interface Item { id: number; at: number; sound: string; title: string; body: string; kind?: "adhan" | "remind" | "kahf" | "dhikr" | "ask" | "pre" | "daily"; p?: Five; clip?: number; ref?: number; file?: string }
+export interface Item { id: number; at: number; sound: string; title: string; body: string; kind?: "adhan" | "remind" | "kahf" | "dhikr" | "ask" | "pre" | "daily"; slot?: "am" | "pm"; p?: Five; clip?: number; ref?: number; file?: string }
 export type AlertSound = "muezzin1" | "muezzin2" | "muezzin3" | "haram" | "muezzin1-loud" | "muezzin3-loud" | "haram-loud" | "chime" | "system";
 export const LEADS = [0, 5, 10, 15, 30] as const;
 /** Periodic dhikr reminder: minutes between reminders, the sound, and the daily window (08:00 to 22:00 on the phone's clock). */
@@ -12,7 +12,7 @@ export const DHIKR_EVERY = [30, 60, 120, 180, 360] as const;
 export type DhikrSound = "phone" | "chime" | "none" | "spoken";
 /** Spoken dhikr: public/adhan/dhikr/d1.ogg to d6.ogg, one per entry of dhikrPool.json, in the same order. */
 export const DHIKR_CLIPS = 6;
-export const DHIKR_DAYS = 30;
+export const DHIKR_DAYS = 45;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const toMin = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
 /** The reminders run from the first time to the second, inside one day (the rest of the day is quiet). The end must be at least 30 minutes after the start. */
@@ -128,7 +128,7 @@ export function buildItems(o: BuildInput): Item[] {
       ([[0, DAILY_AM, o.daily.morning, 0], [1, DAILY_PM, o.daily.night, 7]] as const).forEach(([k, hhmm, pool, shift]) => {
         if (!pool.length) return;
         const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), Number(hhmm.slice(0, 2)), Number(hhmm.slice(3)), 0, 0);
-        if (at.getTime() > now + 5000) items.push({ id: 1900000000 + ymdOf(day) * 10 + k, at: at.getTime(), sound: "", kind: "daily", ...dailyText(pool, dayNo + shift, k, l) });
+        if (at.getTime() > now + 5000) items.push({ id: 1900000000 + ymdOf(day) * 10 + k, at: at.getTime(), sound: "", kind: "daily", slot: k === 0 ? "am" : "pm", ...dailyText(pool, dayNo + shift, k, l) });
       });
     }
     if (p.kahf && day.getDay() === 5) {

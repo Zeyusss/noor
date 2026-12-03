@@ -25,7 +25,7 @@ export function NextPrayerHero() {
   const { L, lang } = useL();
   const s = usePrayerStore();
   const [, tick] = useState(0);
-  useEffect(() => { const id = setInterval(() => tick((n) => n + 1), 1000); return () => clearInterval(id); }, []);
+  useEffect(() => { const id = setInterval(() => { if (document.visibilityState === "visible") tick((n) => n + 1); }, 1000); return () => clearInterval(id); }, []);
   const today: Day | undefined = s.loc ? s.days[dayKey(s.loc, s.method, ddmmyyyy(0))] : undefined;
   const tomorrow: Day | undefined = s.loc ? s.days[dayKey(s.loc, s.method, ddmmyyyy(1))] : undefined;
   const need = s.loc ? `${s.loc.lat},${s.loc.lon},${s.method},${s.school},${s.adj},${ddmmyyyy(0)}` : "";

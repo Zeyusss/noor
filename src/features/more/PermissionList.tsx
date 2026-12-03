@@ -44,6 +44,13 @@ export function PermissionList() {
     [L("إبقاء الهاتف مستيقظًا لحظة التنبيه", "Stay awake at alert time"), L("ليكتمل صوت الأذان دون انقطاع.", "So the adhan plays through without cutting off.")],
     [L("العمل بعد إعادة التشغيل", "Run after restart"), L("لإعادة ضبط المنبّهات بعد إعادة تشغيل الهاتف.", "To set the alarms again after the phone restarts.")],
   ];
+  const ua = navigator.userAgent;
+  const oem: "xiaomi" | "oppo" | "samsung" | null = !isNative ? null : /xiaomi|redmi|poco|\bmiui\b|\bmi \d/i.test(ua) ? "xiaomi" : /oppo|realme|\bRMX\d|\bCPH\d/i.test(ua) ? "oppo" : /\bSM-[A-Z]\d|\bsamsung\b/i.test(ua) ? "samsung" : null;
+  const oemSteps: Record<string, [string, string]> = {
+    xiaomi: [L("شاومي / ريدمي / بوكو", "Xiaomi / Redmi / POCO"), L("اضغط مطوّلًا على أيقونة التطبيق ثم «معلومات التطبيق»: فعّل «التشغيل التلقائي» (Autostart)، واجعل «توفير البطارية» بلا قيود، وثبّت التطبيق في قائمة التطبيقات الأخيرة حتى لا يُغلق.", "Long-press the app icon, App info: turn on Autostart, set Battery saver to No restrictions, and lock the app in recents so it is not killed.")],
+    oppo: [L("أوبو / ريلمي", "Oppo / Realme"), L("الإعدادات > البطارية > إدارة بطارية التطبيقات > نور: اسمح بالنشاط في الخلفية وبالتشغيل التلقائي، وثبّت التطبيق في قائمة التطبيقات الأخيرة.", "Settings > Battery > App battery management > Noor: allow background activity and auto-launch, and lock the app in recents.")],
+    samsung: [L("سامسونج", "Samsung"), L("الإعدادات > التطبيقات > نور > البطارية > «بلا قيود»، ومن إعدادات البطارية أضِف نور إلى «التطبيقات التي لا تنام أبدًا».", "Settings > Apps > Noor > Battery > Unrestricted, and in the battery settings add Noor to Never sleeping apps.")],
+  };
   const badge = (ok: boolean | null, text: string) => text ? <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${ok === true ? "bg-green/10 text-green" : ok === false ? "bg-gold/25 text-[#7a4a10]" : "bg-beige text-muted"}`}>{text}</span> : null;
   return (
     <div className="space-y-2.5">
@@ -53,6 +60,13 @@ export function PermissionList() {
           <p className="mt-1 text-xs leading-relaxed text-muted">{it.why}</p>
           {it.ok !== true && it.act && <button type="button" onClick={it.act} className="mt-2 min-h-10 rounded-full bg-brown px-4 text-sm font-bold text-white">{it.btn}</button>}
         </div>))}
+      {oem && (
+        <div className="rounded-2xl border border-line bg-card p-3">
+          <p className="text-sm font-bold text-ink">{L("مهم لهاتفك", "Important for your phone")}: {oemSteps[oem][0]}</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted">{oemSteps[oem][1]}</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted">{L("أسماء القوائم تختلف حسب إصدار النظام؛ إن لم تجد الخطوة كما هي، فابحث عنها في الإعدادات باسم قريب.", "Menu names differ by system version; if a step is not exactly there, look for a similar name in Settings.")}</p>
+          <button type="button" onClick={() => openAppSettings()} className="mt-2 min-h-10 rounded-full bg-brown px-4 text-sm font-bold text-white">{L("فتح إعدادات التطبيق", "Open app settings")}</button>
+        </div>)}
       <div className="rounded-2xl border border-line bg-card p-3">
         <p className="text-sm font-bold text-ink">{L("تُمنح تلقائيًا عند التثبيت", "Granted automatically at install")}</p>
         <p className="mt-0.5 text-xs text-muted">{L("لا تسألك أندرويد عنها ولا تحتاج إلى زر.", "Android does not ask about these and no button is needed.")}</p>

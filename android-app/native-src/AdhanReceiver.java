@@ -20,7 +20,7 @@ public class AdhanReceiver extends BroadcastReceiver {
             try {
                 if (item != null) {
                     o = new JSONObject(item);
-                    if (!test) AdhanScheduler.prefs(c).edit().putLong("lastAt", o.getLong("at")).apply();
+                    if (!test) AdhanScheduler.prefs(c).edit().putLong("lastAt", o.getLong("at")).putInt("lastId", o.optInt("id", 0)).apply();
                 }
             } catch (Exception ignored) { }
             // Arm the next alert FIRST, so that nothing below (starting the sound, a crash, a refused service) can leave the list without its next alarm.
@@ -28,7 +28,7 @@ public class AdhanReceiver extends BroadcastReceiver {
             try {
                 if (o != null) {
                     String kind = o.optString("kind", "adhan");
-                    if ("dhikr".equals(kind) || "pre".equals(kind)) { if ("spoken".equals(o.optString("sound")) && (o.optInt("clip", 0) > 0 || o.optString("file").length() > 0)) AdhanService.startSpoken(c, item); else AdhanService.dhikrNotification(c, o); }
+                    if ("dhikr".equals(kind) || "pre".equals(kind)) { if ("spoken".equals(o.optString("sound")) && AdhanScheduler.canExact(c) && (o.optInt("clip", 0) > 0 || o.optString("file").length() > 0)) AdhanService.startSpoken(c, item); else AdhanService.dhikrNotification(c, o); }
                     else if ("ask".equals(kind)) AdhanService.askNotification(c, o);
                     else if ("remind".equals(kind) || "kahf".equals(kind) || "daily".equals(kind)) AdhanService.remindNotification(c, o);
                     else AdhanService.start(c, item, intent.getBooleanExtra("alarm", true));

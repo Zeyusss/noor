@@ -12,6 +12,7 @@ import { isEligibleVerse } from "./verseOfDay";
 import { hadj, hijriLabel } from "../more/lib/hijri";
 import { memorized, useMemorized } from "../quran/memorized";
 import AdhkarCard from "../adhkar/AdhkarCard";
+import { AlertHealthBanner } from "../prayer/NativeAlerts";
 import { DayNote, DuaCard, FavoritesCard, KhatmaCard, NextPrayerHero, ShareCorner, SurahOfDay, WeekCard, cardTranslation } from "./HomeBlocks";
 
 // One random ayah per day, chosen only among verses of 6+ words that are not surah-opening letters. The text always comes from the bundled data.
@@ -64,9 +65,9 @@ function AdhanBanner() {
   useEffect(() => {
     if (!isNative) return;
     let alive = true;
-    const check = () => adhanPlaying().then((v) => { if (alive) setOn(v); });
+    const check = () => { if (document.visibilityState === "visible") adhanPlaying().then((v) => { if (alive) setOn(v); }); };
     check();
-    const id = setInterval(check, 2000);
+    const id = setInterval(check, 5000);
     return () => { alive = false; clearInterval(id); };
   }, []);
   if (!on) return null;
@@ -101,6 +102,7 @@ export default function Home() {
         </span>
       </header>
 
+      <AlertHealthBanner />
       <NextPrayerHero />
       <AdhkarCard />
 

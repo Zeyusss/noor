@@ -4,7 +4,7 @@ import { isNative, setNativeBrightness } from "../../features/prayer/native";
 
 /** In-app screen brightness. `null` = follow the phone. On Android it sets this window's own brightness (no permission needed, the phone setting is untouched); on the web it dims with a dark layer. */
 export const brightness = makeStore<number | null>("qk.brightness", null);
-export const B_MIN = 0.05;
+export const B_MIN = 0.1;
 
 /** Mounted once: applies the saved level. */
 export function BrightnessApply() {

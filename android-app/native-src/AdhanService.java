@@ -34,7 +34,7 @@ import org.json.JSONObject;
  * With "alarm stream" on, the sound uses the alarm audio channel, which the ringer's silent and vibrate modes do not mute.
  */
 public class AdhanService extends Service {
-    static final String CH_PLAY = "noor_adhan_play_v2", CH_DONE = "noor_adhan_done_v2", CH_REMIND = "noor_remind_v1";
+    static final String CH_PLAY = "noor_adhan_play_v2", CH_DONE = "noor_adhan_done_v2", CH_REMIND = "noor_remind_v1", CH_DAILY_AM = "noor_daily_am_v1", CH_DAILY_PM = "noor_daily_pm_v1";
     static final int ID_PLAY = 7001;
     static AdhanService instance;
 
@@ -190,6 +190,13 @@ public class AdhanService extends Service {
         NotificationChannel rem = new NotificationChannel(CH_REMIND, "تذكيرات الصلاة والجمعة / Prayer and Friday reminders", NotificationManager.IMPORTANCE_DEFAULT);
         rem.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(rem);
+        // the morning and night messages: the morning one is a normal notification, the night one (00:00) is silent so it never wakes anyone
+        NotificationChannel dam = new NotificationChannel(CH_DAILY_AM, "رسالة الصباح / Morning message", NotificationManager.IMPORTANCE_DEFAULT);
+        dam.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(dam);
+        NotificationChannel dpm = new NotificationChannel(CH_DAILY_PM, "رسالة الليل (بدون صوت) / Night message (silent)", NotificationManager.IMPORTANCE_LOW);
+        dpm.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(dpm);
         // periodic dhikr reminders: the phone's notification sound, a short chime shipped with the app, or no sound
         NotificationChannel dp = new NotificationChannel(CH_DHIKR_PHONE, "ذكر دوري (صوت الهاتف) / Dhikr reminders (phone sound)", NotificationManager.IMPORTANCE_DEFAULT);
         dp.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
@@ -222,13 +229,14 @@ public class AdhanService extends Service {
     static void remindNotification(Context c, JSONObject it) {
         channels(c);
         NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
-        Notification n = new NotificationCompat.Builder(c, CH_REMIND)
+        boolean daily = "daily".equals(it.optString("kind")), night = daily && "pm".equals(it.optString("slot"));
+        Notification n = new NotificationCompat.Builder(c, daily ? (night ? CH_DAILY_PM : CH_DAILY_AM) : CH_REMIND)
             .setSmallIcon(R.drawable.ic_stat_noor)
             .setContentTitle(it.optString("title")).setContentText(it.optString("body"))
             .setStyle(new NotificationCompat.BigTextStyle().bigText(it.optString("body")))
             .setColor(0xFF4C3423).setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(open(c))
-            .setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true).setPriority(night ? NotificationCompat.PRIORITY_LOW : NotificationCompat.PRIORITY_DEFAULT)
             .setTimeoutAfter("remind".equals(it.optString("kind")) ? 2 * 60 * 60 * 1000L : 12 * 60 * 60 * 1000L).build();
         nm.notify(it.optInt("id", 2), n);
     }

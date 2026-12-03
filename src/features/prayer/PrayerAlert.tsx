@@ -46,7 +46,7 @@ export default function PrayerAlert() {
         }
       }
     };
-    check(); const id = setInterval(check, 5000); return () => clearInterval(id);
+    check(); const id = setInterval(() => { if (document.visibilityState === "visible") check(); }, 15000); return () => clearInterval(id);
   }, [on, L]);
   if (!msg) return null;
   return (

@@ -271,18 +271,20 @@ function DhikrSection() {
 export function AlertHealthBanner() {
   const { L } = useL();
   const p = normPrefs(nativePrefs.use());
+  const anyOn = p.on || p.daily || p.kahf || p.dhikr;
   const [probs, setProbs] = useState<Problem[]>([]);
   const [hideBattery, setHideBattery] = useState(() => Number(localStorage.getItem("qk.warn.battery") ?? 0) > Date.now());
   useEffect(() => {
-    if (!isNative || !p.on) { setProbs([]); return; }
+    if (!isNative || !anyOn) { setProbs([]); return; }
     const run = () => alertProblems().then(setProbs).catch(() => {});
     run();
     const v = () => document.visibilityState === "visible" && run();
     document.addEventListener("visibilitychange", v);
     return () => document.removeEventListener("visibilitychange", v);
-  }, [p.on]);
+  }, [anyOn]);
   const shown = probs.filter((x) => x !== "battery" || !hideBattery);
-  if (!isNative || !p.on || shown.length === 0) return null;
+  if (!isNative || !anyOn || shown.length === 0) return null;
+  const noNotif = shown.includes("notifications");
   const later = () => { localStorage.setItem("qk.warn.battery", String(Date.now() + 14 * 86400000)); setHideBattery(true); };
   const row = (key: Problem, text: string, label: string, act: () => void) => shown.includes(key) && (
     <div key={key} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-1.5">
@@ -295,8 +297,8 @@ export function AlertHealthBanner() {
   );
   return (
     <div role="alert" className="card mx-4 mt-3 border border-gold/60 bg-[#fff3d9] p-3">
-      <p className="text-sm font-bold text-brown">{L("قد لا يصدر الأذان في وقته", "The adhan may not ring on time")}</p>
-      {row("notifications", L("الإشعارات مغلقة للتطبيق.", "Notifications are off for the app."), L("فتح الإعدادات", "Open settings"), () => { openAppSettings(); })}
+      <p className="text-sm font-bold text-brown">{noNotif ? L("الإشعارات مقفولة: لن يظهر أي تنبيه", "Notifications are off: no alert will show") : L("قد لا يصدر الأذان في وقته", "The adhan may not ring on time")}</p>
+      {row("notifications", L("الإشعارات مغلقة للتطبيق، فلن يظهر الأذان ولا الأذكار ولا الرسائل حتى تسمح بها.", "Notifications are off for the app, so the adhan, dhikr and messages will not show until you allow them."), L("اسمح", "Allow"), () => { askNotifications().then((g) => { if (!g) openAppSettings(); }).catch(() => openAppSettings()); })}
       {row("exact", L("المنبّهات الدقيقة غير مسموحة، لذلك قد يؤخر أندرويد الأذان.", "Exact alarms are not allowed, so Android may delay the adhan."), L("سماح", "Allow"), () => { openExactSettings().catch(() => {}); })}
       {row("battery", L("بطارية التطبيق مقيّدة. اجعلها \"بدون قيود\" حتى لا يتأخر الأذان.", "Battery use is restricted. Set it to Unrestricted so the adhan is not delayed."), L("البطارية", "Battery"), () => { openBattery(); })}
     </div>

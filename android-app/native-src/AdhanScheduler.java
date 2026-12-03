@@ -39,12 +39,18 @@ public class AdhanScheduler {
             String s = prefs(c).getString("items", null);
             if (s == null) return;
             JSONArray a = new JSONArray(s);
-            long last = 0, now = System.currentTimeMillis();
+            long now = System.currentTimeMillis();
+            // the last alert of each kind: dhikr reminders are planned for fewer days than the prayers, so each kind has its own end
+            java.util.HashMap<String, Long> lastOf = new java.util.HashMap<>();
             for (int k = 0; k < a.length(); k++) {
                 JSONObject o = a.getJSONObject(k);
-                if (!"dhikr".equals(o.optString("kind"))) last = Math.max(last, o.getLong("at")); // dhikr reminders run for 30 days only and do not count
+                String kind = o.optString("kind", "adhan");
+                if ("kahf".equals(kind)) continue; // Fridays only: its last one can be up to 6 days earlier by design
+                Long prev = lastOf.get(kind);
+                long at = o.getLong("at");
+                if (prev == null || at > prev) lastOf.put(kind, at);
             }
-            if (last - now < WARN_MS) AdhanService.renewNotification(c);
+            for (long l : lastOf.values()) if (l - now < WARN_MS) { AdhanService.renewNotification(c); break; }
         } catch (Exception ignored) { }
     }
 
@@ -75,13 +81,16 @@ public class AdhanScheduler {
             String s = p.getString("items", null);
             if (s == null) return;
             long last = p.getLong("lastAt", 0), now = System.currentTimeMillis();
+            // alerts that share the same minute are told apart by their id, so none of them is skipped (an older save without lastId keeps the old behaviour)
+            int lastId = p.getInt("lastId", Integer.MAX_VALUE);
             JSONArray a = new JSONArray(s);
             JSONObject best = null;
             for (int k = 0; k < a.length(); k++) {
                 JSONObject o = a.getJSONObject(k); long at = o.getLong("at");
                 // a missed alert (phone was off) still rings if it is under 10 minutes late
-                if (at <= last || at < now - 10 * 60 * 1000) continue;
-                if (best == null || at < best.getLong("at")) best = o;
+                int id = o.optInt("id", 0);
+                if (at < last || (at == last && id <= lastId) || at < now - 10 * 60 * 1000) continue;
+                if (best == null || at < best.getLong("at") || (at == best.getLong("at") && id < best.optInt("id", 0))) best = o;
             }
             if (best == null) return;
             arm(c, REQ_NEXT, best, p.getBoolean("alarm", true));

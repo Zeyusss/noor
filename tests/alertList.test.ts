@@ -77,18 +77,18 @@ test("normPrefs fills defaults and rejects bad saved values", () => {
   assert.equal(p.sound, "muezzin1"); assert.equal(p.remind, 0); assert.equal(p.kahfTime, "09:00"); assert.equal(p.per.Fajr, true);
 });
 
-test("dhikr reminder: every N minutes from 08:00 to 22:00 for 30 days, own kind and ids, texts rotate, off by default", () => {
+test("dhikr reminder: every N minutes from 08:00 to 22:00 for 45 days, own kind and ids, texts rotate, off by default", () => {
   assert.equal(DEFAULTS.dhikr, true);
   assert.equal(buildItems(base({ dhikr: ["a", "b"] })).some((i) => i.kind === "dhikr"), false);
   const pool = ["a", "b", "c"];
   const items = buildItems(base({ prefs: { ...on, dhikr: true, dhikrEvery: 180, dhikrSound: "chime" }, dhikr: pool })).filter((i) => i.kind === "dhikr");
   // 08:00, 11:00, 14:00, 17:00, 20:00 each day; the first day starts at 00:00 Cairo so all 5 are ahead
-  assert.equal(items.length, 30 * 5);
+  assert.equal(items.length, 45 * 5);
   assert.deepEqual(items.slice(0, 5).map((i) => cairoClock(i.at)), ["08:00", "11:00", "14:00", "17:00", "20:00"]);
   assert.ok(items.every((i) => i.sound === "chime" && pool.includes(i.body)));
   assert.deepEqual(items.slice(0, 4).map((i) => i.body), ["a", "b", "c", "a"]);
   assert.equal(new Set(items.map((i) => i.id)).size, items.length);
-  assert.ok(items.at(-1)!.at - NOW < 31 * 86400000);
+  assert.ok(items.at(-1)!.at - NOW < 46 * 86400000);
 });
 
 test("dhikr reminder: slots that already passed today are dropped, and it works with the adhan switched off (no location)", () => {
@@ -184,6 +184,7 @@ test("daily messages: 08:00 and 00:00 each day, different texts on different day
   assert.equal(new Set(it.map((i) => i.id)).size, it.length);
   const am = it.filter((i) => new Date(i.at).getHours() === 8), pm = it.filter((i) => new Date(i.at).getHours() === 0);
   assert.ok(am.length >= 2 && pm.length >= 2);
+  assert.ok(am.every((i) => i.slot === "am") && pm.every((i) => i.slot === "pm"));
   assert.equal(new Set(am.map((i) => i.body)).size, am.length);
   const again = buildItems(base({ prefs: { ...on, daily: true }, days: 3, daily: pool })).filter((i) => i.kind === "daily");
   assert.deepEqual(again.map((i) => i.body), it.map((i) => i.body));
