@@ -180,3 +180,9 @@ button, a { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Adhkar: the next dhikr slides in; the finished one fades out first. */
+@keyframes dhikr-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes dhikr-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-10px); } }
+.dhikr-in { animation: dhikr-in .32s ease-out both; }
+.dhikr-out { animation: dhikr-out .22s ease-in both; }

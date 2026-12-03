@@ -66,6 +66,7 @@ export function AdhkarReader() {
   const [state, retry] = useAsync(() => loadHisn(), []);
   const [counts, setCounts] = useState<Record<number, number>>({});
   const [cur, setCur] = useState(0);
+  const [leaving, setLeaving] = useState(false); // the finished dhikr fades out before the next one slides in
   const timer = useRef<number>(0);
   useEffect(() => () => clearTimeout(timer.current), []);
   return (
@@ -88,16 +89,20 @@ export function AdhkarReader() {
               timer.current = window.setTimeout(() => {
                 const order = [...Array(total).keys()];
                 const nxt = order.slice(i + 1).find((j) => (counts[j] ?? 0) < c.items[j].n);
-                if (nxt !== undefined) { setCur(nxt); window.scrollTo({ top: 0, behavior: "smooth" }); }
-              }, 350);
+                if (nxt === undefined) return;
+                setLeaving(true);
+                timer.current = window.setTimeout(() => { setCur(nxt); setLeaving(false); window.scrollTo({ top: 0, behavior: "smooth" }); }, 220);
+              }, 250);
             }
           };
+          // a tap anywhere on the page counts once (buttons and links keep their own job)
+          const pageTap = (e: React.MouseEvent) => { if ((e.target as HTMLElement).closest("a,button,input,select,summary,textarea")) return; tap(); };
           return (
-            <>
+            <div onClick={pageTap} className="min-h-[calc(100dvh-9rem)] select-none">
               <h2 className="mx-4 text-center text-lg font-bold text-brown">{c.title}</h2>
               <p className="mt-1 text-center text-xs text-muted" aria-live="polite">{L(`الذكر ${nf(i + 1)} من ${nf(total)}`, `Dhikr ${i + 1} of ${total}`)}</p>
               <div className="mx-4 mt-3 h-1.5 overflow-hidden rounded-full bg-beige" aria-hidden><div className="h-full bg-gold" style={{ width: `${(c.items.filter((_, j) => left(j) === 0).length / total) * 100}%` }} /></div>
-              <div className={`card mx-4 mt-4 p-4 ${rest === 0 ? "opacity-70" : ""}`}>
+              <div key={i} className={`card mx-4 mt-4 p-4 ${leaving ? "dhikr-out" : "dhikr-in"} ${rest === 0 && !leaving ? "opacity-70" : ""}`}>
                 <span lang="ar" dir="rtl" className="quran-text block text-[22px] leading-[2.1] text-ink">{it.t}</span>
                 <p className="mt-2 text-center text-xs text-muted">{it.st ? L(`التكرار: ${it.st.map((x) => nf(x.n)).join(" ثم ")}`, `Repeat: ${it.st.map((x) => x.n).join(", then ")}`) : it.n > 1 ? L(`التكرار: ${nf(it.n)} مرة`, `Repeat: ${it.n} times`) : L("مرة واحدة", "Once")}</p>
               </div>
@@ -120,7 +125,7 @@ export function AdhkarReader() {
               )}
               {isSlug(id) && <p className="mx-6 mt-4 text-center text-xs text-muted">{L("الصباح والمساء قائمة واحدة في الكتاب. هنا حذفنا فقط ما نصّه خاص بالوقت الآخر. بعض الأذكار صيغتها صباحية كما في الكتاب، وفي بعضها صيغة المساء مكتوبة داخل النص.", "Morning and evening are one list in the book. Here we only left out what is worded for the other time. Some adhkar are worded for the morning as in the book, and some carry the evening wording inside the text.")}</p>}
               <p className="mx-6 mt-4 text-center text-xs text-muted">{L(SOURCE_AR, SOURCE_EN)}</p>
-            </>
+            </div>
           );
         }}
       </AsyncView>
