@@ -34,6 +34,7 @@ const Duas = lazy(() => import("./features/more/Duas").then((m) => ({ default: m
 const Khatma = lazy(() => import("./features/more/Khatma").then((m) => ({ default: m.Khatma })));
 const MoreSettings = lazy(() => import("./features/more/MoreSettings").then((m) => ({ default: m.MoreSettings })));
 const Names = lazy(() => import("./features/more/Names").then((m) => ({ default: m.Names })));
+const Permissions = lazy(() => import("./features/more/Permissions").then((m) => ({ default: m.Permissions })));
 const Qada = lazy(() => import("./features/more/Qada").then((m) => ({ default: m.Qada })));
 const Zakat = lazy(() => import("./features/more/Zakat").then((m) => ({ default: m.Zakat })));
 
@@ -100,6 +101,7 @@ export default function App() {
           <Route path="more/calendar" element={<Calendar />} />
           <Route path="more/zakat" element={<Zakat />} />
           <Route path="more/settings" element={<MoreSettings />} />
+          <Route path="more/permissions" element={<Permissions />} />
           <Route path="help" element={<Help />} />
           <Route path="privacy" element={<Privacy />} />
           <Route path="sources" element={<Sources />} />

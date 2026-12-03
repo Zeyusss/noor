@@ -6,13 +6,14 @@ import Emblem from "../../shared/components/Emblem";
 import CityPicker from "../prayer/CityPicker";
 import { cityLabel } from "../prayer/cities";
 import { METHODS, prayerStore, usePrayerStore } from "../prayer/prayer";
-import { askNotifications, batteryUnrestricted, isNative, nativePrefs, normPrefs, openBattery, openExactSettings, permissionState, stopAdhan, testAlert } from "../prayer/native";
+import { askNotifications, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, testAlert } from "../prayer/native";
 import { onboard } from "./onboarding";
 import { themeMode, setTheme, textScale, setTextScale, type ThemeMode } from "../../shared/lib/theme";
 import { tajweedOn } from "../quran/tajweed";
 import { ReciterPicker } from "../quran/EditionPickers";
 import { useSettings } from "../settings/settings";
 import { Switch } from "../more/settingsUi";
+import { PermissionList } from "../more/PermissionList";
 import { btn, field } from "../more/ui";
 
 const VOICES: [string, string, string][] = [["muezzin1", "مؤذن ١", "Muezzin 1"], ["muezzin2", "مؤذن ٢", "Muezzin 2"], ["muezzin3", "مؤذن ٣", "Muezzin 3"], ["haram", "الحرم المكي", "Makkah (Haram)"]];
@@ -61,8 +62,7 @@ function Flow() {
 
   // permission state, refreshed when the user comes back from Android settings
   const [perm, setPerm] = useState<{ notifications: string; exact: boolean } | null>(null);
-  const [battery, setBattery] = useState(false);
-  const refresh = () => { if (!isNative) return; permissionState().then(setPerm).catch(() => {}); batteryUnrestricted().then(setBattery); };
+  const refresh = () => { if (!isNative) return; permissionState().then(setPerm).catch(() => {}); };
   useEffect(() => { refresh(); const v = () => document.visibilityState === "visible" && refresh(); document.addEventListener("visibilitychange", v); return () => document.removeEventListener("visibilitychange", v); }, []);
 
   const [changeCity, setChangeCity] = useState(false);
@@ -74,12 +74,6 @@ function Flow() {
 
   const sel = (on: boolean) => `flex items-center gap-3 rounded-2xl border p-3 ${on ? "border-brown bg-brown/5" : "border-line bg-card"}`;
   const radio = (on: boolean) => <span className={`grid size-5 shrink-0 place-items-center rounded-full border ${on ? "border-brown" : "border-gold/60"}`}>{on && <span className="size-2.5 rounded-full bg-brown" />}</span>;
-  const permRow = (title: string, why: string, ok: boolean, label: string, onClick: () => void) => (
-    <div className="flex items-center gap-3 rounded-2xl border border-line bg-card p-3">
-      <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-ink">{title}</span><span className="block text-xs leading-relaxed text-muted">{why}</span></span>
-      {ok ? <span className="shrink-0 rounded-full bg-green/10 px-3 py-1.5 text-xs font-bold text-green">{L("تم ✓", "Done ✓")}</span> : <button type="button" onClick={onClick} className="min-h-10 shrink-0 rounded-full bg-brown px-4 text-sm font-bold text-white">{label}</button>}
-    </div>
-  );
   const note = (t: string) => <p className="mt-3 rounded-xl border border-dashed border-gold/60 bg-beige/50 px-3 py-2 text-xs leading-relaxed text-brown"><b>{L("لو تخطيت: ", "If you skip: ")}</b>{t}</p>;
 
   let title = "", body: ReactNode = null, ifSkip = "", cta = L("التالي", "Next");
@@ -148,14 +142,11 @@ function Flow() {
       </>)}</div>);
     ifSkip = L("الأذان مفعّل للصلوات الخمس بصوت مؤذن ١ مع أذان فجر خاص، ويعمل حتى في وضع الصامت.", "the adhan stays on for all five prayers with Muezzin 1 and a special Fajr, and plays even on silent.");
   } else if (id === "perms") {
-    title = L("ليصلك الأذان", "So the adhan reaches you");
+    title = L("الأذونات", "Permissions");
     body = (<div className="space-y-2.5">
-      {permRow(L("الإشعارات", "Notifications"), L("ليظهر إشعار الأذان في وقته", "So the adhan notification can appear on time"), perm?.notifications === "granted", L("سماح", "Allow"), () => { askNotifications().then(refresh); })}
-      {permRow(L("المنبّهات الدقيقة", "Exact alarms"), L("ليُرفع الأذان في الدقيقة المحددة دون تأخير", "So the adhan rings on the exact minute"), !!perm?.exact, L("سماح", "Allow"), () => { openExactSettings().catch(() => {}); })}
-      {permRow(L("البطارية بدون قيود", "Unrestricted battery"), L("حتى لا يؤخر الهاتف الأذان (شاومي وأوبو وسامسونج)", "So the phone does not delay the adhan (Xiaomi, Oppo, Samsung)"), battery, L("فتح", "Open"), () => { openBattery(); })}
-      {permRow(L("الموقع", "Location"), L("لنحسب مواقيت مدينتك، ولا يغادر هاتفك", "To work out your city's times; it never leaves your phone"), !!ps.loc, L("اختر مدينة", "Pick a city"), () => go(STEPS.indexOf("place")))}
-      <p className="text-xs text-muted">{L("إذا رفضت أي إذن يعمل التطبيق بشكل طبيعي.", "If you refuse any permission the app carries on as normal.")}</p></div>);
-    ifSkip = L("لا يُفرض أي إذن عليك. دون الإشعارات والمنبّهات لن يُرفع الأذان.", "no permission is forced. Without notifications and exact alarms the adhan will not ring.");
+      <p className="text-xs leading-relaxed text-muted">{L("هذه كل الأذونات التي يستخدمها نور ولماذا. اسمح بما تريد وتخطَّ الباقي، ويمكنك تغييرها لاحقًا من المزيد ‹ الأذونات.", "These are all the permissions Noor uses, and why. Allow what you want and skip the rest; change them later in More › Permissions.")}</p>
+      <PermissionList /></div>);
+    ifSkip = L("لا يُفرض أي إذن عليك. دون الإشعارات والمنبّهات الدقيقة قد لا يظهر الأذان في وقته.", "no permission is forced. Without notifications and exact alarms the adhan may not appear on time.");
   } else {
     type Row = { k: string; ic: string; label: string; value: string; ok: boolean; fix?: string; act?: () => void };
     const rows: Row[] = [

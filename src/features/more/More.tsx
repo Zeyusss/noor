@@ -27,6 +27,7 @@ export default function More() {
     [L("الإعدادات والمساعدة", "Settings and help"), [
       ["/downloads", L("التحميلات", "Downloads"), L("القراءة والاستماع بدون إنترنت", "Read and listen offline"), "⇩"],
       ["/more/settings", L("الإعدادات", "Settings"), L("المدينة وطريقة الحساب والقارئ", "Location, calculation method and reciter"), "⚙"],
+      ["/more/permissions", L("الأذونات", "Permissions"), L("ما يستخدمه التطبيق ولماذا", "What the app uses and why"), "إذن"],
       ["/help", L("المساعدة والدعم", "Help and support"), L("تواصل معنا", "Contact us"), "؟"],
       ["/sources", L("المصادر والتراخيص", "Sources and licences"), L("من أين جاء القرآن والبيانات", "Where the Quran and data come from"), "مصادر"],
       ["/privacy", L("سياسة الخصوصية", "Privacy policy"), L("ما الذي يُحفظ وما الذي يُرسل", "What is stored and what is sent"), "أمان"],
