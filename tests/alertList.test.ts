@@ -125,3 +125,9 @@ test("dhikr window: user chosen start and end, bad windows fall back, both salaw
   const bare = pool.map((x) => x.replace(/[\u064B-\u065F\u0670]/g, ""));
   assert.ok(bare.some((x) => x.includes("على نبينا محمد")) && bare.some((x) => x.includes("وبارك على سيدنا محمد")));
 });
+
+test("adhan alerts carry the prayer name (used by the Prayed button); other alerts do not", () => {
+  const items = buildItems(base({ prefs: { ...on, remind: 10, kahf: true, dhikr: true }, days: 7, dhikr: ["x"] }));
+  assert.deepEqual(items.filter((i) => i.kind === "adhan").slice(0, 5).map((i) => i.p), ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]);
+  assert.ok(items.filter((i) => i.kind !== "adhan").every((i) => i.p === undefined));
+});

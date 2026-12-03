@@ -23,6 +23,10 @@ import android.os.Vibrator;
 
 import androidx.core.app.NotificationCompat;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
 import org.json.JSONObject;
 
 /**
@@ -53,6 +57,81 @@ public class AdhanService extends Service {
 
     static void stopNow(Context c) {
         if (instance != null) instance.finish(false);
+    }
+
+    // ---- "Prayed / Later" quick actions: the prayer log lives in the web part, so a tap here is saved in a small pending list
+    // (SharedPreferences) and the app copies it into the log the next time it opens. Nothing here needs the app to be open.
+    static final String ACT = "io.github.zeyusss.nur.PRAYER_ACTION", NUDGE = "io.github.zeyusss.nur.NUDGE";
+    static final int ID_NUDGE = 7004, NUDGE_REQ = 4103, NUDGE_MIN = 10;
+    static final String[] FIVE = {"Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"};
+    static final String[] FIVE_AR = {"الفجر", "الظهر", "العصر", "المغرب", "العشاء"};
+
+    static int prayerIndex(String p) { for (int i = 0; i < FIVE.length; i++) if (FIVE[i].equals(p)) return i; return -1; }
+
+    /** The local day (yyyy-MM-dd) of the alert, the same key the web part uses for its log. */
+    static String dayKey(long at) { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(at)); }
+
+    static PendingIntent action(Context c, String what, String p, String k, int nid) {
+        Intent i = new Intent(c, AdhanReceiver.class).setAction(ACT).putExtra("do", what).putExtra("p", p).putExtra("k", k).putExtra("nid", nid);
+        // one request code per prayer and action, so an older notification keeps its own prayer
+        return PendingIntent.getBroadcast(c, 6000 + prayerIndex(p) * 10 + ("PRAYED".equals(what) ? 1 : 2), i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static NotificationCompat.Builder withActions(Context c, NotificationCompat.Builder b, JSONObject it, boolean later) {
+        String p = it.optString("p");
+        if (prayerIndex(p) < 0) return b;
+        String k = dayKey(it.optLong("at", System.currentTimeMillis()));
+        int nid = it.optInt("id", 1);
+        b.addAction(0, "صليت ✓ · Prayed", action(c, "PRAYED", p, k, nid));
+        if (later) b.addAction(0, "لسه · Later", action(c, "LATER", p, k, nid));
+        return b;
+    }
+
+    /** Handles a tap on "Prayed" or "Later": stop the adhan, clear its notifications, then save the mark or plan a nudge. */
+    static void handleAction(Context c, Intent in) {
+        String what = in.getStringExtra("do"), p = in.getStringExtra("p"), k = in.getStringExtra("k");
+        int nid = in.getIntExtra("nid", 1);
+        NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
+        stopNow(c);
+        nm.cancel(nid); nm.cancel(ID_NUDGE);
+        android.app.AlarmManager am = (android.app.AlarmManager) c.getSystemService(ALARM_SERVICE);
+        am.cancel(nudgePending(c, null, null));
+        if (prayerIndex(p) < 0 || k == null) return;
+        if ("PRAYED".equals(what)) {
+            synchronized (AdhanService.class) {
+                try {
+                    android.content.SharedPreferences sp = AdhanScheduler.prefs(c);
+                    org.json.JSONArray a = new org.json.JSONArray(sp.getString("prayed", "[]"));
+                    a.put(new JSONObject().put("k", k).put("p", p));
+                    sp.edit().putString("prayed", a.toString()).apply();
+                } catch (Exception ignored) { }
+            }
+        } else if ("LATER".equals(what)) {
+            am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + NUDGE_MIN * 60 * 1000L, nudgePending(c, p, k));
+        }
+    }
+
+    static PendingIntent nudgePending(Context c, String p, String k) {
+        Intent i = new Intent(c, AdhanReceiver.class).setAction(NUDGE);
+        if (p != null) i.putExtra("p", p).putExtra("k", k);
+        return PendingIntent.getBroadcast(c, NUDGE_REQ, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** Quiet question 10 minutes after "Later": did you pray? Same two buttons. */
+    static void nudgeNotification(Context c, String p, String k) {
+        int pi = prayerIndex(p);
+        if (pi < 0 || k == null) return;
+        channels(c);
+        NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
+        Notification n = new NotificationCompat.Builder(c, CH_REMIND)
+            .setSmallIcon(R.drawable.ic_stat_noor)
+            .setContentTitle("هل صلّيت " + FIVE_AR[pi] + "؟").setContentText("اضغط «صليت» لتسجيلها في نور.")
+            .setColor(0xFF4C3423).setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(open(c)).setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT).setTimeoutAfter(3 * 60 * 60 * 1000L)
+            .addAction(0, "صليت ✓ · Prayed", action(c, "PRAYED", p, k, ID_NUDGE))
+            .addAction(0, "لسه · Later", action(c, "LATER", p, k, ID_NUDGE)).build();
+        nm.notify(ID_NUDGE, n);
     }
 
     /** True while the adhan sound is on (used by the Home banner). */
@@ -157,8 +236,8 @@ public class AdhanService extends Service {
     static void fallbackNotification(Context c, JSONObject it) {
         channels(c);
         NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
-        Notification n = base(c, it, CH_DONE).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE).build();
+        Notification n = withActions(c, base(c, it, CH_DONE).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE), it, true).build();
         nm.notify(it.optInt("id", 1), n);
     }
 
@@ -175,8 +254,9 @@ public class AdhanService extends Service {
         releaseAudio();
         channels(this);
         PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, AdhanService.class).setAction("STOP"), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification n = base(this, item, CH_PLAY).setOngoing(true).setPriority(NotificationCompat.PRIORITY_HIGH)
-            .addAction(0, getString(R.string.adhan_stop), stop).build();
+        NotificationCompat.Builder nb = base(this, item, CH_PLAY).setOngoing(true).setPriority(NotificationCompat.PRIORITY_HIGH)
+            .addAction(0, getString(R.string.adhan_stop), stop);
+        Notification n = withActions(this, nb, item, false).build();
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(ID_PLAY, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
             else startForeground(ID_PLAY, n);
@@ -244,7 +324,7 @@ public class AdhanService extends Service {
         if (leaveNote && item != null && !finishedNotified) {
             finishedNotified = true;
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            nm.notify(item.optInt("id", 1), base(this, item, CH_DONE).setAutoCancel(true).setTimeoutAfter(6 * 60 * 60 * 1000L).build());
+            nm.notify(item.optInt("id", 1), withActions(this, base(this, item, CH_DONE).setAutoCancel(true).setTimeoutAfter(6 * 60 * 60 * 1000L), item, true).build());
         }
         instance = null;
         stopSelf();

@@ -11,6 +11,8 @@ public class AdhanReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent intent) {
         String a = intent.getAction();
+        if (AdhanService.ACT.equals(a)) { AdhanService.handleAction(c, intent); return; }
+        if (AdhanService.NUDGE.equals(a)) { AdhanService.nudgeNotification(c, intent.getStringExtra("p"), intent.getStringExtra("k")); return; }
         if ("io.github.zeyusss.nur.ADHAN".equals(a)) {
             String item = intent.getStringExtra("item");
             boolean test = intent.getBooleanExtra("test", false);

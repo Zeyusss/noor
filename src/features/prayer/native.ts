@@ -4,6 +4,7 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { makeStore } from "../../shared/lib/store";
 import { prayerStore } from "./prayer";
+import { markPrayed, type Five } from "./log";
 import dhikrPool from "../../data/dhikrPool.json";
 import { DAYS, buildItems, normPrefs, isAdhanVoice, text, LEADS, DHIKR_EVERY, windowOk, DEFAULTS, type AlertSound, type Item, type NativePrefs } from "./alertList";
 export { LEADS, DHIKR_EVERY, normPrefs, isAdhanVoice, windowOk };
@@ -16,6 +17,7 @@ interface NoorAdhanPlugin {
   test(o: { item: Item; alarmStream: boolean }): Promise<void>;
   stop(): Promise<void>;
   isPlaying(): Promise<{ playing: boolean }>;
+  takePrayed(): Promise<{ items: { k: string; p: string }[] }>;
   wipe(): Promise<void>;
   batteryState(): Promise<{ unrestricted: boolean }>;
   openBattery(): Promise<void>;
@@ -76,6 +78,11 @@ export async function testAlert() {
 export async function testDhikr() {
   const p = normPrefs(nativePrefs.get()), l = lang() === "ar" ? 0 : 1, at = new Date(Date.now() + 6000);
   await Native.test({ item: { id: 2, at: at.getTime(), sound: p.dhikrSound, kind: "dhikr", title: l ? "Dhikr reminder" : "تذكير بالذكر", body: dhikrPool[0] }, alarmStream: false });
+}
+/** Copies the "Prayed" taps made in adhan notifications (kept on the phone while the app was closed) into the prayer log. */
+export async function applyPrayedFromNotifications() {
+  if (!isNative) return;
+  try { for (const x of (await Native.takePrayed()).items) markPrayed(x.k, x.p as Five); } catch { /* nothing pending */ }
 }
 export const stopAdhan = () => Native.stop().catch(() => {});
 export const adhanPlaying = () => Native.isPlaying().then((r) => r.playing).catch(() => false);

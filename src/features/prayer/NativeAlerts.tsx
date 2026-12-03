@@ -5,7 +5,7 @@ import { btn } from "../more/ui";
 import { Collapsible, Row, Section, Switch } from "../more/settingsUi";
 import { FIVE } from "./log";
 import { usePrayerStore } from "./prayer";
-import { DHIKR_EVERY, LEADS, windowOk, alertProblems, openBattery, openAppSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
+import { applyPrayedFromNotifications, DHIKR_EVERY, LEADS, windowOk, alertProblems, openBattery, openAppSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
 
 /** Keeps the phone's scheduled alerts in step with the saved place, method and choices. Renders nothing. */
 export function NativeAlertSync() {
@@ -14,7 +14,7 @@ export function NativeAlertSync() {
   const timer = useRef<number>(0);
   useEffect(() => {
     if (!isNative) return;
-    const run = () => { clearTimeout(timer.current); timer.current = window.setTimeout(() => { syncAlerts().catch(() => {}); }, 1500); };
+    const run = () => { applyPrayedFromNotifications(); clearTimeout(timer.current); timer.current = window.setTimeout(() => { syncAlerts().catch(() => {}); }, 1500); };
     run();
     const vis = () => { if (document.visibilityState === "visible") run(); };
     document.addEventListener("visibilitychange", vis);

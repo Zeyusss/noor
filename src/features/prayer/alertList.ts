@@ -4,7 +4,7 @@ import type { Five } from "./log";
 import { FIVE } from "./log";
 import { prayerInstants, type Loc, type Tune } from "./prayer";
 
-export interface Item { id: number; at: number; sound: string; title: string; body: string; kind?: "adhan" | "remind" | "kahf" | "dhikr" }
+export interface Item { id: number; at: number; sound: string; title: string; body: string; kind?: "adhan" | "remind" | "kahf" | "dhikr"; p?: Five }
 export type AlertSound = "muezzin1" | "muezzin2" | "muezzin3" | "haram" | "muezzin1-loud" | "muezzin3-loud" | "haram-loud" | "chime" | "system";
 export const LEADS = [0, 5, 10, 15, 30] as const;
 /** Periodic dhikr reminder: minutes between reminders, the sound, and the daily window (08:00 to 22:00 on the phone's clock). */
@@ -83,7 +83,7 @@ export function buildItems(o: BuildInput): Item[] {
       for (let i = 0; i < FIVE.length; i++) {
         const name = FIVE[i], at = inst[name];
         if (!p.per[name]) continue;
-        if (at.getTime() > now + 5000) items.push({ id: idFor(day, i), at: at.getTime(), sound: soundFor(p, name), kind: "adhan", ...text(name, o.city, at, l) });
+        if (at.getTime() > now + 5000) items.push({ id: idFor(day, i), at: at.getTime(), sound: soundFor(p, name), kind: "adhan", p: name, ...text(name, o.city, at, l) });
         const r = at.getTime() - p.remind * 60000;
         if (p.remind > 0 && r > now + 5000) items.push({ id: idFor(day, i + 5), at: r, sound: "", kind: "remind", ...remindText(name, o.city, at, p.remind, l) });
       }

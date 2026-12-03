@@ -40,6 +40,7 @@ public class NoorAdhanPlugin extends Plugin {
         try {
             AdhanService.stopNow(getContext());
             AdhanScheduler.clear(getContext());
+            ((android.app.AlarmManager) getContext().getSystemService(android.content.Context.ALARM_SERVICE)).cancel(AdhanService.nudgePending(getContext(), null, null));
             AdhanScheduler.prefs(getContext()).edit().clear().apply();
             ((android.app.NotificationManager) getContext().getSystemService(android.content.Context.NOTIFICATION_SERVICE)).cancelAll();
             call.resolve();
@@ -60,6 +61,20 @@ public class NoorAdhanPlugin extends Plugin {
     public void stop(PluginCall call) {
         AdhanService.stopNow(getContext());
         call.resolve();
+    }
+
+    /** The "Prayed" marks tapped in notifications since the app was last open: returned once, then cleared. */
+    @PluginMethod
+    public void takePrayed(PluginCall call) {
+        JSObject r = new JSObject();
+        synchronized (AdhanService.class) {
+            try {
+                android.content.SharedPreferences sp = AdhanScheduler.prefs(getContext());
+                r.put("items", new com.getcapacitor.JSArray(sp.getString("prayed", "[]")));
+                sp.edit().remove("prayed").apply();
+            } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); return; }
+        }
+        call.resolve(r);
     }
 
     @PluginMethod
