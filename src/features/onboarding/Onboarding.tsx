@@ -16,7 +16,7 @@ import { Switch } from "../more/settingsUi";
 import { PermissionList } from "../more/PermissionList";
 import { btn, field } from "../more/ui";
 
-const VOICES: [string, string, string][] = [["muezzin1", "مؤذن ١", "Muezzin 1"], ["muezzin2", "مؤذن ٢", "Muezzin 2"], ["muezzin3", "مؤذن ٣", "Muezzin 3"], ["haram", "الحرم المكي", "Makkah (Haram)"]];
+const VOICES: [string, string, string][] = [["haram-loud", "الحرم المكي (صوت أعلى)", "Makkah (louder)"], ["muezzin1", "مؤذن ١", "Muezzin 1"], ["muezzin2", "مؤذن ٢", "Muezzin 2"], ["muezzin3", "مؤذن ٣", "Muezzin 3"], ["haram", "الحرم المكي", "Makkah (Haram)"]];
 const Tag = ({ children }: { children: ReactNode }) => <em className="ms-2 rounded-full bg-beige px-2 py-0.5 text-[11px] font-bold not-italic text-brown">{children}</em>;
 const STEPS = isNative ? ["welcome", "language", "look", "features", "place", "adhan", "perms", "done"] : ["welcome", "language", "look", "features", "place", "done"];
 
@@ -127,7 +127,7 @@ function Flow() {
       {p.on && (<>
         <div className="space-y-2" role="radiogroup">{VOICES.map(([f, ar, en]) => (
           <div key={f} className={sel(p.sound === f)}>
-            <button type="button" role="radio" aria-checked={p.sound === f} onClick={() => setP({ sound: f as typeof p.sound })} className="flex min-h-10 flex-1 items-center gap-3 text-start">{radio(p.sound === f)}<span className="text-sm font-bold text-ink">{L(ar, en)}{f === "muezzin1" && <Tag>{L("افتراضي", "Default")}</Tag>}</span></button>
+            <button type="button" role="radio" aria-checked={p.sound === f} onClick={() => setP({ sound: f as typeof p.sound })} className="flex min-h-10 flex-1 items-center gap-3 text-start">{radio(p.sound === f)}<span className="text-sm font-bold text-ink">{L(ar, en)}{f === "haram-loud" && <Tag>{L("افتراضي", "Default")}</Tag>}</span></button>
             <button type="button" onClick={() => preview(f)} aria-label={(playing === f ? L("إيقاف ", "Stop ") : L("استماع ", "Listen ")) + L(ar, en)} className="grid size-10 shrink-0 place-items-center rounded-full border border-gold/50 text-brown">{playing === f ? "■" : "▶"}</button>
           </div>))}</div>
         <div className="overflow-hidden rounded-2xl border border-line bg-card">

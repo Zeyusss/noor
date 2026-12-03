@@ -39,11 +39,11 @@ test("old plain pre-prayer reminder is gone: a saved remind value schedules noth
 
 test("sound: Fajr gets the special Fajr adhan only with an adhan voice, the others use the chosen sound", () => {
   const a = buildItems(base({ days: 1 }));
-  assert.equal(a[0].sound, "fajr"); assert.ok(a.slice(1).every((i) => i.sound === "muezzin1"));
+  assert.equal(a[0].sound, "fajr-loud"); assert.ok(a.slice(1).every((i) => i.sound === "haram-loud"));
   const b = buildItems(base({ prefs: { ...on, sound: "chime" }, days: 1 }));
   assert.ok(b.every((i) => i.sound === "chime"));
   const c = buildItems(base({ prefs: { ...on, fajr: false }, days: 1 }));
-  assert.equal(c[0].sound, "muezzin1");
+  assert.equal(c[0].sound, "haram-loud");
 });
 
 test("Al-Kahf reminder: only on Fridays, at the chosen time, also when adhan alerts are off", () => {
@@ -73,7 +73,7 @@ test("across the DST change of 24 April 2026 the alert clock times follow Cairo'
 });
 
 test("normPrefs fills defaults and rejects bad saved values", () => {
-  const p = normPrefs({ on: true, sound: "adhan2", remind: 7, kahfTime: "25:99" });
+  const p = normPrefs({ on: true, sound: "adhan2", remind: 7, kahfTime: "25:99", v: 3 });
   assert.equal(p.sound, "muezzin1"); assert.equal(p.remind, 0); assert.equal(p.kahfTime, "09:00"); assert.equal(p.per.Fajr, true);
 });
 
@@ -162,4 +162,14 @@ test("spoken heads-up: one 'pre' item 10 minutes before each adhan, with its own
   pre.forEach((a) => { const ad = adhan.find((x) => x.p === a.p)!; assert.equal(a.at, ad.at - 10 * 60000); assert.equal(a.file, `pre/${(a.p as string).toLowerCase()}.ogg`); assert.equal(a.sound, "spoken"); });
   assert.equal(new Set(it.map((i) => i.id)).size, it.length);
   assert.equal(buildItems(base({ prefs: { ...on, pre: false }, days: 1 })).filter((i) => i.kind === "pre").length, 0);
+});
+
+test("defaults: Makkah loud adhan and spoken dhikr, also for saved choices from before (no version), a choice made later is kept", () => {
+  assert.equal(DEFAULTS.sound, "haram-loud"); assert.equal(DEFAULTS.dhikrSound, "spoken");
+  const old = normPrefs({ on: true, sound: "muezzin1", dhikrSound: "none" });
+  assert.equal(old.sound, "haram-loud"); assert.equal(old.dhikrSound, "spoken");
+  assert.equal(normPrefs({ sound: "muezzin1" }).sound, "haram-loud"); assert.equal(normPrefs({}).dhikrSound, "spoken");
+  const mine = normPrefs({ v: 3, sound: "muezzin1", dhikrSound: "none" });
+  assert.equal(mine.sound, "muezzin1"); assert.equal(mine.dhikrSound, "none");
+  assert.equal(normPrefs({ v: 3, dhikrSound: "phone" }).dhikrSound, "phone");
 });

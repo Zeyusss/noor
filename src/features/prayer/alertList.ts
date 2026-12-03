@@ -17,18 +17,20 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const toMin = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
 /** The reminders run from the first time to the second, inside one day (the rest of the day is quiet). The end must be at least 30 minutes after the start. */
 export const windowOk = (from: string, to: string) => TIME.test(from) && TIME.test(to) && toMin(to) - toMin(from) >= 30;
-export interface NativePrefs { on: boolean; per: Record<Five, boolean>; sound: AlertSound; fajr: boolean; alarm: boolean; remind: number; kahf: boolean; kahfTime: string; dhikr: boolean; dhikrEvery: number; dhikrSound: DhikrSound; dhikrFrom: string; dhikrTo: string; fullscreen: boolean; ask: boolean; pre: boolean }
-export const DEFAULTS: NativePrefs = { on: false, per: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }, sound: "muezzin1", fajr: true, alarm: true, remind: 0, kahf: false, kahfTime: "09:00", dhikr: false, dhikrEvery: 60, dhikrSound: "spoken", dhikrFrom: "08:00", dhikrTo: "22:00", fullscreen: false, ask: true, pre: true };
+export interface NativePrefs { on: boolean; per: Record<Five, boolean>; sound: AlertSound; fajr: boolean; alarm: boolean; remind: number; kahf: boolean; kahfTime: string; dhikr: boolean; dhikrEvery: number; dhikrSound: DhikrSound; dhikrFrom: string; dhikrTo: string; fullscreen: boolean; ask: boolean; pre: boolean; v: number }
+/** Saved choices older than this version (no `v`) get the spoken dhikr and the Makkah loud adhan once, as the new defaults. A choice made afterwards is kept. */
+export const PREFS_V = 3;
+export const DEFAULTS: NativePrefs = { on: false, per: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }, sound: "haram-loud", fajr: true, alarm: true, remind: 0, kahf: false, kahfTime: "09:00", dhikr: false, dhikrEvery: 60, dhikrSound: "spoken", dhikrFrom: "08:00", dhikrTo: "22:00", fullscreen: false, ask: true, pre: true, v: PREFS_V };
 /** Saved choices with defaults filled in. Earlier test builds saved "adhan" and "adhan2" as the sound name. */
 export const normPrefs = (p: Omit<Partial<NativePrefs>, "sound"> & { sound?: string }): NativePrefs => {
   const legacy = p.sound === "adhan" || p.sound === "adhan2" ? "muezzin1" : p.sound;
   const ok = ADHAN_VOICES.concat(["chime", "system"]).includes(legacy ?? "");
-  return { on: !!p.on, per: { ...DEFAULTS.per, ...(p.per ?? {}) }, sound: (ok ? legacy : "muezzin1") as AlertSound, fajr: p.fajr ?? true, alarm: p.alarm ?? true,
+  return { on: !!p.on, per: { ...DEFAULTS.per, ...(p.per ?? {}) }, sound: ((p.v ?? 0) < PREFS_V && (!legacy || legacy === "muezzin1") ? "haram-loud" : ok ? legacy : "haram-loud") as AlertSound, fajr: p.fajr ?? true, alarm: p.alarm ?? true,
     remind: (LEADS as readonly number[]).includes(p.remind as number) ? (p.remind as number) : 0, kahf: !!p.kahf,
     kahfTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(p.kahfTime ?? "") ? (p.kahfTime as string) : "09:00",
     dhikr: !!p.dhikr, dhikrEvery: (DHIKR_EVERY as readonly number[]).includes(p.dhikrEvery as number) ? (p.dhikrEvery as number) : 60,
-    dhikrSound: p.dhikrSound === "chime" || p.dhikrSound === "none" || p.dhikrSound === "spoken" ? p.dhikrSound : "spoken",
-    fullscreen: !!p.fullscreen, ask: p.ask ?? true, pre: p.pre ?? true,
+    dhikrSound: (p.v ?? 0) < PREFS_V ? "spoken" : p.dhikrSound === "chime" || p.dhikrSound === "none" || p.dhikrSound === "spoken" || p.dhikrSound === "phone" ? p.dhikrSound : "spoken",
+    fullscreen: !!p.fullscreen, ask: p.ask ?? true, pre: p.pre ?? true, v: PREFS_V,
     ...(windowOk(p.dhikrFrom ?? "", p.dhikrTo ?? "") ? { dhikrFrom: p.dhikrFrom as string, dhikrTo: p.dhikrTo as string } : { dhikrFrom: "08:00", dhikrTo: "22:00" }) };
 };
 /** The louder choices are the same recordings with the volume raised and the quiet parts evened out (see NOTICE.md). */
