@@ -1,7 +1,7 @@
 import BackButton from "../../shared/components/BackButton";
 import { makeStore } from "../../shared/lib/store";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useParams, useLocation, Navigate } from "react-router-dom";
+import { useParams, useLocation, Navigate, Link } from "react-router-dom";
 import { quranService, lastRead, type Ayah } from "./quranService";
 import { useAsync } from "../../shared/hooks/useAsync";
 import AsyncView from "../../shared/components/AsyncView";
@@ -62,6 +62,8 @@ function Reader({ n }: { n: number }) {
   const { hash } = useLocation();
   const { translation, fontStep } = useSettings();
   useWakeLock(keepAwakeOn.use());
+  // opening a surah (also the next one, from the end of the previous one) starts at its top, unless a link points to an ayah
+  useEffect(() => { if (!hash.startsWith("#a")) window.scrollTo(0, 0); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [state, retry] = useAsync(() => load(n, translation?.id ?? null), [n, translation?.id]);
   const tj = tajweedOn.use();
   const mushaf = mushafMode.use(); // remembers the last chosen reading mode (normal / mushaf)
@@ -253,9 +255,34 @@ function Reader({ n }: { n: number }) {
           </>
         )}
       </AsyncView>
+      {ready && <SurahNav n={n} />}
       </div>
       {note && <div role="status" className="fixed inset-x-0 bottom-24 z-30 mx-auto w-fit rounded-full bg-brown px-4 py-2 text-sm text-white shadow-card">{note}</div>}
       <MiniPlayer />
     </main>
+  );
+}
+
+/** At the end of a surah: go straight to the next one (or the previous one) without going back to the list. */
+function SurahNav({ n }: { n: number }) {
+  const { lang } = useI18n();
+  const [list] = useAsync(() => quranService.listSurahs(), []);
+  const name = (k: number) => (list.status === "ready" ? list.data.find((x) => x.number === k)?.name : undefined);
+  const cls = "card flex min-h-14 flex-1 flex-col items-center justify-center px-3 py-2 text-center";
+  return (
+    <nav aria-label={lang === "ar" ? "التنقل بين السور" : "Surah navigation"} className="mx-4 mt-6 flex gap-3">
+      {n < 114 ? (
+        <Link to={`/surah/${n + 1}`} replace className={cls}>
+          <span className="text-xs text-muted">{lang === "ar" ? "السورة التالية" : "Next surah"}</span>
+          <span className="quran-text text-lg text-brown">{name(n + 1) ?? (lang === "ar" ? `السورة ${n + 1}` : `Surah ${n + 1}`)}</span>
+        </Link>
+      ) : <span className="flex-1" />}
+      {n > 1 ? (
+        <Link to={`/surah/${n - 1}`} replace className={cls}>
+          <span className="text-xs text-muted">{lang === "ar" ? "السورة السابقة" : "Previous surah"}</span>
+          <span className="quran-text text-lg text-brown">{name(n - 1) ?? (lang === "ar" ? `السورة ${n - 1}` : `Surah ${n - 1}`)}</span>
+        </Link>
+      ) : <span className="flex-1" />}
+    </nav>
   );
 }
