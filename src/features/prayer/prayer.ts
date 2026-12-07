@@ -34,7 +34,7 @@ export const defaultMethod = () => {
   return tz === "Africa/Cairo" ? 5 : tz.startsWith("Asia/Riyadh") || tz === "Asia/Qatar" || tz === "Asia/Kuwait" ? 4 : tz === "Europe/Istanbul" ? 13 : tz.startsWith("America/") ? 2 : 3;
 };
 function read(): Store {
-  try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (s) return { loc: s.loc ?? null, method: s.method ?? defaultMethod(), school: s.school ?? 0, adj: s.adj ?? 0, tune: normTune(s.tune), days: s.days ?? {} }; } catch { /* start fresh */ }
+  try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (s) return { loc: s.loc ?? null, method: s.method ?? defaultMethod(), school: s.school ?? 0, adj: s.adj ?? 0, tune: normTune(s.tune), days: s.days ?? {} }; } catch { storageHealth.note("corrupt"); /* start fresh */ }
   return { loc: null, method: defaultMethod(), school: 0, adj: 0, tune: { ...NO_TUNE }, days: {} };
 }
 let store = read();

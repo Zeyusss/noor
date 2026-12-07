@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { storageHealth } from "../../shared/lib/persist";
 
 export interface FavAyah { surah: number; ayah: number; name: string }
 export interface FavSurah { surah: number; name: string; count: number }
@@ -6,9 +7,9 @@ interface Data { ayahs: FavAyah[]; surahs: FavSurah[]; audio: FavSurah[] }
 
 const KEY = "qk.favorites";
 const empty: Data = { ayahs: [], surahs: [], audio: [] };
-let data: Data = (() => { try { return { ...empty, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { return empty; } })();
+let data: Data = (() => { try { return { ...empty, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { storageHealth.note("corrupt"); return empty; } })();
 const subs = new Set<() => void>();
-const commit = (d: Data) => { data = d; localStorage.setItem(KEY, JSON.stringify(d)); subs.forEach((f) => f()); };
+const commit = (d: Data) => { data = d; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { storageHealth.note("write"); } subs.forEach((f) => f()); };
 
 export const favorites = {
   toggleAyah(f: FavAyah) {

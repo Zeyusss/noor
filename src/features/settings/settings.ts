@@ -16,9 +16,9 @@ function initial(): Settings {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "null");
     if (saved) return { translation: saved.translation ?? null, reciter: saved.reciter ?? DEFAULT_RECITER, fullReciter: saved.fullReciter ?? DEFAULT_FULL_RECITER, fontStep: saved.fontStep ?? 2 };
-  } catch { /* fall through to migration */ }
+  } catch { storageHealth.note("corrupt"); /* fall through to migration */ }
   // Carry over the choices from the first version (on/off translation, 3 font sizes) so nothing resets.
-  const get = (k: string) => { try { const v = localStorage.getItem(k); return v === null ? null : JSON.parse(v); } catch { return null; } };
+  const get = (k: string) => { try { const v = localStorage.getItem(k); return v === null ? null : JSON.parse(v); } catch { storageHealth.note("corrupt"); return null; } };
   const old = get("qk.fontSize");
   return { translation: get("qk.showTranslation") === false ? null : DEFAULT_TRANSLATION, reciter: DEFAULT_RECITER, fullReciter: DEFAULT_FULL_RECITER, fontStep: typeof old === "number" ? Math.min(old + 1, 4) : 2 };
 }
