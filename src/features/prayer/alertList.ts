@@ -53,14 +53,6 @@ export function text(name: Five | null, city: string, at: Date, l: number) {
 }
 export const soundFor = (p: NativePrefs, name: Five | null) => (name === "Fajr" && p.fajr && isAdhanVoice(p.sound) ? (p.sound.endsWith("-loud") ? "fajr-loud" : "fajr") : p.sound);
 
-function remindText(name: Five, city: string, at: Date, lead: number, l: number) {
-  const time = at.toLocaleTimeString(l ? "en" : "ar-EG", { hour: "numeric", minute: "2-digit" });
-  const body = [city, time].filter(Boolean).join(" · ");
-  const n = l ? String(lead) : lead.toLocaleString("ar-EG");
-  return l
-    ? { title: `${NAMES[name][1]} adhan in ${n} minutes`, body }
-    : { title: `بعد ${n} ${lead <= 10 ? "دقائق" : "دقيقة"}: أذان ${NAMES[name][0]}`, body };
-}
 const kahfText = (l: number) => (l
   ? { title: "Friday: Surat Al-Kahf", body: "Jumu'ah mubarak. It is time to read Surat Al-Kahf." }
   : { title: "الجمعة: سورة الكهف", body: "جمعة مباركة. حان وقت قراءة سورة الكهف." });

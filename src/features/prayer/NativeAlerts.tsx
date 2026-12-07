@@ -6,7 +6,7 @@ import { btn } from "../more/ui";
 import { Collapsible, Row, Section, Switch } from "../more/settingsUi";
 import { FIVE } from "./log";
 import { usePrayerStore } from "./prayer";
-import { applyPrayedFromNotifications, DHIKR_EVERY, LEADS, takeRoute, windowOk, alertProblems, openBattery, openAppSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
+import { applyPrayedFromNotifications, DHIKR_EVERY, takeRoute, windowOk, alertProblems, openBattery, openAppSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
 
 /** Keeps the phone's scheduled alerts in step with the saved place, method and choices. Renders nothing. */
 export function NativeAlertSync() {
@@ -29,7 +29,7 @@ const NAMES = { Fajr: ["الفجر", "Fajr"], Dhuhr: ["الظهر", "Dhuhr"], As
 
 /** Settings card for the Android app: master switch, one switch per prayer, sound, permissions. */
 export default function NativeAlerts() {
-  const { L, lang } = useL();
+  const { L } = useL();
   const p = normPrefs(nativePrefs.use()), ps = usePrayerStore();
   const set = (v: Partial<typeof p>) => nativePrefs.set({ ...p, ...v });
   const [playing, setPlaying] = useState<string | null>(null);
