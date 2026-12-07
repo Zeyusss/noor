@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import { ruled } from "../../shared/lib/ruled";
-import { ayahCount } from "../../shared/lib/plural";
 import { Link } from "react-router-dom";
 import AsyncView from "../../shared/components/AsyncView";
-import OrnamentNumber from "../../shared/components/OrnamentNumber";
 import { useL } from "../../shared/components/SubPage";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { ayahService, quranService, lastRead } from "../quran/quranService";
@@ -229,32 +227,6 @@ export function FavoritesCard() {
       <ul className="mt-2 divide-y divide-line">
         {items.map((i) => <li key={i.k}><Link to={i.to} className="flex min-h-11 items-center justify-between gap-3 text-sm text-ink"><span>{i.label}</span><span className="text-gold-dark" aria-hidden>‹</span></Link></li>)}
       </ul>
-    </section>
-  );
-}
-
-/** A surah picked by date (same one all day). Name and details come from the API. */
-export function SurahOfDay() {
-  const { L, lang, nf } = useL();
-  const [state, retry] = useAsync(() => quranService.listSurahs(), []);
-  return (
-    <section className="mx-4 mt-3" aria-label={L("سورة اليوم", "Surah of the day")}>
-      <h2 className="mb-2 text-sm font-bold text-ink">{L("سورة اليوم", "Surah of the day")}</h2>
-      <AsyncView state={state} retry={retry}>
-        {(all) => {
-          const s = all[Math.floor(Date.now() / 864e5) % all.length];
-          return (
-            <Link to={`/surah/${s.number}`} className="card flex items-center gap-3 p-3">
-              <OrnamentNumber n={s.number} size={44} />
-              <span className="min-w-0 flex-1">
-                <span className="quran-text block text-2xl leading-[1.9] text-ink">{s.name}</span>
-                <span className="block text-xs text-muted">{lang === "ar" ? `${s.englishName} · ` : ""}{L(`${ayahCount(s.numberOfAyahs, "ar", nf)} · ${s.revelationType === "Meccan" ? "مكية" : "مدنية"}`, `${s.englishName} · ${s.numberOfAyahs} ayahs · ${s.revelationType}`)}</span>
-              </span>
-              <span className="text-sm font-semibold text-brown">{L("اقرأ", "Read")}</span>
-            </Link>
-          );
-        }}
-      </AsyncView>
     </section>
   );
 }
