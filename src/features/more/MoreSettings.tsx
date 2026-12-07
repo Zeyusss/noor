@@ -37,14 +37,22 @@ export function MoreSettings() {
     setDl((s) => ({ i: s?.i ?? 0, fail, run: false }));
   }
   const methodName = METHODS.find((m) => m.id === ps.method);
-  const storageFailed = storageHealth.use();
+  const storageReason = storageHealth.use();
   return (
     <SubPage title={L("الإعدادات", "Settings")} sub={L("خصّص نور كما يناسبك", "Make Noor yours")}>
       <div className="mx-4 space-y-6">
-        {storageFailed && (
+        {storageReason && (
           <div role="alert" className="rounded-[var(--radius-card)] border border-gold/60 bg-[#fff3d9] p-3">
-            <p className="text-sm font-bold text-brown">{L("إعداداتك مش بتتحفظ على الهاتف", "Your settings are not being saved")}</p>
-            <p className="mt-1 text-xs leading-relaxed text-ink">{L("التخزين على الهاتف ممتلئ أو مقفول، فأي تغيير بتعمله بيرجع لأصله بعد ما تقفل التطبيق. امسح تنزيلات مش محتاجها من ", "The phone's storage is full or blocked, so any change goes back to its old value after you close the app. Remove downloads you no longer need from ")}<Link to="/downloads" className="font-semibold underline">{L("القرآن دون اتصال", "Offline Quran")}</Link>{L(" عشان تفضى مساحة.", " to free space.")}</p>
+            <p className="text-sm font-bold text-brown">
+              {storageReason === "corrupt"
+                ? L("إعداداتك رجعت للافتراضي", "Your settings went back to default")
+                : L("إعداداتك مش بتتحفظ على الهاتف", "Your settings are not being saved")}
+            </p>
+            {storageReason === "corrupt" ? (
+              <p className="mt-1 text-xs leading-relaxed text-ink">{L("إعداد محفوظ على الهاتف كان تالف، فرجع التطبيق للإعداد الافتراضي لوحده. مش حاجة عملتها.", "A saved setting on the phone was damaged, so the app went back to its default by itself. Nothing you did.")}</p>
+            ) : (
+              <p className="mt-1 text-xs leading-relaxed text-ink">{L("التخزين على الهاتف ممتلئ أو مقفول، فأي تغيير بتعمله بيرجع لأصله بعد ما تقفل التطبيق. امسح تنزيلات مش محتاجها من ", "The phone's storage is full or blocked, so any change goes back to its old value after you close the app. Remove downloads you no longer need from ")}<Link to="/downloads" className="font-semibold underline">{L("القرآن دون اتصال", "Offline Quran")}</Link>{L(" عشان تفضى مساحة.", " to free space.")}</p>
+            )}
           </div>
         )}
         <Section title={L("المدينة والمواقيت", "City and prayer times")} hint={L("تُحسب على هاتفك ولا يغادر موقعك جهازك.", "Calculated on your phone. Your location never leaves it.")}>
