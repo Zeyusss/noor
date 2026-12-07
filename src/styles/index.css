@@ -153,13 +153,15 @@ button, a { cursor: pointer; }
 
 /* ---- Tajweed colours (reading mode, off by default) ---- */
 :root {
-  --tj-n: #2b5fd9; --tj-p: #4a3fd6; --tj-o: #0f66c4; --tj-m: #0b1a99; --tj-g: #d95f00; --tj-q: #d3151e;
-  --tj-f: #8a1f9e; --tj-c: #c2009f; --tj-i: #0a86c0; --tj-a: #0f7d63; --tj-u: #2a8a00; --tj-w: #5a8f00;
+  /* Four madds in four separate hues: they are the rules a reader sees most, and the old palette put all four in the same
+     blue. Pairs that used to look alike (ikhfa / ikhfa shafawi, idgham / idgham shafawi) were pulled apart too. */
+  --tj-n: #1a5fd0; --tj-p: #0a6f7a; --tj-o: #7a35c4; --tj-m: #c2186b; --tj-g: #d95f00; --tj-q: #d3151e;
+  --tj-f: #5f7d00; --tj-c: #8a4a1f; --tj-i: #2f9fd6; --tj-a: #0f7d63; --tj-u: #1f8a3b; --tj-w: #8a7a00;
   --tj-d: #7d7d7d; --tj-s: #a39382;
 }
 :root[data-theme="dark"] {
-  --tj-n: #7ea2ff; --tj-p: #9d98ff; --tj-o: #62b3ff; --tj-m: #8e9bff; --tj-g: #ff9d4d; --tj-q: #ff6b6b;
-  --tj-f: #d68cf0; --tj-c: #ff63e0; --tj-i: #4cc7ff; --tj-a: #4fd1a8; --tj-u: #6fdc4a; --tj-w: #a6d94a;
+  --tj-n: #8fb0ff; --tj-p: #56d8e8; --tj-o: #c79aff; --tj-m: #ff7ab8; --tj-g: #ff9d4d; --tj-q: #ff6b6b;
+  --tj-f: #b8d95a; --tj-c: #e0a878; --tj-i: #7fb8ff; --tj-a: #3fc9a0; --tj-u: #9ae05a; --tj-w: #e0d24a;
   --tj-d: #a6a6a6; --tj-s: #8a7b6a;
 }
 .tj { color: var(--c); }
