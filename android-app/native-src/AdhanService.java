@@ -389,7 +389,8 @@ public class AdhanService extends Service {
                 mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength()); fd.close();
             }
             mp.setOnCompletionListener(m -> finish(true));
-            mp.setOnErrorListener((m, w, e) -> { finish(false); return true; });
+            // a file that fails to play must still leave the prayer notification: silence with no trace is worse than a quiet note
+            mp.setOnErrorListener((m, w, e) -> { finish(true); return true; });
             mp.setOnPreparedListener(MediaPlayer::start);
             mp.prepareAsync();
         } catch (Exception e) { fallbackNotification(this, item); finish(false); }
