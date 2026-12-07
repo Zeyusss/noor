@@ -13,7 +13,7 @@ export type { AlertSound, NativePrefs };
 import { cityLabel } from "./cities";
 
 interface NoorAdhanPlugin {
-  schedule(o: { items: Item[]; alarmStream: boolean }): Promise<{ count: number; exact: boolean }>;
+  schedule(o: { items: Item[]; alarmStream: boolean }): Promise<{ count: number; exact: boolean; missed?: number; missedPrayer?: string }>;
   cancelAll(): Promise<void>;
   test(o: { item: Item; alarmStream: boolean }): Promise<void>;
   stop(): Promise<void>;
@@ -47,27 +47,34 @@ export async function permissionState(): Promise<{ notifications: "granted" | "d
 export async function askNotifications(): Promise<boolean> { const { LN } = await plugin(); return (await LN.requestPermissions()).display === "granted"; }
 export async function openExactSettings() { const { LN } = await plugin(); await LN.changeExactNotificationSetting(); }
 
+/** An adhan that was due while the app was closed and never rang (the phone was off, or an OEM stopped the app). Kept until the user sees it. */
+let missedAdhan: { n: number; prayer: string } | null = null;
+export const missedAdhanNow = () => missedAdhan;
+export const clearMissedAdhan = () => { missedAdhan = null; };
 /** Replace every pending alert with the next DAYS days of adhan alerts, pre-prayer reminders and the Friday Al-Kahf reminder. */
 export async function syncAlerts(): Promise<number> {
   if (!isNative) return 0;
-  const { LN } = await plugin(), p = normPrefs(nativePrefs.get());
-  pushLogSnapshot();
-  // alerts made by earlier test builds went through the notification system; clear any that are left
-  try { const pending = (await LN.getPending()).notifications.filter((n) => n.id < 1900000000); if (pending.length) await LN.cancel({ notifications: pending.map((n) => ({ id: n.id })) }); } catch { /* nothing pending */ }
-  const s = prayerStore.get();
-  const wantAdhan = p.on && !!s.loc;
-  if (!wantAdhan && !p.kahf && !p.dhikr && !p.daily) { await Native.cancelAll().catch(() => {}); return 0; }
-  const st = await permissionState();
-  if (st.notifications !== "granted") return 0;
-  const l = lang() === "ar" ? 0 : 1;
-  const items = buildItems({ loc: wantAdhan ? s.loc : null, method: s.method, school: s.school, tune: s.tune, prefs: p, now: Date.now(), days: DAYS, l, dhikr: dhikrPool, daily: dailyPool,
-    city: wantAdhan ? cityLabel(s.loc!, l === 0 ? "ar" : "en") ?? "" : "" });
-  const r = await Native.schedule({ items, alarmStream: p.alarm });
-  return r.count;
+  try {
+    const { LN } = await plugin(), p = normPrefs(nativePrefs.get());
+    pushLogSnapshot();
+    // alerts made by earlier test builds went through the notification system; clear any that are left
+    try { const pending = (await LN.getPending()).notifications.filter((n) => n.id < 1900000000); if (pending.length) await LN.cancel({ notifications: pending.map((n) => ({ id: n.id })) }); } catch { /* nothing pending */ }
+    const s = prayerStore.get();
+    const wantAdhan = p.on && !!s.loc;
+    if (!wantAdhan && !p.kahf && !p.dhikr && !p.daily) { await Native.cancelAll().catch(() => {}); return 0; }
+    const st = await permissionState();
+    if (st.notifications !== "granted") return 0;
+    const l = lang() === "ar" ? 0 : 1;
+    const items = buildItems({ loc: wantAdhan ? s.loc : null, method: s.method, school: s.school, tune: s.tune, prefs: p, now: Date.now(), days: DAYS, l, dhikr: dhikrPool, daily: dailyPool,
+      city: wantAdhan ? cityLabel(s.loc!, l === 0 ? "ar" : "en") ?? "" : "" });
+    const r = await Native.schedule({ items, alarmStream: p.alarm });
+    if (r.missed && r.missed > 0) missedAdhan = { n: r.missed, prayer: r.missedPrayer ?? "" };
+    return r.count;
+  } catch { return 0; }
 }
 
 /** What could stop the adhan from ringing on time. Empty list means all clear. */
-export type Problem = "notifications" | "exact" | "volume" | "battery";
+export type Problem = "notifications" | "exact" | "volume" | "battery" | "missed";
 export async function alertProblems(): Promise<Problem[]> {
   if (!isNative) return [];
   const out: Problem[] = [];
@@ -76,6 +83,7 @@ export async function alertProblems(): Promise<Problem[]> {
   const p = normPrefs(nativePrefs.get());
   if (p.on && p.alarm && (await alarmVolumeMuted())) out.push("volume");
   if (!(await batteryUnrestricted())) out.push("battery");
+  if (missedAdhan) out.push("missed");
   return out;
 }
 

@@ -23,8 +23,12 @@ public class NoorAdhanPlugin extends Plugin {
         try {
             JSArray items = call.getArray("items");
             boolean alarm = Boolean.TRUE.equals(call.getBoolean("alarmStream", true));
-            int n = AdhanScheduler.save(getContext(), items.toString(), alarm);
-            JSObject r = new JSObject(); r.put("count", n); r.put("exact", AdhanScheduler.canExact(getContext()));
+            JSONObject saved = AdhanScheduler.save(getContext(), items.toString(), alarm);
+            JSObject r = new JSObject();
+            r.put("count", saved.optInt("count", 0));
+            r.put("exact", AdhanScheduler.canExact(getContext()));
+            // an adhan that was due while the app was closed and never rang: the web side shows it instead of staying silent about it
+            if (saved.optInt("missed", 0) > 0) { r.put("missed", saved.optInt("missed", 0)); r.put("missedPrayer", saved.optString("missedPrayer", "")); }
             call.resolve(r);
         } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
     }

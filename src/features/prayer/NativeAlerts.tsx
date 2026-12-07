@@ -6,7 +6,7 @@ import { btn } from "../more/ui";
 import { Collapsible, Row, Section, Switch } from "../more/settingsUi";
 import { FIVE } from "./log";
 import { usePrayerStore } from "./prayer";
-import { applyPrayedFromNotifications, DHIKR_EVERY, takeRoute, windowOk, alertProblems, openBattery, openAppSettings, openSoundSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
+import { applyPrayedFromNotifications, clearMissedAdhan, DHIKR_EVERY, missedAdhanNow, takeRoute, windowOk, alertProblems, openBattery, openAppSettings, openSoundSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
 
 /** Keeps the phone's scheduled alerts in step with the saved place, method and choices. Renders nothing. */
 export function NativeAlertSync() {
@@ -285,6 +285,12 @@ export function AlertHealthBanner() {
   const shown = probs.filter((x) => x !== "battery" || !hideBattery);
   if (!isNative || !anyOn || shown.length === 0) return null;
   const noNotif = shown.includes("notifications");
+  const missed = missedAdhanNow();
+  const nm = missed ? NAMES[missed.prayer as keyof typeof NAMES] : null;
+  // a prayer whose adhan was due while the app was closed and never rang: the phone stopped it, or it was off
+  const missedText = !missed ? "" : missed.n > 1
+    ? L(`فات ${missed.n} أذان من غير ما يرفعوا، آخرهم ${nm ? nm[0] : ""}. غالبًا الهاتف وقف التطبيق أو كان مقفول.`, `${missed.n} adhans were due and did not ring, the last being ${nm ? nm[1] : ""}. The phone most likely stopped the app, or it was off.`)
+    : L(`أذان ${nm ? nm[0] : ""} فات من غير ما يرفع. غالبًا الهاتف وقف التطبيق أو كان مقفول.`, `The ${nm ? nm[1] : ""} adhan was due and did not ring. The phone most likely stopped the app, or it was off.`);
   const later = () => { localStorage.setItem("qk.warn.battery", String(Date.now() + 14 * 86400000)); setHideBattery(true); };
   const row = (key: Problem, text: string, label: string, act: () => void) => shown.includes(key) && (
     <div key={key} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-1.5">
@@ -297,7 +303,16 @@ export function AlertHealthBanner() {
   );
   return (
     <div role="alert" className="card mx-4 mt-3 border border-gold/60 bg-[#fff3d9] p-3">
-      <p className="text-sm font-bold text-brown">{noNotif ? L("الإشعارات مقفولة: لن يظهر أي تنبيه", "Notifications are off: no alert will show") : L("قد لا يصدر الأذان في وقته", "The adhan may not ring on time")}</p>
+      <p className="text-sm font-bold text-brown">{noNotif ? L("الإشعارات مقفولة: لن يظهر أي تنبيه", "Notifications are off: no alert will show") : shown.includes("missed") ? L("أذان فات من غير ما يرفع", "An adhan was missed") : L("قد لا يصدر الأذان في وقته", "The adhan may not ring on time")}</p>
+      {shown.includes("missed") && (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-1.5">
+          <p className="min-w-[10rem] flex-1 text-xs text-ink">{missedText} {L("اسمح له بالعمل في الخلفية.", "Allow it to run in the background.")}</p>
+          <div className="flex shrink-0 gap-2">
+            <button type="button" onClick={() => openAppSettings()} className="min-h-10 rounded-full bg-brown px-4 text-xs font-semibold text-white">{L("الإعداد", "Settings")}</button>
+            <button type="button" onClick={() => { clearMissedAdhan(); alertProblems().then(setProbs).catch(() => {}); }} className="min-h-10 rounded-full border border-brown px-3 text-xs font-semibold text-brown">{L("حسنًا", "OK")}</button>
+          </div>
+        </div>
+      )}
       {row("notifications", L("الإشعارات مغلقة للتطبيق، فلن يظهر الأذان ولا الأذكار ولا الرسائل حتى تسمح بها.", "Notifications are off for the app, so the adhan, dhikr and messages will not show until you allow them."), L("اسمح", "Allow"), () => { askNotifications().then((g) => { if (!g) openAppSettings(); }).catch(() => openAppSettings()); })}
       {row("exact", L("المنبّهات الدقيقة غير مسموحة، لذلك قد يؤخر أندرويد الأذان.", "Exact alarms are not allowed, so Android may delay the adhan."), L("سماح", "Allow"), () => { openExactSettings().catch(() => {}); })}
       {row("volume", L("صوت المنبّه في الهاتف على صفر، فالأذان هيطلع ساكت. ارفع صوت المنبّه.", "The phone's alarm volume is at zero, so the adhan would be silent. Turn it up."), L("الصوت", "Sound"), () => { openSoundSettings(); })}

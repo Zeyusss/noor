@@ -23,12 +23,44 @@ public class AdhanScheduler {
         return am.canScheduleExactAlarms();
     }
 
-    static int save(Context c, String itemsJson, boolean alarm) throws Exception {
+    /** An adhan that was due longer ago than this and never rang counts as missed. */
+    static final long MISSED_MS = 10L * 60 * 1000;
+
+    /** Adhans in the list the app is about to replace that were due while it was closed and never rang: the phone was off, or an OEM
+     * stopped the app. The last one that rang is kept in `lastAt`/`lastId`, so anything due after it and still unfired is missed. */
+    static JSONObject missedIn(Context c, String oldJson) {
+        JSONObject r = new JSONObject();
+        if (oldJson == null) return r;
+        try {
+            JSONArray a = new JSONArray(oldJson);
+            SharedPreferences p = prefs(c);
+            long lastAt = p.getLong("lastAt", 0);
+            int lastId = p.getInt("lastId", Integer.MAX_VALUE);
+            long now = System.currentTimeMillis();
+            int n = 0; long newest = 0; String prayer = "";
+            for (int k = 0; k < a.length(); k++) {
+                JSONObject o = a.getJSONObject(k);
+                if (!"adhan".equals(o.optString("kind", "adhan"))) continue;
+                long at = o.getLong("at");
+                int id = o.optInt("id", 0);
+                if (at < lastAt || (at == lastAt && id <= lastId)) continue; // it rang
+                if (at > now - MISSED_MS) continue; // not due yet, or due just now
+                n++;
+                if (at >= newest) { newest = at; prayer = o.optString("p", ""); }
+            }
+            if (n > 0) { r.put("missed", n); r.put("missedPrayer", prayer); }
+        } catch (Exception ignored) { }
+        return r;
+    }
+
+    static JSONObject save(Context c, String itemsJson, boolean alarm) throws Exception {
         JSONArray a = new JSONArray(itemsJson);
+        JSONObject r = missedIn(c, prefs(c).getString("items", null));
         prefs(c).edit().putString("items", itemsJson).putBoolean("alarm", alarm).putString("tz", java.util.TimeZone.getDefault().getID()).apply();
         AdhanService.cancelRenewNotification(c); // the app was just opened, so the list is fresh
         scheduleNext(c);
-        return a.length();
+        r.put("count", a.length());
+        return r;
     }
 
     static final long WARN_MS = 7L * 24 * 60 * 60 * 1000;
