@@ -189,3 +189,20 @@ test("daily messages: 08:00 and 00:00 each day, different texts on different day
   const again = buildItems(base({ prefs: { ...on, daily: true }, days: 3, daily: pool })).filter((i) => i.kind === "daily");
   assert.deepEqual(again.map((i) => i.body), it.map((i) => i.body));
 });
+
+test("clock-time alerts carry the local date and minute of day the phone side needs after a time-zone change", () => {
+  const prefs = { ...DEFAULTS, on: false, pre: false, ask: false, kahf: true, kahfTime: "09:30", dhikr: true, dhikrEvery: 60, dhikrSound: "chime" as const, daily: true };
+  const items = buildItems(base({ prefs, dhikr: ["a"], daily: { morning: [{ t: "m", src: "s" }], night: [{ t: "n", src: "s" }] }, days: 20 }));
+  const wall = items.filter((i) => i.kind === "daily" || i.kind === "dhikr" || i.kind === "kahf");
+  assert.ok(wall.length > 0);
+  for (const i of wall) {
+    assert.ok(i.dy !== undefined && i.md !== undefined, `${i.kind} has no dy/md`);
+    const [h, m] = cairoClock(i.at).split(":").map(Number);
+    assert.equal(i.md, h * 60 + m, `${i.kind} minute of day`);
+    // the phone rebuilds the instant from dy + md in the new zone; here (Cairo) it must give back exactly the same instant
+    const d = i.dy!;
+    assert.equal(new Date(Math.floor(d / 10000), Math.floor((d % 10000) / 100) - 1, d % 100, Math.floor(i.md! / 60), i.md! % 60).getTime(), i.at, `${i.kind} dy/md`);
+  }
+  // prayer alerts are real instants for the chosen city, so they carry no dy/md and are never moved
+  assert.ok(buildItems(base({ days: 3 })).every((i) => i.dy === undefined && i.md === undefined));
+});

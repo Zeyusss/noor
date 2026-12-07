@@ -25,7 +25,7 @@ public class AdhanScheduler {
 
     static int save(Context c, String itemsJson, boolean alarm) throws Exception {
         JSONArray a = new JSONArray(itemsJson);
-        prefs(c).edit().putString("items", itemsJson).putBoolean("alarm", alarm).apply();
+        prefs(c).edit().putString("items", itemsJson).putBoolean("alarm", alarm).putString("tz", java.util.TimeZone.getDefault().getID()).apply();
         AdhanService.cancelRenewNotification(c); // the app was just opened, so the list is fresh
         scheduleNext(c);
         return a.length();
@@ -74,12 +74,39 @@ public class AdhanScheduler {
         else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
     }
 
+    /** Alerts that are a clock time on the phone (dhikr reminders, the two daily messages, Al-Kahf) are saved with the
+     * local date (`dy`, yyyymmdd) and minute of day (`md`) they were built for. After the phone's time zone changes they
+     * would ring at the old clock time, so they are moved to the same local time in the new zone. Prayer times are real
+     * instants for the chosen city, so they are left exactly as they are. Returns the new list, or null if nothing moved. */
+    static String rebaseWallClock(JSONArray a) throws Exception {
+        java.util.TimeZone tz = java.util.TimeZone.getDefault();
+        boolean moved = false;
+        for (int k = 0; k < a.length(); k++) {
+            JSONObject o = a.getJSONObject(k);
+            if (!o.has("md") || !o.has("dy")) continue; // saved by an older build: left as it was
+            int dy = o.getInt("dy"), md = o.getInt("md");
+            java.util.Calendar cal = java.util.Calendar.getInstance(tz);
+            cal.clear();
+            cal.set(dy / 10000, (dy / 100) % 100 - 1, dy % 100, md / 60, md % 60, 0);
+            long at = cal.getTimeInMillis();
+            if (at != o.getLong("at")) { o.put("at", at); moved = true; }
+        }
+        return moved ? a.toString() : null;
+    }
+
     /** Arm the first alert that has not rung yet. Safe to call any time (boot, time change, new list). */
     static void scheduleNext(Context c) {
         try {
             SharedPreferences p = prefs(c);
             String s = p.getString("items", null);
             if (s == null) return;
+            // the phone may have moved to another time zone since the list was saved
+            String tzId = java.util.TimeZone.getDefault().getID();
+            if (!tzId.equals(p.getString("tz", ""))) {
+                String moved = rebaseWallClock(new JSONArray(s));
+                p.edit().putString("tz", tzId).putString("items", moved != null ? moved : s).apply();
+                if (moved != null) s = moved;
+            }
             long last = p.getLong("lastAt", 0), now = System.currentTimeMillis();
             // alerts that share the same minute are told apart by their id, so none of them is skipped (an older save without lastId keeps the old behaviour)
             int lastId = p.getInt("lastId", Integer.MAX_VALUE);

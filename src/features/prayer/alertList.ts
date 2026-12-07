@@ -4,7 +4,10 @@ import type { Five } from "./log";
 import { FIVE } from "./log";
 import { prayerInstants, type Loc, type Tune } from "./prayer";
 
-export interface Item { id: number; at: number; sound: string; title: string; body: string; kind?: "adhan" | "remind" | "kahf" | "dhikr" | "ask" | "pre" | "daily"; slot?: "am" | "pm"; p?: Five; clip?: number; ref?: number; file?: string }
+/** `dy` (yyyymmdd) and `md` (minute of day) are on the alerts that are a clock time on the phone: after the phone's
+ * time zone changes, the native part moves them to the same local time in the new zone (prayer times are real instants
+ * for the chosen city, so they are left alone). */
+export interface Item { id: number; at: number; sound: string; title: string; body: string; kind?: "adhan" | "remind" | "kahf" | "dhikr" | "ask" | "pre" | "daily"; slot?: "am" | "pm"; p?: Five; clip?: number; ref?: number; file?: string; dy?: number; md?: number }
 export type AlertSound = "muezzin1" | "muezzin2" | "muezzin3" | "haram" | "muezzin1-loud" | "muezzin3-loud" | "haram-loud" | "chime" | "system";
 export const LEADS = [0, 5, 10, 15, 30] as const;
 /** Periodic dhikr reminder: minutes between reminders, the sound, and the daily window (08:00 to 22:00 on the phone's clock). */
@@ -63,6 +66,8 @@ export const ASK_MIN = 15;
 export const PRE_MIN = 10;
 const preText = (n: Five, l: number) => (l ? { title: `${NAMES[n][1]} in ten minutes`, body: `Ten minutes left until ${NAMES[n][1]}.` } : { title: `باقي على صلاة ${NAMES[n][0]} عشر دقائق`, body: `باقي على صلاة ${NAMES[n][0]} عشر دقائق` });
 const ymdOf = (d: Date) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() - 20000000;
+/** The plain yyyymmdd of a day, for the alerts that follow the phone's clock (see `Item.dy`). */
+const ymdInt = (d: Date) => ymdOf(d) + 20000000;
 const askText = (n: Five, l: number) => (l ? { title: `Did you pray ${NAMES[n][1]}?`, body: "Tap Will pray to log it." } : { title: `هل صلّيت ${NAMES[n][0]}؟`, body: "هتصلي دلوقتي ولا لسه؟" });
 
 const dhikrText = (l: number, body: string) => (l ? { title: "Dhikr reminder", body } : { title: "تذكير بالذكر", body });
@@ -111,7 +116,7 @@ export function buildItems(o: BuildInput): Item[] {
       for (let t = toMin(p.dhikrFrom), k = 0; t <= toMin(p.dhikrTo); t += p.dhikrEvery, k++) {
         const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, t, 0, 0);
         if (at.getTime() <= now + 5000) { seq++; continue; }
-        items.push({ id: 1600000000 + ymd * 100 + k, at: at.getTime(), sound: p.dhikrSound, kind: "dhikr", ...(p.dhikrSound === "spoken" && seq % o.dhikr.length < DHIKR_CLIPS ? { clip: (seq % o.dhikr.length) + 1 } : {}), ...dhikrText(l, o.dhikr[seq % o.dhikr.length]) });
+        items.push({ id: 1600000000 + ymd * 100 + k, at: at.getTime(), dy: ymd + 20000000, md: t, sound: p.dhikrSound, kind: "dhikr", ...(p.dhikrSound === "spoken" && seq % o.dhikr.length < DHIKR_CLIPS ? { clip: (seq % o.dhikr.length) + 1 } : {}), ...dhikrText(l, o.dhikr[seq % o.dhikr.length]) });
         seq++;
       }
     }
@@ -120,12 +125,12 @@ export function buildItems(o: BuildInput): Item[] {
       ([[0, DAILY_AM, o.daily.morning, 0], [1, DAILY_PM, o.daily.night, 7]] as const).forEach(([k, hhmm, pool, shift]) => {
         if (!pool.length) return;
         const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), Number(hhmm.slice(0, 2)), Number(hhmm.slice(3)), 0, 0);
-        if (at.getTime() > now + 5000) items.push({ id: 1900000000 + ymdOf(day) * 10 + k, at: at.getTime(), sound: "", kind: "daily", slot: k === 0 ? "am" : "pm", ...dailyText(pool, dayNo + shift, k, l) });
+        if (at.getTime() > now + 5000) items.push({ id: 1900000000 + ymdOf(day) * 10 + k, at: at.getTime(), dy: ymdInt(day), md: toMin(hhmm), sound: "", kind: "daily", slot: k === 0 ? "am" : "pm", ...dailyText(pool, dayNo + shift, k, l) });
       });
     }
     if (p.kahf && day.getDay() === 5) {
       const [hh, mm] = p.kahfTime.split(":").map(Number), at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hh, mm, 0, 0);
-      if (at.getTime() > now + 5000) items.push({ id: 1500000000 + (day.getFullYear() * 10000 + (day.getMonth() + 1) * 100 + day.getDate() - 20000000), at: at.getTime(), sound: "", kind: "kahf", ...kahfText(l) });
+      if (at.getTime() > now + 5000) items.push({ id: 1500000000 + (day.getFullYear() * 10000 + (day.getMonth() + 1) * 100 + day.getDate() - 20000000), at: at.getTime(), dy: ymdInt(day), md: hh * 60 + mm, sound: "", kind: "kahf", ...kahfText(l) });
     }
   }
   return items;
