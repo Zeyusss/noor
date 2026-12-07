@@ -111,13 +111,20 @@ export const offline = {
       await idb.putItem({ id, surah: meta.number, kind, edition: ed.id, editionName: ed.name, name: meta.name, englishName: meta.englishName, bytes: Math.round(bytes), count, at: Date.now() } satisfies Item);
       setJob(id, null); await refresh();
     } catch {
+      // a half-written file must not stay on the phone: nothing would list it, so "remove" could never delete it and the
+      // space it takes would be invisible until storage fills up
+      if (kind === "full" && Capacitor.isNativePlatform()) await Filesystem.deleteFile({ path: fullFile(meta.number, ed.id), directory: Directory.Data }).catch(() => {});
       setJob(id, { done: 0, total: 1, error: true });
     }
   },
   async remove(item: Item) {
     if (item.kind === "text") for (const p of textPaths(item.surah, item.edition)) { if (p.endsWith("quran-uthmani") && items.some((i) => i.id !== item.id && i.kind === "text" && i.surah === item.surah)) continue; await idb.delApi(p); }
     else if (item.kind === "full") {
-      if (Capacitor.isNativePlatform()) await Filesystem.deleteFile({ path: fullFile(item.surah, item.edition), directory: Directory.Data }).catch(() => {});
+      if (Capacitor.isNativePlatform()) {
+        // keep the row when the file is still there, so the user can try again instead of losing sight of it
+        try { await Filesystem.deleteFile({ path: fullFile(item.surah, item.edition), directory: Directory.Data }); }
+        catch { const still = await Filesystem.stat({ path: fullFile(item.surah, item.edition), directory: Directory.Data }).then(() => true).catch(() => false); if (still) { setJob(item.id, { done: 0, total: 1, error: true }); return; } }
+      }
       else await (await caches.open(AUDIO_CACHE)).delete(fullUrl(item.surah, item.edition));
     } else {
       const aud = await idb.getApi<{ ayahs: { audio?: string }[] }>(audioPath(item.surah, item.edition));
