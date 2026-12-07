@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "check:data": "node scripts/check-quran-data.mjs",
-    "build": "node scripts/check-quran-data.mjs && tsc -b && vite build",
+    "build": "node scripts/check-tajweed-colours.mjs && node scripts/check-quran-data.mjs && tsc -b && vite build",
     "lint": "oxlint",
     "test": "node scripts/run-tests.mjs",
     "preview": "vite preview"

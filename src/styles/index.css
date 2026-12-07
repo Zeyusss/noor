@@ -155,14 +155,10 @@ button, a { cursor: pointer; }
 :root {
   /* Four madds in four separate hues: they are the rules a reader sees most, and the old palette put all four in the same
      blue. Pairs that used to look alike (ikhfa / ikhfa shafawi, idgham / idgham shafawi) were pulled apart too. */
-  --tj-n: #1a5fd0; --tj-p: #0a6f7a; --tj-o: #7a35c4; --tj-m: #c2186b; --tj-g: #d95f00; --tj-q: #d3151e;
-  --tj-f: #5f7d00; --tj-c: #8a4a1f; --tj-i: #2f9fd6; --tj-a: #0f7d63; --tj-u: #1f8a3b; --tj-w: #8a7a00;
-  --tj-d: #7d7d7d; --tj-s: #a39382;
+  --tj-n: #1a5fd0; --tj-p: #0a6f7a; --tj-o: #7a35c4; --tj-m: #c2186b; --tj-g: #325a14; --tj-q: #aa82aa; --tj-f: #823232; --tj-c: #2896dc; --tj-i: #be8246; --tj-a: #1ea078; --tj-u: #8c966e; --tj-w: #464682; --tj-d: #dc7882; --tj-s: #823264;
 }
 :root[data-theme="dark"] {
-  --tj-n: #8fb0ff; --tj-p: #56d8e8; --tj-o: #c79aff; --tj-m: #ff7ab8; --tj-g: #ff9d4d; --tj-q: #ff6b6b;
-  --tj-f: #b8d95a; --tj-c: #e0a878; --tj-i: #7fb8ff; --tj-a: #3fc9a0; --tj-u: #9ae05a; --tj-w: #e0d24a;
-  --tj-d: #a6a6a6; --tj-s: #8a7b6a;
+  --tj-n: #8fb0ff; --tj-p: #56d8e8; --tj-o: #c79aff; --tj-m: #ff7ab8; --tj-g: #6ed278; --tj-q: #e6beaa; --tj-f: #e67850; --tj-c: #78a082; --tj-i: #c8a032; --tj-a: #d2dc8c; --tj-u: #d2a0c8; --tj-w: #14e6be; --tj-d: #78a0be; --tj-s: #8ca032;
 }
 .tj { color: var(--c); }
 .tj-n { --c: var(--tj-n); } .tj-p { --c: var(--tj-p); } .tj-o { --c: var(--tj-o); } .tj-m { --c: var(--tj-m); }
