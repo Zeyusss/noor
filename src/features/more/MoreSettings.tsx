@@ -14,6 +14,7 @@ import { hadj } from "./lib/hijri";
 import { field, btn } from "./ui";
 import { LookAndReading } from "./LookAndReading";
 import { Collapsible, Row, Section, labelCls } from "./settingsUi";
+import { setTextScale, setTheme } from "../../shared/lib/theme";
 
 export function MoreSettings() {
   const { L, lang, nf } = useL();
