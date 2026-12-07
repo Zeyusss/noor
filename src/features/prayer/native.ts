@@ -51,6 +51,8 @@ export async function openExactSettings() { const { LN } = await plugin(); await
 let missedAdhan: { n: number; prayer: string } | null = null;
 export const missedAdhanNow = () => missedAdhan;
 export const clearMissedAdhan = () => { missedAdhan = null; };
+/** The last attempt to put the alerts on the phone failed, so nothing is scheduled and the user has to be told. */
+let scheduleFailed = false;
 /** Replace every pending alert with the next DAYS days of adhan alerts, pre-prayer reminders and the Friday Al-Kahf reminder. */
 export async function syncAlerts(): Promise<number> {
   if (!isNative) return 0;
@@ -61,20 +63,25 @@ export async function syncAlerts(): Promise<number> {
     try { const pending = (await LN.getPending()).notifications.filter((n) => n.id < 1900000000); if (pending.length) await LN.cancel({ notifications: pending.map((n) => ({ id: n.id })) }); } catch { /* nothing pending */ }
     const s = prayerStore.get();
     const wantAdhan = p.on && !!s.loc;
-    if (!wantAdhan && !p.kahf && !p.dhikr && !p.daily) { await Native.cancelAll().catch(() => {}); return 0; }
+    if (!wantAdhan && !p.kahf && !p.dhikr && !p.daily) { await Native.cancelAll().catch(() => {}); scheduleFailed = false; return 0; }
     const st = await permissionState();
-    if (st.notifications !== "granted") return 0;
+    if (st.notifications !== "granted") { scheduleFailed = false; return 0; }
     const l = lang() === "ar" ? 0 : 1;
     const items = buildItems({ loc: wantAdhan ? s.loc : null, method: s.method, school: s.school, tune: s.tune, prefs: p, now: Date.now(), days: DAYS, l, dhikr: dhikrPool, daily: dailyPool,
       city: wantAdhan ? cityLabel(s.loc!, l === 0 ? "ar" : "en") ?? "" : "" });
     const r = await Native.schedule({ items, alarmStream: p.alarm });
     if (r.missed && r.missed > 0) missedAdhan = { n: r.missed, prayer: r.missedPrayer ?? "" };
+    scheduleFailed = false;
     return r.count;
-  } catch { return 0; }
+  } catch {
+    // nothing was put on the phone: say so, instead of the settings screen claiming the alerts are set
+    scheduleFailed = true;
+    return 0;
+  }
 }
 
 /** What could stop the adhan from ringing on time. Empty list means all clear. */
-export type Problem = "notifications" | "exact" | "volume" | "battery" | "missed";
+export type Problem = "notifications" | "exact" | "volume" | "battery" | "schedule" | "missed";
 export async function alertProblems(): Promise<Problem[]> {
   if (!isNative) return [];
   const out: Problem[] = [];
@@ -83,6 +90,7 @@ export async function alertProblems(): Promise<Problem[]> {
   const p = normPrefs(nativePrefs.get());
   if (p.on && p.alarm && (await alarmVolumeMuted())) out.push("volume");
   if (!(await batteryUnrestricted())) out.push("battery");
+  if (scheduleFailed) out.push("schedule");
   if (missedAdhan) out.push("missed");
   return out;
 }

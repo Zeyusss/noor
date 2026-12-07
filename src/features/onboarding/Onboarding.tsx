@@ -56,6 +56,7 @@ function Flow() {
 
   // permission state, refreshed when the user comes back from Android settings
   const [perm, setPerm] = useState<{ notifications: string; exact: boolean } | null>(null);
+  const [testMsg, setTestMsg] = useState("");
   const refresh = () => { if (!isNative) return; permissionState().then(setPerm).catch(() => {}); };
   useEffect(() => { refresh(); const v = () => document.visibilityState === "visible" && refresh(); document.addEventListener("visibilitychange", v); return () => document.removeEventListener("visibilitychange", v); }, []);
 
@@ -119,9 +120,10 @@ function Flow() {
           <div className="border-t border-gold/20"><Switch on={p.fajr} label={L("أذان فجر خاص", "Special Fajr adhan")} onClick={() => setP({ fajr: !p.fajr })} /></div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => { stopPreview(); testAlert().catch(() => {}); }} className={btn}>{L("جرّب الأذان بعد ٦ ثوانٍ", "Test in 6 seconds")}</button>
+          <button type="button" onClick={() => { stopPreview(); testAlert().then(() => setTestMsg("")).catch(() => setTestMsg(L("تعذّر ضبط التجربة. تأكد من أن الإشعارات مسموحة.", "The test could not be set. Check that notifications are allowed."))); }} className={btn}>{L("جرّب الأذان بعد ٦ ثوانٍ", "Test in 6 seconds")}</button>
           <button type="button" onClick={() => { stopAdhan(); stopPreview(); }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("إيقاف", "Stop")}</button>
         </div>
+        {testMsg && <p role="status" className="text-xs font-bold text-brown">{testMsg}</p>}
         <p className="text-xs text-muted">{L("يمكنك تجربة الصوت الآن والتطبيق مفتوح، أو إغلاق الشاشة والانتظار.", "You can test now with the app open, or lock the screen and wait.")}</p>
       </>)}
       {perm && perm.notifications === "granted" && <p role="status" className="text-xs font-bold text-green">{L("✓ الإشعارات مسموحة", "✓ Notifications allowed")}</p>}
