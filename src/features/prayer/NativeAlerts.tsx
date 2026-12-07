@@ -308,8 +308,8 @@ export function AlertHealthBanner() {
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-1.5">
           <p className="min-w-[10rem] flex-1 text-xs text-ink">{missedText} {L("اسمح له بالعمل في الخلفية.", "Allow it to run in the background.")}</p>
           <div className="flex shrink-0 gap-2">
-            <button type="button" onClick={() => openAppSettings()} className="min-h-10 rounded-full bg-brown px-4 text-xs font-semibold text-white">{L("الإعداد", "Settings")}</button>
             <button type="button" onClick={() => { clearMissedAdhan(); alertProblems().then(setProbs).catch(() => {}); }} className="min-h-10 rounded-full border border-brown px-3 text-xs font-semibold text-brown">{L("حسنًا", "OK")}</button>
+            <button type="button" onClick={() => openAppSettings()} className="min-h-10 rounded-full bg-brown px-4 text-xs font-semibold text-white">{L("الإعداد", "Settings")}</button>
           </div>
         </div>
       )}
