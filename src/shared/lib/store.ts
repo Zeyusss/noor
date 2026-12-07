@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { storageHealth } from "./persist";
 
 // Tiny localStorage-backed store. Everything stays on the phone.
 export function makeStore<T>(key: string, init: T) {
@@ -6,7 +7,7 @@ export function makeStore<T>(key: string, init: T) {
   const subs = new Set<() => void>();
   return {
     get: () => data,
-    set(v: T) { data = v; try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* storage full */ } subs.forEach((f) => f()); },
+    set(v: T) { data = v; try { localStorage.setItem(key, JSON.stringify(v)); } catch { storageHealth.note(); } subs.forEach((f) => f()); },
     use: () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => data),
   };
 }

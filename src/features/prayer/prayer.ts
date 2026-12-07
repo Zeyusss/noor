@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { storageHealth } from "../../shared/lib/persist";
 import { CalculationMethod, CalculationParameters, Coordinates, HighLatitudeRule, Madhab, PrayerTimes } from "adhan";
 
 // Prayer times are calculated on the device with adhan-js (MIT, github.com/batoulapps/adhan-js): no request, works offline,
@@ -38,7 +39,7 @@ function read(): Store {
 }
 let store = read();
 const subs = new Set<() => void>();
-const save = (s: Store) => { store = s; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage full */ } subs.forEach((f) => f()); };
+const save = (s: Store) => { store = s; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { storageHealth.note(); } subs.forEach((f) => f()); };
 export const prayerStore = {
   get: () => store,
   setLoc: (loc: Loc) => save({ ...store, loc }),

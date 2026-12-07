@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { storageHealth } from "../../shared/lib/persist";
 
 // Reading and listening choices. Everything is kept on the phone.
 export interface Edition { id: string; name: string; englishName: string; lang: string; dir: "ltr" | "rtl" }
@@ -27,7 +28,7 @@ export const settings = {
   get: () => data,
   set(p: Partial<Settings>) {
     data = { ...data, ...p };
-    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* storage full */ }
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { storageHealth.note(); }
     subs.forEach((f) => f());
   },
 };

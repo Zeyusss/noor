@@ -1,11 +1,12 @@
 import { useSyncExternalStore } from "react";
+import { storageHealth } from "../../shared/lib/persist";
 
 // Which ayahs the user marked as memorized. Stored on the phone only.
 type Data = Record<string, number[]>; // surah number -> ayah numbers
 const KEY = "qk.memorized";
 let data: Data = (() => { try { return JSON.parse(localStorage.getItem(KEY) ?? "{}"); } catch { return {}; } })();
 const subs = new Set<() => void>();
-const commit = (d: Data) => { data = d; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* storage full */ } subs.forEach((f) => f()); };
+const commit = (d: Data) => { data = d; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { storageHealth.note(); } subs.forEach((f) => f()); };
 
 export const memorized = {
   get: () => data,
