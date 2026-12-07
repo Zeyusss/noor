@@ -25,14 +25,17 @@ const css = readFileSync(new URL("../src/styles/index.css", import.meta.url), "u
 const lines = css.split("\n");
 const at = lines.findIndex((l) => l.includes("--tj-n:"));
 if (at < 0) throw new Error("tajweed colours not found in src/styles/index.css");
+// read one theme: from its first --tj line until the next theme starts, so the dark block can never overwrite the light one
 const palette = (from) => {
   const out = {};
-  for (const line of lines.slice(from, from + 4)) {
-    for (const m of line.matchAll(/--tj-([a-z]):\s*(#[0-9a-fA-F]{6})/g)) out[m[1]] = m[2].toLowerCase();
+  for (let i = from; i < lines.length; i++) {
+    if (i > from && lines[i].includes("--tj-n:")) break;
+    if (lines[i].includes("}")) break;
+    for (const m of lines[i].matchAll(/--tj-([a-z]):\s*(#[0-9a-fA-F]{6})/g)) out[m[1]] = m[2].toLowerCase();
   }
   return out;
 };
-const themes = { light: palette(at), dark: palette(lines.findIndex((l) => l.includes('--tj-n:') && l !== lines[at])) };
+const themes = { light: palette(at), dark: palette(lines.findIndex((l) => l.includes("--tj-n:") && l !== lines[at])) };
 const NAMES = { n: "normal madd", p: "permissible madd", o: "obligatory madd", m: "necessary madd", g: "ghunnah", q: "qalqalah", f: "ikhfa", c: "ikhfa shafawi", i: "iqlab", a: "idgham with ghunnah", u: "idgham without ghunnah", w: "idgham shafawi", d: "idgham mutajanisayn", s: "not pronounced" };
 
 let failed = false;
