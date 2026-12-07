@@ -56,7 +56,9 @@ public class AdhanScheduler {
     static JSONObject save(Context c, String itemsJson, boolean alarm) throws Exception {
         JSONArray a = new JSONArray(itemsJson);
         JSONObject r = missedIn(c, prefs(c).getString("items", null));
-        prefs(c).edit().putString("items", itemsJson).putBoolean("alarm", alarm).putString("tz", java.util.TimeZone.getDefault().getID()).apply();
+        java.util.TimeZone tz = java.util.TimeZone.getDefault();
+        prefs(c).edit().putString("items", itemsJson).putBoolean("alarm", alarm)
+                .putString("tz", tz.getID()).putInt("tzoff", tz.getOffset(System.currentTimeMillis())).apply();
         AdhanService.cancelRenewNotification(c); // the app was just opened, so the list is fresh
         scheduleNext(c);
         r.put("count", a.length());
@@ -132,11 +134,15 @@ public class AdhanScheduler {
             SharedPreferences p = prefs(c);
             String s = p.getString("items", null);
             if (s == null) return;
-            // the phone may have moved to another time zone since the list was saved
-            String tzId = java.util.TimeZone.getDefault().getID();
-            if (!tzId.equals(p.getString("tz", ""))) {
+            // the phone may have moved to another time zone since the list was saved, or the zone's own offset may have changed
+            // (daylight saving keeps the same zone id, so the offset has to be compared as well, or every clock-time reminder
+            // rings an hour off until the app is opened)
+            java.util.TimeZone tz = java.util.TimeZone.getDefault();
+            String tzId = tz.getID();
+            int tzOff = tz.getOffset(System.currentTimeMillis());
+            if (!tzId.equals(p.getString("tz", "")) || tzOff != p.getInt("tzoff", Integer.MIN_VALUE)) {
                 String moved = rebaseWallClock(new JSONArray(s));
-                p.edit().putString("tz", tzId).putString("items", moved != null ? moved : s).apply();
+                p.edit().putString("tz", tzId).putInt("tzoff", tzOff).putString("items", moved != null ? moved : s).apply();
                 if (moved != null) s = moved;
             }
             long last = p.getLong("lastAt", 0), now = System.currentTimeMillis();
