@@ -1,5 +1,6 @@
 // All Quran text and surah names come from the bundled data (copied by script from the public API); only editions that are not bundled use the network. Nothing is written here by hand.
 import { idb } from "../../shared/lib/idb";
+import { storageHealth } from "../../shared/lib/persist";
 import { bundledAyah, bundledSearch, bundledSurah, bundledSurahs } from "./bundled";
 const BASE = "https://api.alquran.cloud/v1";
 const PREFIX = "qk.cache.";
@@ -105,8 +106,9 @@ export const ayahService = {
 const LAST = "qk.lastRead";
 export interface LastRead { surah: number; ayah: number; name: string }
 export const lastRead = {
-  get(): LastRead | null { try { return JSON.parse(localStorage.getItem(LAST) ?? "null"); } catch { return null; } },
-  set(v: LastRead) { localStorage.setItem(LAST, JSON.stringify(v)); window.dispatchEvent(new Event("qk-lastread")); },
+  // losing the place in the Quran is worth saying out loud, so a damaged or refused value feeds the banner in Settings
+  get(): LastRead | null { try { return JSON.parse(localStorage.getItem(LAST) ?? "null"); } catch { storageHealth.note("corrupt"); return null; } },
+  set(v: LastRead) { try { localStorage.setItem(LAST, JSON.stringify(v)); } catch { storageHealth.note("write"); } window.dispatchEvent(new Event("qk-lastread")); },
 };
 
 // Qibla: great-circle bearing to the Kaaba (21.4225 N, 39.8262 E), computed on the device. No request is made.
