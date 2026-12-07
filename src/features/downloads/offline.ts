@@ -99,13 +99,22 @@ export const offline = {
         setJob(id, { done: 0, total: urls.length });
         const cache = await caches.open(AUDIO_CACHE);
         let done = 0;
-        await pool(urls, 4, async (u) => {
-          const res = await fetch(u, { mode: "no-cors" });
-          await cache.put(u, res);
-          const d = (await duration(u)) || 7;
-          bytes += (d * bitrate(u) * 1000) / 8;
-          setJob(id, { done: ++done, total: urls.length });
-        });
+        // ayahs already cached: a download that stops halfway has to take them back out, or the audio stays in the cache with
+        // nothing listing it, so "remove" can never free that space
+        const put: string[] = [];
+        try {
+          await pool(urls, 4, async (u) => {
+            const res = await fetch(u, { mode: "no-cors" });
+            await cache.put(u, res);
+            put.push(u);
+            const d = (await duration(u)) || 7;
+            bytes += (d * bitrate(u) * 1000) / 8;
+            setJob(id, { done: ++done, total: urls.length });
+          });
+        } catch (e) {
+          for (const u of put) await cache.delete(u).catch(() => {});
+          throw e;
+        }
         await idb.putApi(audioPath(meta.number, ed.id), aud); count = urls.length;
       }
       await idb.putItem({ id, surah: meta.number, kind, edition: ed.id, editionName: ed.name, name: meta.name, englishName: meta.englishName, bytes: Math.round(bytes), count, at: Date.now() } satisfies Item);
@@ -113,7 +122,10 @@ export const offline = {
     } catch {
       // a half-written file must not stay on the phone: nothing would list it, so "remove" could never delete it and the
       // space it takes would be invisible until storage fills up
-      if (kind === "full" && Capacitor.isNativePlatform()) await Filesystem.deleteFile({ path: fullFile(meta.number, ed.id), directory: Directory.Data }).catch(() => {});
+      if (kind === "full") {
+        if (Capacitor.isNativePlatform()) await Filesystem.deleteFile({ path: fullFile(meta.number, ed.id), directory: Directory.Data }).catch(() => {});
+        else { const c = await caches.open(AUDIO_CACHE).catch(() => null); await c?.delete(fullUrl(meta.number, ed.id)).catch(() => {}); }
+      }
       setJob(id, { done: 0, total: 1, error: true });
     }
   },
