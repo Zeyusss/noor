@@ -23,6 +23,8 @@ interface NoorAdhanPlugin {
   takeRoute(): Promise<{ route: string }>;
   wipe(): Promise<void>;
   batteryState(): Promise<{ unrestricted: boolean }>;
+  alarmVolume(): Promise<{ volume: number; max: number }>;
+  openSoundSettings(): Promise<void>;
   openBattery(): Promise<void>;
   openAppSettings(): Promise<void>;
   setBrightness(o: { value: number }): Promise<void>;
@@ -65,11 +67,14 @@ export async function syncAlerts(): Promise<number> {
 }
 
 /** What could stop the adhan from ringing on time. Empty list means all clear. */
-export type Problem = "notifications" | "exact" | "battery";
+export type Problem = "notifications" | "exact" | "volume" | "battery";
 export async function alertProblems(): Promise<Problem[]> {
   if (!isNative) return [];
   const out: Problem[] = [];
   try { const st = await permissionState(); if (st.notifications !== "granted") out.push("notifications"); if (!st.exact) out.push("exact"); } catch { /* unknown */ }
+  // the adhan plays on the alarm stream: at volume 0 the phone looks fine but the adhan is silent
+  const p = normPrefs(nativePrefs.get());
+  if (p.on && p.alarm && (await alarmVolumeMuted())) out.push("volume");
   if (!(await batteryUnrestricted())) out.push("battery");
   return out;
 }
@@ -100,6 +105,9 @@ export const adhanPlaying = () => Native.isPlaying().then((r) => r.playing).catc
 
 export const batteryUnrestricted = () => Native.batteryState().then((r) => r.unrestricted).catch(() => false);
 export const openBattery = () => Native.openBattery().catch(() => {});
+/** True when the phone's alarm volume is at zero (the adhan would be silent). */
+export const alarmVolumeMuted = () => Native.alarmVolume().then((r) => r.max > 0 && r.volume === 0).catch(() => false);
+export const openSoundSettings = () => Native.openSoundSettings().catch(() => {});
 export const openAppSettings = () => Native.openAppSettings().catch(() => {});
 
 /** "Delete all my data" (Android): cancel the adhan alarm, forget the saved alert list and its preferences, remove every notification, and cancel the notifications made through the notification plugin. */

@@ -135,6 +135,28 @@ public class NoorAdhanPlugin extends Plugin {
         } catch (Exception e) { openAppSettings(call); }
     }
 
+    /** The phone's alarm volume. The adhan plays on the alarm stream, so at zero it is heard as silence on a loud phone. */
+    @PluginMethod
+    public void alarmVolume(PluginCall call) {
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) getContext().getSystemService(android.content.Context.AUDIO_SERVICE);
+            JSObject r = new JSObject();
+            r.put("volume", am.getStreamVolume(android.media.AudioManager.STREAM_ALARM));
+            r.put("max", am.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM));
+            call.resolve(r);
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
+
+    /** The phone's sound settings, where the alarm volume slider is. */
+    @PluginMethod
+    public void openSoundSettings(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_SOUND_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) { openAppSettings(call); }
+    }
+
     @PluginMethod
     public void openAppSettings(PluginCall call) {
         try {

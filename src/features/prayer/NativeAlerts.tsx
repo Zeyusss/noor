@@ -6,7 +6,7 @@ import { btn } from "../more/ui";
 import { Collapsible, Row, Section, Switch } from "../more/settingsUi";
 import { FIVE } from "./log";
 import { usePrayerStore } from "./prayer";
-import { applyPrayedFromNotifications, DHIKR_EVERY, takeRoute, windowOk, alertProblems, openBattery, openAppSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
+import { applyPrayedFromNotifications, DHIKR_EVERY, takeRoute, windowOk, alertProblems, openBattery, openAppSettings, openSoundSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
 
 /** Keeps the phone's scheduled alerts in step with the saved place, method and choices. Renders nothing. */
 export function NativeAlertSync() {
@@ -300,6 +300,7 @@ export function AlertHealthBanner() {
       <p className="text-sm font-bold text-brown">{noNotif ? L("الإشعارات مقفولة: لن يظهر أي تنبيه", "Notifications are off: no alert will show") : L("قد لا يصدر الأذان في وقته", "The adhan may not ring on time")}</p>
       {row("notifications", L("الإشعارات مغلقة للتطبيق، فلن يظهر الأذان ولا الأذكار ولا الرسائل حتى تسمح بها.", "Notifications are off for the app, so the adhan, dhikr and messages will not show until you allow them."), L("اسمح", "Allow"), () => { askNotifications().then((g) => { if (!g) openAppSettings(); }).catch(() => openAppSettings()); })}
       {row("exact", L("المنبّهات الدقيقة غير مسموحة، لذلك قد يؤخر أندرويد الأذان.", "Exact alarms are not allowed, so Android may delay the adhan."), L("سماح", "Allow"), () => { openExactSettings().catch(() => {}); })}
+      {row("volume", L("صوت المنبّه في الهاتف على صفر، فالأذان هيطلع ساكت. ارفع صوت المنبّه.", "The phone's alarm volume is at zero, so the adhan would be silent. Turn it up."), L("الصوت", "Sound"), () => { openSoundSettings(); })}
       {row("battery", L("بطارية التطبيق مقيّدة. اجعلها \"بدون قيود\" حتى لا يتأخر الأذان.", "Battery use is restricted. Set it to Unrestricted so the adhan is not delayed."), L("البطارية", "Battery"), () => { openBattery(); })}
     </div>
   );
