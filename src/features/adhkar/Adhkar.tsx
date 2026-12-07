@@ -62,6 +62,9 @@ export function AdhkarReader() {
   const k = sp.get("k");
   const [state, retry] = useAsync(() => loadHisn(), []);
   const [counts, setCounts] = useState<Record<number, number>>({});
+  // a card that ends mid-line reads as broken: fade its last line when there is more to scroll
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const [tall, setTall] = useState(false);
   const [cur, setCur] = useState(0);
   const [leaving, setLeaving] = useState(false); // the finished dhikr fades out before the next one slides in
   const timer = useRef<number>(0);
@@ -99,7 +102,7 @@ export function AdhkarReader() {
               <h2 className="mx-4 text-center text-lg font-bold text-brown">{c.title}</h2>
               <p className="mt-1 text-center text-xs text-muted" aria-live="polite">{L(`الذكر ${nf(i + 1)} من ${nf(total)}`, `Dhikr ${i + 1} of ${total}`)}</p>
               <div className="mx-4 mt-3 h-1.5 overflow-hidden rounded-full bg-beige" aria-hidden><div className="h-full bg-gold" style={{ width: `${(c.items.filter((_, j) => left(j) === 0).length / total) * 100}%` }} /></div>
-              <div key={i} className={`card mx-4 mt-4 max-h-[46dvh] overflow-y-auto p-4 ${leaving ? "dhikr-out" : "dhikr-in"} ${rest === 0 && !leaving ? "opacity-70" : ""}`}>
+              <div key={i} ref={(el) => { cardRef.current = el; if (el) { const t = el.scrollHeight > el.clientHeight + 2; setTall(t); } }} className={`card mx-4 mt-4 max-h-[46dvh] overflow-y-auto p-4 ${tall ? "dhikr-fade" : ""} ${leaving ? "dhikr-out" : "dhikr-in"} ${rest === 0 && !leaving ? "opacity-70" : ""}`}>
                 <span lang="ar" dir="rtl" className="quran-text block text-ink" style={ruled(22, 2.3)}>{it.t}</span>
                 <p className="mt-2 text-center text-xs text-muted">{it.st ? L(`التكرار: ${it.st.map((x) => nf(x.n)).join(" ثم ")}`, `Repeat: ${it.st.map((x) => x.n).join(", then ")}`) : it.n > 1 ? L(`التكرار: ${nf(it.n)} مرة`, `Repeat: ${it.n} times`) : L("مرة واحدة", "Once")}</p>
               </div>

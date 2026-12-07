@@ -13,7 +13,7 @@ import { hadj, hijriLabel } from "../more/lib/hijri";
 import { memorized, useMemorized } from "../quran/memorized";
 import AdhkarCard from "../adhkar/AdhkarCard";
 import { AlertHealthBanner } from "../prayer/NativeAlerts";
-import { DayNote, DuaCard, FavoritesCard, KhatmaCard, NextPrayerHero, ShareCorner, WeekCard, cardTranslation } from "./HomeBlocks";
+import { DayNote, DuaCard, FastDayPopup, FavoritesCard, KhatmaCard, NextPrayerHero, ShareCorner, WeekCard, cardTranslation } from "./HomeBlocks";
 
 // One random ayah per day, chosen only among verses of 6+ words that are not surah-opening letters. The text always comes from the bundled data.
 async function dailyAyah() {
@@ -142,6 +142,7 @@ export default function Home() {
 
       <div className="mt-3"><VerseOfDay /></div>
       <DayNote />
+      <FastDayPopup />
 
       <Link to="/quran" className="pat-card mx-4 mt-3 flex items-center justify-between rounded-[var(--radius-card)] px-6 py-6">
         <span>

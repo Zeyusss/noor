@@ -160,6 +160,8 @@ button, a { cursor: pointer; }
 :root[data-theme="dark"] {
   --tj-n: #8fb0ff; --tj-p: #56d8e8; --tj-o: #c79aff; --tj-m: #ff7ab8; --tj-g: #6ed278; --tj-q: #e6beaa; --tj-f: #e67850; --tj-c: #78a082; --tj-i: #c8a032; --tj-a: #d2dc8c; --tj-u: #d2a0c8; --tj-w: #14e6be; --tj-d: #78a0be; --tj-s: #8ca032;
 }
+/* the adhkar card: a soft bottom edge when the text continues below the fold */
+.dhikr-fade { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); }
 .tj { color: var(--c); }
 .tj-n { --c: var(--tj-n); } .tj-p { --c: var(--tj-p); } .tj-o { --c: var(--tj-o); } .tj-m { --c: var(--tj-m); }
 .tj-g { --c: var(--tj-g); } .tj-q { --c: var(--tj-q); } .tj-f { --c: var(--tj-f); } .tj-c { --c: var(--tj-c); }

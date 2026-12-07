@@ -231,6 +231,31 @@ export function FavoritesCard() {
   );
 }
 
+
+/** Monday and Thursday: one reminder that opens with the app on those days and stays dismissed for that day. The card on the
+    home screen stays as it is; this is the same words, shown once, because the owner asked for a popup. */
+export function FastDayPopup() {
+  const { L } = useL();
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const d = new Date(), w = d.getDay();
+    if (w !== 1 && w !== 4) return;
+    try { if (localStorage.getItem(`qk.fastPop.${dateKey(d)}`)) return; } catch { /* storage blocked: show once per open */ }
+    setShow(true);
+  }, []);
+  if (!show) return null;
+  const close = () => { try { localStorage.setItem(`qk.fastPop.${dateKey(new Date())}`, "1"); } catch { /* nothing */ } setShow(false); };
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-6" role="dialog" aria-modal="true" aria-labelledby="fast-h">
+      <div className="card w-full max-w-sm p-5 text-center">
+        <h2 id="fast-h" className="kufi text-lg text-brown">{L("الاثنين والخميس", "Monday and Thursday")}</h2>
+        <p className="mt-2 text-sm leading-7 text-ink">{L("يُستحب صيامهما، وفيهما تُعرض الأعمال على الله.", "Fasting them is recommended; deeds are presented to Allah on these days.")}</p>
+        <button type="button" onClick={close} className="mt-4 min-h-11 rounded-full bg-brown px-6 text-sm font-semibold text-white">{L("تمام", "Got it")}</button>
+      </div>
+    </div>
+  );
+}
+
 /** Today's six times with a check for each of the five prayers. The current prayer is highlighted. */
 // Each note shows only on its own day (device local day). Several can apply at once, so they stack. Hidden otherwise.
 export function DayNote() {
