@@ -11,14 +11,20 @@ export function Qada() {
   const total = FIVE.reduce((a, k) => a + (q[k] || 0), 0);
   return (
     <SubPage title={L("عدّاد القضاء", "Missed prayers counter")} sub={L("اكتب عدد الصلوات التي عليك، وكلما قضيت صلاة اضغط \"قضيت\"", "Set how many you owe and tap \"Made up\" for each one")}>
+      {/* Two lines per row: the name with the counter, then "made up" under them. On a narrow phone the English "Made up"
+          is too wide to share one line with the longest prayer name, and wrapping it there made the rows uneven. */}
       <ul className="mx-4 space-y-2">
         {FIVE.map((k) => (
-          <li key={k} className="card flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2 px-3 py-2">
-            <span className="min-w-14 shrink-0 font-bold text-ink">{L(...names[k])}</span>
-            <button aria-label={L("نقص واحدة", "Subtract one")} onClick={() => set(k, (q[k] || 0) - 1)} className="size-11 shrink-0 rounded-full border border-line text-xl text-brown">−</button>
-            <b className="counter-num min-w-10 flex-1 text-center text-2xl text-ink" dir="ltr">{nf(q[k] || 0)}</b>
-            <button aria-label={L("زوّد واحدة", "Add one")} onClick={() => set(k, (q[k] || 0) + 1)} className="size-11 shrink-0 rounded-full border border-line text-xl text-brown">+</button>
-            <button onClick={() => set(k, (q[k] || 0) - 1)} disabled={!q[k]} className={`${btn} px-4 disabled:border disabled:border-line disabled:bg-beige disabled:text-muted`}>{L("قضيت", "Made up")}</button>
+          <li key={k} className="card flex flex-col px-3 py-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-bold text-ink">{L(...names[k])}</span>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button aria-label={L("نقص واحدة", "Subtract one")} onClick={() => set(k, (q[k] || 0) - 1)} className="size-11 shrink-0 rounded-full border border-line text-xl text-brown">−</button>
+                <b className="counter-num min-w-10 text-center text-2xl text-ink" dir="ltr">{nf(q[k] || 0)}</b>
+                <button aria-label={L("زوّد واحدة", "Add one")} onClick={() => set(k, (q[k] || 0) + 1)} className="size-11 shrink-0 rounded-full border border-line text-xl text-brown">+</button>
+              </div>
+            </div>
+            <button onClick={() => set(k, (q[k] || 0) - 1)} disabled={!q[k]} className={`${btn} mt-1.5 self-end px-5 disabled:border disabled:border-line disabled:bg-beige disabled:text-muted`}>{L("قضيت", "Made up")}</button>
           </li>
         ))}
       </ul>
