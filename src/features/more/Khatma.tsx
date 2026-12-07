@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import SubPage, { useL } from "../../shared/components/SubPage";
 import AsyncView from "../../shared/components/AsyncView";
@@ -6,7 +6,7 @@ import { useAsync } from "../../shared/hooks/useAsync";
 import { quranService, lastRead } from "../quran/quranService";
 import { khatma, planToday, portion, pagesOf, posOf, streaks, missedDays, endDate, dayDate, ramadanPlan, type Plan } from "./lib/khatma";
 import { hadj } from "./lib/hijri";
-import { isNative, askNotifications } from "../prayer/native";
+import { isNative, askNotifications, openAppSettings, permissionState } from "../prayer/native";
 import { btn } from "./ui";
 import { Switch } from "./settingsUi";
 
@@ -17,6 +17,10 @@ export function Khatma() {
   const plan = khatma.use();
   const adj = hadj.use();
   const [state, retry] = useAsync(() => quranService.listSurahs(), []);
+  // the reminder is a phone notification: without permission the switch would look on and nothing would arrive
+  const [notif, setNotif] = useState<string | null>(null);
+  const refreshNotif = () => { if (isNative) permissionState().then((r) => setNotif(r.notifications)).catch(() => {}); };
+  useEffect(() => { refreshNotif(); const v = () => document.visibilityState === "visible" && refreshNotif(); document.addEventListener("visibilitychange", v); return () => document.removeEventListener("visibilitychange", v); }, []);
   const [pick, setPick] = useState<number | "ramadan" | "custom">(30);
   const [custom, setCustom] = useState("45");
   const [sel, setSel] = useState<number | null>(null);
@@ -130,6 +134,12 @@ export function Khatma() {
                 <div className="card overflow-hidden">
                   <Switch on={!!plan.remind?.on} onClick={() => setRemind(!plan.remind?.on)} label={L("فكّرني بورد اليوم", "Remind me of today's reading")} hint={isNative ? L("إشعار يومي في الوقت الذي تختاره", "A daily notification at the time you choose") : L("التذكير يعمل على تطبيق أندرويد فقط", "Reminders work in the Android app only")} />
                   {plan.remind?.on && <label className="flex items-center justify-between gap-3 border-t border-line px-4 py-3 text-sm font-semibold text-ink">{L("وقت التذكير", "Reminder time")}<input type="time" value={plan.remind.t} onChange={(e) => e.target.value && setRemind(true, e.target.value)} className="rounded-lg border border-gold/40 bg-card px-3 py-1.5" /></label>}
+                  {plan.remind?.on && isNative && notif !== null && notif !== "granted" && (
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line px-4 py-3">
+                      <p className="min-w-[10rem] flex-1 text-xs text-ink">{L("الإشعارات مقفولة للتطبيق، فالتذكير مش هيوصلك. اسمح بها من إعدادات الهاتف.", "Notifications are off for the app, so the reminder will not arrive. Allow them in the phone settings.")}</p>
+                      <button type="button" onClick={() => { askNotifications().then((g) => { if (!g) openAppSettings(); refreshNotif(); }).catch(() => openAppSettings()); }} className="min-h-10 shrink-0 rounded-full bg-brown px-4 text-xs font-semibold text-white">{L("اسمح", "Allow")}</button>
+                    </div>
+                  )}
                 </div>
                 <details className="card p-4">
                   <summary className="cursor-pointer text-sm font-bold text-brown">{L("ابدأ ختمة جديدة", "Start a new khatma")}</summary>

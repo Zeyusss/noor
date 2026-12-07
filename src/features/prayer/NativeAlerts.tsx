@@ -5,6 +5,7 @@ import { useL } from "../../shared/components/SubPage";
 import { btn } from "../more/ui";
 import { Collapsible, Row, Section, Switch } from "../more/settingsUi";
 import { FIVE } from "./log";
+import { khatma } from "../more/lib/khatma";
 import { usePrayerStore } from "./prayer";
 import { applyPrayedFromNotifications, clearMissedAdhan, DHIKR_EVERY, missedAdhanNow, takeRoute, windowOk, alertProblems, openBattery, openAppSettings, openSoundSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
 
@@ -271,7 +272,9 @@ function DhikrSection() {
 export function AlertHealthBanner() {
   const { L } = useL();
   const p = normPrefs(nativePrefs.use());
-  const anyOn = p.on || p.daily || p.kahf || p.dhikr;
+  // the khatma reminder is a phone notification too, so it needs the same warnings as the others
+  const khatmaRemind = !!khatma.use()?.remind?.on;
+  const anyOn = p.on || p.daily || p.kahf || p.dhikr || khatmaRemind;
   const [probs, setProbs] = useState<Problem[]>([]);
   const [hideBattery, setHideBattery] = useState(() => Number(localStorage.getItem("qk.warn.battery") ?? 0) > Date.now());
   useEffect(() => {

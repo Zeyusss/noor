@@ -85,9 +85,10 @@ export type Problem = "notifications" | "exact" | "volume" | "battery" | "schedu
 export async function alertProblems(): Promise<Problem[]> {
   if (!isNative) return [];
   const out: Problem[] = [];
-  try { const st = await permissionState(); if (st.notifications !== "granted") out.push("notifications"); if (!st.exact) out.push("exact"); } catch { /* unknown */ }
-  // the adhan plays on the alarm stream: at volume 0 the phone looks fine but the adhan is silent
   const p = normPrefs(nativePrefs.get());
+  // exact alarms only matter to the adhan and its spoken reminder; the other alerts are ordinary notifications
+  try { const st = await permissionState(); if (st.notifications !== "granted") out.push("notifications"); if (!st.exact && (p.on || p.pre)) out.push("exact"); } catch { /* unknown */ }
+  // the adhan plays on the alarm stream: at volume 0 the phone looks fine but the adhan is silent
   if (p.on && p.alarm && (await alarmVolumeMuted())) out.push("volume");
   if (!(await batteryUnrestricted())) out.push("battery");
   if (scheduleFailed) out.push("schedule");
