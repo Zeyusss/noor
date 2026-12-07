@@ -43,14 +43,27 @@ async function fromBundle<T>(path: string): Promise<T | null> {
   return null;
 }
 
+/** A saved copy is only used when it still looks like what the caller expects. A copy with the wrong shape would crash the
+ * screen, and the retry button would read the same copy again: the screen would stay broken until the user wiped their data. */
+function usable(path: string, v: unknown): boolean {
+  if (!v || typeof v !== "object") return false;
+  if (path === "/surah") return Array.isArray(v);
+  if (/^\/surah\/\d+\//.test(path)) return Array.isArray((v as { ayahs?: unknown }).ayahs);
+  return true;
+}
+
 function cached<T>(path: string): Promise<T> {
   const key = PREFIX + path;
   const running = inflight.get(path);
   if (running) return running as Promise<T>;
   const p = (async () => {
     try { const b = await fromBundle<T>(path); if (b) return b; } catch { /* fall through to the other copies */ }
-    try { const hit = localStorage.getItem(key); if (hit) return JSON.parse(hit) as T; } catch { /* unreadable copy: ask again */ }
-    try { const saved = await idb.getApi<T>(path); if (saved) return saved; } catch { /* no IndexedDB */ } // downloaded for offline use
+    try {
+      const hit = localStorage.getItem(key);
+      if (hit) { const v = JSON.parse(hit); if (usable(path, v)) return v as T; localStorage.removeItem(key); }
+    } catch { try { localStorage.removeItem(key); } catch { /* storage blocked */ } }
+    // downloaded for offline use
+    try { const saved = await idb.getApi<T>(path); if (saved) { if (usable(path, saved)) return saved; await idb.delApi(path); } } catch { /* no IndexedDB */ }
     return fromNetwork<T>(path);
   })().finally(() => inflight.delete(path));
   inflight.set(path, p);
