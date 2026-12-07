@@ -7,6 +7,7 @@ set -euo pipefail
 MODE="${1:-release}"
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(dirname "$HERE")"
 cd "$ROOT"; npm ci
+node scripts/check-tajweed-colours.mjs   # two tajweed colours a reader cannot tell apart must fail the build, not a review
 rm -rf "$HERE/www"; CAP=1 npx vite build --outDir "$HERE/www" --emptyOutDir
 cd "$HERE"; npm ci
 [ -d android ] || npx cap add android
