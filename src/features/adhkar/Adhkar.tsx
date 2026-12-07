@@ -99,13 +99,15 @@ export function AdhkarReader() {
               <h2 className="mx-4 text-center text-lg font-bold text-brown">{c.title}</h2>
               <p className="mt-1 text-center text-xs text-muted" aria-live="polite">{L(`الذكر ${nf(i + 1)} من ${nf(total)}`, `Dhikr ${i + 1} of ${total}`)}</p>
               <div className="mx-4 mt-3 h-1.5 overflow-hidden rounded-full bg-beige" aria-hidden><div className="h-full bg-gold" style={{ width: `${(c.items.filter((_, j) => left(j) === 0).length / total) * 100}%` }} /></div>
-              <div key={i} className={`card mx-4 mt-4 p-4 ${leaving ? "dhikr-out" : "dhikr-in"} ${rest === 0 && !leaving ? "opacity-70" : ""}`}>
+              <div key={i} className={`card mx-4 mt-4 max-h-[46dvh] overflow-y-auto p-4 ${leaving ? "dhikr-out" : "dhikr-in"} ${rest === 0 && !leaving ? "opacity-70" : ""}`}>
                 <span lang="ar" dir="rtl" className="quran-text block text-ink" style={ruled(22, 2.3)}>{it.t}</span>
                 <p className="mt-2 text-center text-xs text-muted">{it.st ? L(`التكرار: ${it.st.map((x) => nf(x.n)).join(" ثم ")}`, `Repeat: ${it.st.map((x) => x.n).join(", then ")}`) : it.n > 1 ? L(`التكرار: ${nf(it.n)} مرة`, `Repeat: ${it.n} times`) : L("مرة واحدة", "Once")}</p>
               </div>
-              <div className="my-6 flex flex-col items-center gap-2">
+              {/* the counter stays on the screen: on the long adhkar the text used to push it below the fold, so the reader
+                  could not see what was left without scrolling away from the words */}
+              <div className="sticky bottom-0 z-10 mt-4 flex flex-col items-center gap-1.5 bg-bg/95 pb-1 pt-2 backdrop-blur">
                 <button type="button" onClick={tap} aria-label={rest === 0 ? L("اكتمل", "Done") : L(`اضغط للعد، المتبقي ${nf(shown)}`, `Tap to count, ${shown} left`)}
-                  className={`grid size-36 place-items-center rounded-full border-4 text-5xl font-bold shadow-sm active:scale-95 ${rest === 0 ? "border-green bg-green text-white" : "border-gold bg-card text-brown"}`}>
+                  className={`grid size-28 place-items-center rounded-full border-4 text-4xl font-bold shadow-sm active:scale-95 ${rest === 0 ? "border-green bg-green text-white" : "border-gold bg-card text-brown"}`}>
                   {rest === 0 ? "✓" : nf(shown)}
                 </button>
                 {sg && rest > 0 && <span lang="ar" dir="rtl" className="quran-text block max-w-[18rem] text-center text-brown" style={ruled(18, 2.3)}>{L(`المرحلة ${nf(sg.i + 1)} من ${nf(sg.of)}: `, `Part ${sg.i + 1} of ${sg.of}: `)}{it.st![sg.i].t}</span>}
