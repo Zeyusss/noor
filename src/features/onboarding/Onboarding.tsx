@@ -119,7 +119,7 @@ function Flow() {
           <div className="border-t border-gold/20"><Switch on={p.fajr} label={L("أذان فجر خاص", "Special Fajr adhan")} onClick={() => setP({ fajr: !p.fajr })} /></div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => { stopPreview(); testAlert().catch(() => {}); }} className={btn}>{L("جرّب الأذان بعد 6 ثوانٍ", "Test in 6 seconds")}</button>
+          <button type="button" onClick={() => { stopPreview(); testAlert().catch(() => {}); }} className={btn}>{L("جرّب الأذان بعد ٦ ثوانٍ", "Test in 6 seconds")}</button>
           <button type="button" onClick={() => { stopAdhan(); stopPreview(); }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("إيقاف", "Stop")}</button>
         </div>
         <p className="text-xs text-muted">{L("يمكنك تجربة الصوت الآن والتطبيق مفتوح، أو إغلاق الشاشة والانتظار.", "You can test now with the app open, or lock the screen and wait.")}</p>

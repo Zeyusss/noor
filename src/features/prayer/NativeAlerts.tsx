@@ -113,7 +113,7 @@ export default function NativeAlerts() {
           {sw(p.alarm, L("شغّل الأذان حتى في وضع الصامت أو الاهتزاز", "Play even on silent or vibrate"), () => set({ alarm: !p.alarm }), L("يعمل بصوت المنبّه. إذا كان صوت المنبّه صفرًا أو كان «عدم الإزعاج» يمنع المنبّهات فلن تسمعه. لإيقاف الأذان استخدم زر «إيقاف» في الإشعار أو داخل التطبيق.", "Plays at the alarm volume. If the alarm volume is zero or Do Not Disturb blocks alarms, you will not hear it. To stop the adhan use the Stop button in the notification or inside the app."))}
           <Row>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => { stopPreview(); testAlert().then(() => setMsg(L("سيصلك تنبيه بعد 6 ثوانٍ ويعمل الصوت. يمكنك البقاء في التطبيق أو إغلاق الشاشة.", "The alert arrives in 6 seconds and the sound plays. Stay in the app or lock the screen.")), () => setMsg(L("تعذّر التجربة. تأكد من أن الإشعارات مسموحة.", "Test failed. Check that notifications are allowed."))); }} className={btn}>{L("جرّب بعد 6 ثوانٍ", "Test in 6 seconds")}</button>
+              <button type="button" onClick={() => { stopPreview(); testAlert().then(() => setMsg(L("سيصلك تنبيه بعد ٦ ثوانٍ ويعمل الصوت. يمكنك البقاء في التطبيق أو إغلاق الشاشة.", "The alert arrives in 6 seconds and the sound plays. Stay in the app or lock the screen.")), () => setMsg(L("تعذّر التجربة. تأكد من أن الإشعارات مسموحة.", "Test failed. Check that notifications are allowed."))); }} className={btn}>{L("جرّب بعد ٦ ثوانٍ", "Test in 6 seconds")}</button>
               <button type="button" onClick={() => { stopAdhan(); stopPreview(); }} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("إيقاف الأذان", "Stop the adhan")}</button>
             </div>
             {msg && <p role="status" className="mt-2 text-xs text-brown">{msg}</p>}
@@ -258,7 +258,7 @@ function DhikrSection() {
               {sounds.map(([id, name]) => <button key={id} type="button" role="radio" aria-checked={p.dhikrSound === id} onClick={() => nativePrefs.set({ ...p, dhikrSound: id })} className={`min-h-10 rounded-full border px-3 text-sm font-semibold ${p.dhikrSound === id ? "border-brown bg-brown text-white" : "border-gold/50 text-brown"}`}>{name}</button>)}
             </div>
             <p className="mt-2 text-xs text-muted">{L("الصوت يتبع وضع الصامت في هاتفك. يمكنك أيضًا تغييره من إعدادات إشعارات نور في أندرويد.", "The sound follows your phone's silent mode. You can also change it in Noor's notification settings in Android.")}</p>
-            <button type="button" onClick={() => testDhikr().then(() => setMsg(L("سيصلك إشعار بعد 6 ثوانٍ.", "A reminder arrives in 6 seconds.")), () => setMsg(L("تعذّر التجربة. تأكد من أن الإشعارات مسموحة.", "Test failed. Check that notifications are allowed.")))} className={`${btn} mt-3`}>{L("جرّب بعد 6 ثوانٍ", "Test in 6 seconds")}</button>
+            <button type="button" onClick={() => testDhikr().then(() => setMsg(L("سيصلك إشعار بعد ٦ ثوانٍ.", "A reminder arrives in 6 seconds.")), () => setMsg(L("تعذّر التجربة. تأكد من أن الإشعارات مسموحة.", "Test failed. Check that notifications are allowed.")))} className={`${btn} mt-3`}>{L("جرّب بعد ٦ ثوانٍ", "Test in 6 seconds")}</button>
           </Row>
         </>
       )}

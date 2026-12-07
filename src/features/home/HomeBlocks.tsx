@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ruled } from "../../shared/lib/ruled";
+import { ayahCount } from "../../shared/lib/plural";
 import { Link } from "react-router-dom";
 import AsyncView from "../../shared/components/AsyncView";
 import OrnamentNumber from "../../shared/components/OrnamentNumber";
@@ -247,7 +248,7 @@ export function SurahOfDay() {
               <OrnamentNumber n={s.number} size={44} />
               <span className="min-w-0 flex-1">
                 <span className="quran-text block text-2xl leading-[1.9] text-ink">{s.name}</span>
-                <span className="block text-xs text-muted">{lang === "ar" ? `${s.englishName} · ` : ""}{L(`${nf(s.numberOfAyahs)} آية · ${s.revelationType === "Meccan" ? "مكية" : "مدنية"}`, `${s.englishName} · ${s.numberOfAyahs} ayahs · ${s.revelationType}`)}</span>
+                <span className="block text-xs text-muted">{lang === "ar" ? `${s.englishName} · ` : ""}{L(`${ayahCount(s.numberOfAyahs, "ar", nf)} · ${s.revelationType === "Meccan" ? "مكية" : "مدنية"}`, `${s.englishName} · ${s.numberOfAyahs} ayahs · ${s.revelationType}`)}</span>
               </span>
               <span className="text-sm font-semibold text-brown">{L("اقرأ", "Read")}</span>
             </Link>

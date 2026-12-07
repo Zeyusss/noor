@@ -72,7 +72,7 @@ export function Khatma() {
                 <div className="card p-4 text-center">
                   <div className="relative mx-auto size-28">
                     <svg viewBox="0 0 100 100" className="size-28 -rotate-90" aria-hidden><circle cx="50" cy="50" r={R} fill="none" stroke="var(--beige)" strokeWidth="9" /><circle cx="50" cy="50" r={R} fill="none" stroke="var(--gold)" strokeWidth="9" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} /></svg>
-                    <span className="absolute inset-0 grid place-items-center text-xl font-bold text-brown">{nf(pct)}٪</span>
+                    <span className="absolute inset-0 grid place-items-center text-xl font-bold text-brown">{nf(pct)}{lang === "ar" ? "٪" : "%"}</span>
                   </div>
                   <p className="mt-2 font-bold text-ink">{L(`ختمة ${nf(plan.days)} يوم · يوم ${nf(di + 1)}`, `${plan.days}-day khatma · day ${di + 1}`)}</p>
                   <p className="text-xs text-muted">{L(`ستنتهي بإذن الله يوم ${fmt(endDate(plan))}`, `Finishing, God willing, on ${fmt(endDate(plan))}`)}</p>
