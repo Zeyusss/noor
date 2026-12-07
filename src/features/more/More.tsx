@@ -4,17 +4,17 @@ import { DUA_REFS } from "./lib/duas";
 import { row } from "./ui";
 
 export default function More() {
-  const { L, nf } = useL();
+  const { L, nf, lang } = useL();
   type Item = [string, string, string, string];
   const groups: [string, Item[]][] = [
     [L("العبادة والأذكار", "Worship and remembrance"), [
-      ["/more/adhkar", L("الأذكار", "Adhkar"), L("صباح ومساء ونوم وبعد الصلاة", "Morning, evening, sleep and after prayer"), "ذكر"],
-      ["/more/ruqyah", L("الرقية الشرعية", "Ruqyah"), L("آيات وأدعية ثابتة مع المصدر", "Verses and supplications with sources"), "رقية"],
-      ["/more/tasbih", L("السبحة", "Tasbih"), L("عدّاد أذكار مع تصفير واهتزاز خفيف", "Dhikr counter with a light buzz"), "سبح"],
-      ["/khatma", L("خطة الختمة", "Khatma plan"), L("اختم القرآن في المدة التي تناسبك", "Finish the Quran in the time that suits you"), "ختم"],
-      ["/more/qada", L("عدّاد القضاء", "Missed prayers counter"), L("الصلوات الفائتة وقضاؤها", "Prayers you are making up"), "قضاء"],
-      ["/more/names", L("أسماء الله الحسنى", "Names of Allah"), L("٩٩ اسم، واسم لكل يوم", "99 names, one for each day"), "٩٩"],
-      ["/more/duas", L("أدعية من القرآن", "Quran supplications"), L(`${nf(DUA_REFS.length)} دعاء`, `${nf(DUA_REFS.length)} duas`), "دعاء"],
+      ["/more/adhkar", L("الأذكار", "Adhkar"), L("صباح ومساء ونوم وبعد الصلاة", "Morning, evening, sleep and after prayer"), L("ذكر", "Dhikr")],
+      ["/more/ruqyah", L("الرقية الشرعية", "Ruqyah"), L("آيات وأدعية ثابتة مع المصدر", "Verses and supplications with sources"), L("رقية", "Ruqya")],
+      ["/more/tasbih", L("السبحة", "Tasbih"), L("عدّاد أذكار مع تصفير واهتزاز خفيف", "Dhikr counter with a light buzz"), L("سبح", "Tasbih")],
+      ["/khatma", L("خطة الختمة", "Khatma plan"), L("اختم القرآن في المدة التي تناسبك", "Finish the Quran in the time that suits you"), L("ختم", "Khatm")],
+      ["/more/qada", L("عدّاد القضاء", "Missed prayers counter"), L("الصلوات الفائتة وقضاؤها", "Prayers you are making up"), L("قضاء", "Qada")],
+      ["/more/names", L("أسماء الله الحسنى", "Names of Allah"), L("٩٩ اسم، واسم لكل يوم", "99 names, one for each day"), L("٩٩", "99")],
+      ["/more/duas", L("أدعية من القرآن", "Quran supplications"), L(`${nf(DUA_REFS.length)} دعاء`, `${nf(DUA_REFS.length)} duas`), L("دعاء", "Dua")],
     ]],
     [L("القرآن", "Quran"), [
       ["/favorites", L("المفضلة", "Favorites"), L("آياتك وسورك المفضلة", "Your saved verses and surahs"), "♥"],
@@ -22,16 +22,16 @@ export default function More() {
       ["/search", L("البحث في القرآن", "Search the Quran"), L("بالعربية أو بالترجمة", "In Arabic or in a translation"), "⌕"],
     ]],
     [L("أدوات", "Tools"), [
-      ["/more/calendar", L("التقويم والمناسبات", "Calendar and occasions"), L("رمضان والأعياد", "Ramadan and the Eids"), "هجري"],
-      ["/more/zakat", L("حاسبة الزكاة", "Zakat calculator"), L("النصاب والمقدار", "Nisab and the amount"), "٢٫٥٪"],
+      ["/more/calendar", L("التقويم والمناسبات", "Calendar and occasions"), L("رمضان والأعياد", "Ramadan and the Eids"), L("هجري", "Hijri")],
+      ["/more/zakat", L("حاسبة الزكاة", "Zakat calculator"), L("النصاب والمقدار", "Nisab and the amount"), L("٢٫٥٪", "2.5%")],
     ]],
     [L("الإعدادات والمساعدة", "Settings and help"), [
       ["/downloads", L("التحميلات", "Downloads"), L("القراءة والاستماع بدون إنترنت", "Read and listen offline"), "⇩"],
       ["/more/settings", L("الإعدادات", "Settings"), L("المدينة وطريقة الحساب والقارئ", "Location, calculation method and reciter"), "⚙"],
-      ["/more/permissions", L("الأذونات", "Permissions"), L("ما يستخدمه التطبيق ولماذا", "What the app uses and why"), "إذن"],
-      ["/help", L("المساعدة والدعم", "Help and support"), L("تواصل معنا", "Contact us"), "؟"],
-      ["/sources", L("المصادر والتراخيص", "Sources and licences"), L("من أين جاء القرآن والبيانات", "Where the Quran and data come from"), "مصادر"],
-      ["/privacy", L("سياسة الخصوصية", "Privacy policy"), L("ما الذي يُحفظ وما الذي يُرسل", "What is stored and what is sent"), "أمان"],
+      ["/more/permissions", L("الأذونات", "Permissions"), L("ما يستخدمه التطبيق ولماذا", "What the app uses and why"), L("إذن", "Info")],
+      ["/help", L("المساعدة والدعم", "Help and support"), L("تواصل معنا", "Contact us"), L("؟", "?")],
+      ["/sources", L("المصادر والتراخيص", "Sources and licences"), L("من أين جاء القرآن والبيانات", "Where the Quran and data come from"), L("مصادر", "Sources")],
+      ["/privacy", L("سياسة الخصوصية", "Privacy policy"), L("ما الذي يُحفظ وما الذي يُرسل", "What is stored and what is sent"), L("أمان", "Privacy")],
     ]],
   ];
   return (
@@ -43,7 +43,7 @@ export default function More() {
             {items.map(([to, title, desc, mark]) => (
               <li key={to}>
                 <Link to={to} className={row}>
-                  <span className="grid size-11 shrink-0 place-items-center rounded-full border border-gold/60 bg-beige text-sm font-bold text-brown" aria-hidden>{mark}</span>
+                  <span className={`grid size-11 shrink-0 place-items-center rounded-full border border-gold/60 bg-beige font-bold text-brown ${lang === "en" ? "px-0.5 text-[10px] leading-none" : "text-sm"}`} aria-hidden>{mark}</span>
                   <span className="min-w-0 flex-1"><span className="block font-bold text-ink">{title}</span><span className="block text-xs text-muted">{desc}</span></span>
                 </Link>
               </li>
