@@ -1,4 +1,5 @@
 import { isNative } from "../../prayer/native";
+import { quranService } from "../../quran/quranService";
 import { dayDate, pagesOf, planToday, portion, type Plan } from "./khatma";
 
 // Daily reminder for the khatma. Uses local notifications, scheduled 30 days ahead each time the app opens or the plan changes.
@@ -10,8 +11,20 @@ const plugin = async () => ({ LN: (await import("@capacitor/local-notifications"
 export async function syncKhatmaReminder(plan: Plan | null, names: string[] | null, counts: number[] | null) {
   if (!isNative) return;
   const { LN } = await plugin();
-  try { const pending = (await LN.getPending()).notifications.filter((n) => n.id >= KH); if (pending.length) await LN.cancel({ notifications: pending.map((n) => ({ id: n.id })) }); } catch { /* nothing pending */ }
-  if (!plan || !plan.remind?.on || !names || !counts) return;
+  const pendingNow = async () => {
+    try { return (await LN.getPending()).notifications.filter((n) => n.id >= KH); } catch { return []; }
+  };
+  // the reminder is off or the plan is gone: nothing should stay scheduled
+  if (!plan || !plan.remind?.on) {
+    const pending = await pendingNow();
+    if (pending.length) await LN.cancel({ notifications: pending.map((n) => ({ id: n.id })) }).catch(() => {});
+    return;
+  }
+  // the surah list is not here yet (first run without a connection). Fetch it here rather than giving up: the old list must not
+  // be cancelled before a new one can be built, or the reminder disappears and nothing takes its place.
+  if (!names || !counts) {
+    try { const s = await quranService.listSurahs(); names = s.map((x) => x.name); counts = s.map((x) => x.numberOfAyahs); } catch { return; }
+  }
   if ((await LN.checkPermissions()).display !== "granted") return;
   const [h, m] = plan.remind.t.split(":").map(Number), ar = lang() === "ar", now = Date.now(), di0 = planToday(plan), set = new Set(plan.done);
   const items = [];
@@ -24,5 +37,9 @@ export async function syncKhatmaReminder(plan: Plan | null, names: string[] | nu
     items.push({ id: KH + di, schedule: { at: d, allowWhileIdle: true }, title: ar ? "ورد اليوم" : "Today's reading",
       body: ar ? `${nm(pt.from.surah)} ${pt.from.ayah} ← ${nm(pt.to.surah)} ${pt.to.ayah} · حوالي ${pagesOf(pt.count)} صفحة` : `${nm(pt.from.surah)} ${pt.from.ayah} to ${nm(pt.to.surah)} ${pt.to.ayah} · about ${pagesOf(pt.count)} pages`, smallIcon: "ic_stat_noor" });
   }
+  // schedule first, then drop only the ones this plan no longer uses: a failure in between leaves the old reminder in place
+  const keep = new Set(items.map((i) => i.id));
+  const stale = (await pendingNow()).filter((n) => !keep.has(n.id));
+  if (stale.length) await LN.cancel({ notifications: stale.map((n) => ({ id: n.id })) }).catch(() => {});
   if (items.length) await LN.schedule({ notifications: items });
 }
