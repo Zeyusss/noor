@@ -154,7 +154,12 @@ public class AdhanScheduler {
                 JSONObject o = a.getJSONObject(k); long at = o.getLong("at");
                 // a missed alert (phone was off) still rings if it is under 10 minutes late
                 int id = o.optInt("id", 0);
-                if (at < last || (at == last && id <= lastId) || at < now - 10 * 60 * 1000) continue;
+                // a reminder that Android delayed (Doze, or inexact alarms) is still worth ringing an hour late; an adhan is not,
+                // so the time-sensitive kinds keep the short window. Dropping a delayed reminder is how "it sometimes does not
+                // arrive" happens: the alarm goes off late, nothing rings, and the next one is armed instead.
+                String kind = o.optString("kind", "adhan");
+                long late = ("dhikr".equals(kind) || "daily".equals(kind) || "kahf".equals(kind)) ? 60 * 60 * 1000L : 10 * 60 * 1000L;
+                if (at < last || (at == last && id <= lastId) || at < now - late) continue;
                 if (best == null || at < best.getLong("at") || (at == best.getLong("at") && id < best.optInt("id", 0))) best = o;
             }
             if (best == null) return;
