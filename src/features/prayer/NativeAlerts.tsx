@@ -318,7 +318,7 @@ export function AlertHealthBanner() {
       )}
       {row("schedule", L("تعذّر ضبط التنبيهات على الهاتف، فممكن مفيش أذان متسجل.", "The alerts could not be set on the phone, so the adhan may not be scheduled."), L("حاول تاني", "Try again"), () => { syncAlerts().finally(() => alertProblems().then(setProbs).catch(() => {})); })}
       {row("notifications", L("الإشعارات مغلقة للتطبيق، فلن يظهر الأذان ولا الأذكار ولا الرسائل حتى تسمح بها.", "Notifications are off for the app, so the adhan, dhikr and messages will not show until you allow them."), L("اسمح", "Allow"), () => { askNotifications().then((g) => { if (!g) openAppSettings(); }).catch(() => openAppSettings()); })}
-      {row("exact", L("المنبّهات الدقيقة غير مسموحة، لذلك قد يؤخر أندرويد الأذان.", "Exact alarms are not allowed, so Android may delay the adhan."), L("سماح", "Allow"), () => { openExactSettings().catch(() => {}); })}
+      {row("exact", L("المنبّهات الدقيقة غير مسموحة، لذلك قد يؤخر أندرويد التنبيه أو يفوّته.", "Exact alarms are not allowed, so Android may delay an alert or miss it."), L("سماح", "Allow"), () => { openExactSettings().catch(() => {}); })}
       {row("volume", L("صوت المنبّه في الهاتف على صفر، فالأذان هيطلع ساكت. ارفع صوت المنبّه.", "The phone's alarm volume is at zero, so the adhan would be silent. Turn it up."), L("الصوت", "Sound"), () => { openSoundSettings(); })}
       {row("battery", L("بطارية التطبيق مقيّدة. اجعلها \"بدون قيود\" حتى لا يتأخر الأذان.", "Battery use is restricted. Set it to Unrestricted so the adhan is not delayed."), L("البطارية", "Battery"), () => { openBattery(); })}
     </div>

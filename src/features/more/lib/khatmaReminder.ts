@@ -3,8 +3,10 @@ import { quranService } from "../../quran/quranService";
 import { dayDate, pagesOf, planToday, portion, type Plan } from "./khatma";
 
 // Daily reminder for the khatma. Uses local notifications, scheduled 30 days ahead each time the app opens or the plan changes.
-// Ids start at KH so they never clash with prayer alerts.
-const KH = 1900000000, AHEAD = 30;
+// The ids sit in their own block, apart from every prayer and dhikr alert.
+// own id block (see the map in ../../prayer/alertList), and the block this file used before the move, so a reminder saved by an
+// older build is cancelled rather than left to ring
+const KH = 2000000000, LEGACY = 1900000000, BLOCK = 1000, AHEAD = 30;
 const lang = () => (localStorage.getItem("qk.lang") === "en" ? "en" : "ar");
 const plugin = async () => ({ LN: (await import("@capacitor/local-notifications")).LocalNotifications });
 
@@ -12,7 +14,7 @@ export async function syncKhatmaReminder(plan: Plan | null, names: string[] | nu
   if (!isNative) return;
   const { LN } = await plugin();
   const pendingNow = async () => {
-    try { return (await LN.getPending()).notifications.filter((n) => n.id >= KH); } catch { return []; }
+    try { return (await LN.getPending()).notifications.filter((n) => (n.id >= KH && n.id < KH + BLOCK) || (n.id >= LEGACY && n.id < LEGACY + BLOCK)); } catch { return []; }
   };
   // the reminder is off or the plan is gone: nothing should stay scheduled
   if (!plan || !plan.remind?.on) {

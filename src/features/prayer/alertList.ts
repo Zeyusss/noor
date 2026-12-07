@@ -42,6 +42,10 @@ export const normPrefs = (p: Omit<Partial<NativePrefs>, "sound"> & { sound?: str
 const ADHAN_VOICES: string[] = ["muezzin1", "muezzin2", "muezzin3", "haram", "muezzin1-loud", "muezzin3-loud", "haram-loud"];
 export const isAdhanVoice = (s: AlertSound) => ADHAN_VOICES.includes(s);
 
+// Alert ids, one block each, so a range check can never catch another kind by accident. All of them stay under 2^31-1,
+// which is what the phone side stores them in:
+//   1.0e9 adhan · 1.5e9 Al-Kahf · 1.6e9 dhikr · 1.7e9 after-adhan question · 1.8e9 pre-adhan · 1.9e9 the two daily messages
+//   2.0e9 khatma reminder (the only kind that goes through the notification plugin, see khatmaReminder.ts)
 export const DAYS = 60; // scheduled ahead each time the app opens; the phone keeps them after a restart. The native part warns when under 7 days are left.
 const NAMES: Record<Five, [string, string]> = { Fajr: ["الفجر", "Fajr"], Dhuhr: ["الظهر", "Dhuhr"], Asr: ["العصر", "Asr"], Maghrib: ["المغرب", "Maghrib"], Isha: ["العشاء", "Isha"] };
 const pad = (n: number) => String(n).padStart(2, "0");
