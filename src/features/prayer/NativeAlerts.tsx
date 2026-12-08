@@ -7,7 +7,7 @@ import { Collapsible, Row, Section, Switch } from "../more/settingsUi";
 import { FIVE } from "./log";
 import { khatma } from "../more/lib/khatma";
 import { usePrayerStore } from "./prayer";
-import { applyPrayedFromNotifications, channelsOffNow, clearMissedAdhan, DHIKR_EVERY, missedAdhanNow, takeRoute, windowOk, alertProblems, openBattery, openAppSettings, openSoundSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
+import { applyPrayedFromNotifications, channelsOffNow, clearMissedAdhan, DHIKR_EVERY, missedAdhanNow, missedRemindersNow, takeRoute, windowOk, alertProblems, openBattery, openAppSettings, openSoundSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
 import { channelNames } from "./channelNames";
 
 /** Keeps the phone's scheduled alerts in step with the saved place, method and choices. Renders nothing. */
@@ -271,7 +271,7 @@ function DhikrSection() {
 
 /** Banner for the prayer times screen: shows only when alerts are on and something can stop the adhan from ringing on time. */
 export function AlertHealthBanner() {
-  const { L, lang } = useL();
+  const { L, lang, nf } = useL();
   const p = normPrefs(nativePrefs.use());
   // the khatma reminder is a phone notification too, so it needs the same warnings as the others
   const khatmaRemind = !!khatma.use()?.remind?.on;
@@ -290,6 +290,7 @@ export function AlertHealthBanner() {
   if (!isNative || !anyOn || shown.length === 0) return null;
   const noNotif = shown.includes("notifications");
   const missed = missedAdhanNow();
+  const reminders = missedRemindersNow();
   const nm = missed ? NAMES[missed.prayer as keyof typeof NAMES] : null;
   // a prayer whose adhan was due while the app was closed and never rang: the phone stopped it, or it was off
   const missedText = !missed ? "" : missed.n > 1
@@ -307,10 +308,13 @@ export function AlertHealthBanner() {
   );
   return (
     <div role="alert" className="card mx-4 mt-3 border border-gold/60 bg-[#fff3d9] p-3">
-      <p className="text-sm font-bold text-brown">{noNotif ? L("الإشعارات مقفولة: لن يظهر أي تنبيه", "Notifications are off: no alert will show") : shown.includes("missed") ? L("أذان فات من غير ما يرفع", "An adhan was missed") : L("قد لا يصدر الأذان في وقته", "The adhan may not ring on time")}</p>
+      <p className="text-sm font-bold text-brown">{noNotif ? L("الإشعارات مقفولة: لن يظهر أي تنبيه", "Notifications are off: no alert will show") : missed ? L("أذان فات من غير ما يرفع", "An adhan was missed") : reminders > 0 ? L("تذكير فات من غير ما يرن", "A reminder did not ring") : L("قد لا يصدر الأذان في وقته", "The adhan may not ring on time")}</p>
       {shown.includes("missed") && (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-1.5">
-          <p className="min-w-[10rem] flex-1 text-xs text-ink">{missedText} {L("اسمح له بالعمل في الخلفية.", "Allow it to run in the background.")}</p>
+          <div className="min-w-[10rem] flex-1">
+            {missed && <p className="text-xs text-ink">{missedText} {L("اسمح له بالعمل في الخلفية.", "Allow it to run in the background.")}</p>}
+            {reminders > 0 && <p className={missed ? "mt-1 text-xs text-ink" : "text-xs text-ink"}>{L(`فاتك ${nf(reminders)} تذكير من غير ما يرن، غالبًا الهاتف وقف التطبيق أو كان مقفول.`, `${reminders} reminder${reminders > 1 ? "s" : ""} came due and did not ring. The phone most likely stopped the app, or it was off.`)}</p>}
+          </div>
           <div className="flex shrink-0 gap-2">
             <button type="button" onClick={() => { clearMissedAdhan(); alertProblems().then(setProbs).catch(() => {}); }} className="min-h-10 rounded-full border border-brown px-3 text-xs font-semibold text-brown">{L("حسنًا", "OK")}</button>
             <button type="button" onClick={() => openAppSettings()} className="min-h-10 rounded-full bg-brown px-4 text-xs font-semibold text-white">{L("الإعداد", "Settings")}</button>

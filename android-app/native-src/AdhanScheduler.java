@@ -23,9 +23,6 @@ public class AdhanScheduler {
         return am.canScheduleExactAlarms();
     }
 
-    /** An adhan that was due longer ago than this and never rang counts as missed. */
-    static final long MISSED_MS = 10L * 60 * 1000;
-
     /** Adhans in the list the app is about to replace that were due while it was closed and never rang: the phone was off, or an OEM
      * stopped the app. The last one that rang is kept in `lastAt`/`lastId`, so anything due after it and still unfired is missed. */
     static JSONObject missedIn(Context c, String oldJson) {
@@ -37,18 +34,17 @@ public class AdhanScheduler {
             long lastAt = p.getLong("lastAt", 0);
             int lastId = p.getInt("lastId", Integer.MAX_VALUE);
             long now = System.currentTimeMillis();
-            int n = 0; long newest = 0; String prayer = "";
+            long[] ats = new long[a.length()];
+            int[] ids = new int[a.length()];
+            String[] kinds = new String[a.length()];
             for (int k = 0; k < a.length(); k++) {
                 JSONObject o = a.getJSONObject(k);
-                if (!"adhan".equals(o.optString("kind", "adhan"))) continue;
-                long at = o.getLong("at");
-                int id = o.optInt("id", 0);
-                if (at < lastAt || (at == lastAt && id <= lastId)) continue; // it rang
-                if (at > now - MISSED_MS) continue; // not due yet, or due just now
-                n++;
-                if (at >= newest) { newest = at; prayer = o.optString("p", ""); }
+                ats[k] = o.getLong("at"); ids[k] = o.optInt("id", 0); kinds[k] = o.optString("kind", "adhan");
             }
-            if (n > 0) { r.put("missed", n); r.put("missedPrayer", prayer); }
+            int[] t = AdhanMissed.tally(ats, ids, kinds, lastAt, lastId, now);
+            if (t[0] > 0) { r.put("missed", t[0]); r.put("missedPrayer", t[2] >= 0 ? a.getJSONObject(t[2]).optString("p", "") : ""); }
+            // a reminder that was due while the app was closed is worth telling too: it is the "it sometimes does not ring" complaint
+            if (t[1] > 0) r.put("missedReminders", t[1]);
         } catch (Exception ignored) { }
         return r;
     }

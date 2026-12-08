@@ -29,6 +29,7 @@ public class NoorAdhanPlugin extends Plugin {
             r.put("exact", AdhanScheduler.canExact(getContext()));
             // an adhan that was due while the app was closed and never rang: the web side shows it instead of staying silent about it
             if (saved.optInt("missed", 0) > 0) { r.put("missed", saved.optInt("missed", 0)); r.put("missedPrayer", saved.optString("missedPrayer", "")); }
+            if (saved.optInt("missedReminders", 0) > 0) r.put("missedReminders", saved.optInt("missedReminders", 0));
             call.resolve(r);
         } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
     }

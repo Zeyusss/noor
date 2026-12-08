@@ -13,7 +13,7 @@ export type { AlertSound, NativePrefs };
 import { cityLabel } from "./cities";
 
 interface NoorAdhanPlugin {
-  schedule(o: { items: Item[]; alarmStream: boolean }): Promise<{ count: number; exact: boolean; missed?: number; missedPrayer?: string }>;
+  schedule(o: { items: Item[]; alarmStream: boolean }): Promise<{ count: number; exact: boolean; missed?: number; missedPrayer?: string; missedReminders?: number }>;
   cancelAll(): Promise<void>;
   test(o: { item: Item; alarmStream: boolean }): Promise<void>;
   stop(): Promise<void>;
@@ -50,8 +50,11 @@ export async function openExactSettings() { const { LN } = await plugin(); await
 
 /** An adhan that was due while the app was closed and never rang (the phone was off, or an OEM stopped the app). Kept until the user sees it. */
 let missedAdhan: { n: number; prayer: string } | null = null;
+/** Reminders that came due while the app was closed and never rang: the same "it sometimes does not ring" complaint. */
+let missedReminders = 0;
 export const missedAdhanNow = () => missedAdhan;
-export const clearMissedAdhan = () => { missedAdhan = null; };
+export const missedRemindersNow = () => missedReminders;
+export const clearMissedAdhan = () => { missedAdhan = null; missedReminders = 0; };
 /** The last attempt to put the alerts on the phone failed, so nothing is scheduled and the user has to be told. */
 let scheduleFailed = false;
 /** Replace every pending alert with the next DAYS days of adhan alerts, pre-prayer reminders and the Friday Al-Kahf reminder. */
@@ -72,6 +75,7 @@ export async function syncAlerts(): Promise<number> {
       city: wantAdhan ? cityLabel(s.loc!, l === 0 ? "ar" : "en") ?? "" : "" });
     const r = await Native.schedule({ items, alarmStream: p.alarm });
     if (r.missed && r.missed > 0) missedAdhan = { n: r.missed, prayer: r.missedPrayer ?? "" };
+    if (r.missedReminders && r.missedReminders > 0) missedReminders = r.missedReminders;
     scheduleFailed = false;
     return r.count;
   } catch {
@@ -102,7 +106,7 @@ export async function alertProblems(): Promise<Problem[]> {
   if (p.on && p.alarm && (await alarmVolumeMuted())) out.push("volume");
   if (!(await batteryUnrestricted())) out.push("battery");
   if (scheduleFailed) out.push("schedule");
-  if (missedAdhan) out.push("missed");
+  if (missedAdhan || missedReminders > 0) out.push("missed");
   // a channel can be off while the app's own notification permission is granted, and then those alerts never appear
   if ((await channelsOff()).length) out.push("channels");
   return out;
