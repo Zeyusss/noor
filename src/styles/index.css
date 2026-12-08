@@ -166,14 +166,14 @@ button, a { cursor: pointer; }
   /* qalqalah sky blue */
   --tj-q: #0d6f96;
   /* written but not pronounced: iqlab, the idghams, hamzat wasl, lam shamsiyyah */
-  --tj-i: #5c574f; --tj-a: #5c574f; --tj-u: #5c574f; --tj-w: #5c574f; --tj-d: #5c574f; --tj-s: #5c574f;
+  --tj-i: #54595f; --tj-a: #54595f; --tj-u: #54595f; --tj-w: #54595f; --tj-d: #54595f; --tj-s: #54595f;
 }
 :root[data-theme="dark"] {
   /* the same hues lifted for a dark page; the madds keep their order of warmth rather than of darkness */
   --tj-n: #d7a86e; --tj-p: #ffa040; --tj-o: #fb6f6f; --tj-m: #ef9c96;
   --tj-g: #7fd08a; --tj-f: #7fd08a; --tj-c: #7fd08a;
   --tj-q: #6fc9ea;
-  --tj-i: #a99f92; --tj-a: #a99f92; --tj-u: #a99f92; --tj-w: #a99f92; --tj-d: #a99f92; --tj-s: #a99f92;
+  --tj-i: #8f9aa3; --tj-a: #8f9aa3; --tj-u: #8f9aa3; --tj-w: #8f9aa3; --tj-d: #8f9aa3; --tj-s: #8f9aa3;
 }
 /* the adhkar card: a soft bottom edge when the text continues below the fold */
 .dhikr-fade { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); }

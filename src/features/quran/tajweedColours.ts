@@ -29,12 +29,12 @@ export const CONVENTION: Record<string, Record<Theme, string>> = {
   // qalqalah sky blue
   q: { light: "#0d6f96", dark: "#6fc9ea" },
   // written but not pronounced: iqlab, the idghams, hamzat wasl, lam shamsiyyah
-  i: { light: "#5c574f", dark: "#a99f92" },
-  a: { light: "#5c574f", dark: "#a99f92" },
-  u: { light: "#5c574f", dark: "#a99f92" },
-  w: { light: "#5c574f", dark: "#a99f92" },
-  d: { light: "#5c574f", dark: "#a99f92" },
-  s: { light: "#5c574f", dark: "#a99f92" },
+  i: { light: "#54595f", dark: "#8f9aa3" },
+  a: { light: "#54595f", dark: "#8f9aa3" },
+  u: { light: "#54595f", dark: "#8f9aa3" },
+  w: { light: "#54595f", dark: "#8f9aa3" },
+  d: { light: "#54595f", dark: "#8f9aa3" },
+  s: { light: "#54595f", dark: "#8f9aa3" },
 };
 
 const HEX = /^#[0-9a-f]{6}$/;
