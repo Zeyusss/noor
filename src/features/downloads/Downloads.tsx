@@ -106,7 +106,7 @@ export default function Downloads() {
                   : <span className="text-xs text-muted">{t("dlRunning")} {nf(j.done)}/{nf(j.total)}</span>}
               </div>
               {j.error
-                ? <p className="mt-1 text-xs text-red-700">{t("dlFailed")}</p>
+                ? <p className="mt-1 text-xs text-red-700">{j.noSpace ? t("dlNoSpace") : t("dlFailed")}</p>
                 : <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-beige"><div className="h-full bg-gold transition-all" style={{ width: `${(j.done / Math.max(j.total, 1)) * 100}%` }} /></div>}
             </li>
           );

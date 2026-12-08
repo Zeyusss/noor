@@ -5,6 +5,7 @@ import { settings } from "../settings/settings";
 import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { audioBytes, audioUrlsOf, itemId, textPathsFor } from "./lib/downloadMath";
+import { ESTIMATE, canStart, cacheCap, planEvictions, type Space } from "./lib/storagePolicy";
 
 // Offline downloads. Text goes to IndexedDB, audio files go to the Cache API ("quran-audio"),
 // which the service worker serves back when the network is gone.
@@ -14,7 +15,7 @@ export type Kind = "text" | "audio" | "full";
 export const fullUrl = (n: number, ed: string) => `https://cdn.islamic.network/quran/audio-surah/128/${ed}/${n}.mp3`;
 const fullFile = (n: number, ed: string) => `noor-audio/${ed}/${n}.mp3`;
 export interface Item { id: string; surah: number; kind: Kind; edition: string; editionName: string; name: string; englishName: string; bytes: number; count: number; at: number }
-export interface Job { done: number; total: number; error?: boolean }
+export interface Job { done: number; total: number; error?: boolean; noSpace?: boolean }
 
 // A download belongs to one translation (text) or one reciter (audio), so changing either never deletes what was downloaded.
 /** Android app: the downloaded file on the phone, as an address the player can open (null on the web or when not downloaded). */
@@ -45,6 +46,21 @@ export async function refresh() {
 }
 if (typeof indexedDB !== "undefined") refresh().catch(() => {});
 
+/** What the phone says about its space, or zeros when it will not say. */
+async function spaceNow(): Promise<Space> {
+  try { const e = await navigator.storage.estimate(); return { quota: e.quota ?? 0, usage: e.usage ?? 0 }; } catch { return { quota: 0, usage: 0 }; }
+}
+
+/** Keep the downloads under the app's share of the space: the oldest go first. */
+async function prune(s: Space) {
+  const cap = cacheCap(s);
+  if (!cap) return;
+  for (const id of planEvictions(items, 0, cap)) {
+    const it = items.find((i) => i.id === id);
+    if (it) await offline.remove(it);
+  }
+}
+
 function duration(url: string): Promise<number> {
   return new Promise((res) => {
     const a = new Audio(); a.preload = "metadata";
@@ -69,6 +85,9 @@ export const offline = {
     const ed = currentEdition(kind);
     const id = idOf(meta.number, kind, ed.id);
     if (jobs[id]) return;
+    // a download that cannot fit would fail halfway and leave the phone full: say so before it starts
+    const room = canStart(ESTIMATE[kind], await spaceNow());
+    if (!room.ok) { setJob(id, { done: 0, total: 1, error: true, noSpace: true }); return; }
     setJob(id, { done: 0, total: 1 });
     try {
       navigator.storage?.persist?.().catch(() => {});
@@ -118,7 +137,7 @@ export const offline = {
         await idb.putApi(audioPath(meta.number, ed.id), aud); count = urls.length;
       }
       await idb.putItem({ id, surah: meta.number, kind, edition: ed.id, editionName: ed.name, name: meta.name, englishName: meta.englishName, bytes: Math.round(bytes), count, at: Date.now() } satisfies Item);
-      setJob(id, null); await refresh();
+      setJob(id, null); await refresh(); await prune(await spaceNow());
     } catch {
       // a half-written file must not stay on the phone: nothing would list it, so "remove" could never delete it and the
       // space it takes would be invisible until storage fills up
