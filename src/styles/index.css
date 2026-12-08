@@ -175,8 +175,6 @@ button, a { cursor: pointer; }
   --tj-q: #6fc9ea;
   --tj-i: #8f9aa3; --tj-a: #8f9aa3; --tj-u: #8f9aa3; --tj-w: #8f9aa3; --tj-d: #8f9aa3; --tj-s: #8f9aa3;
 }
-/* the adhkar card: a soft bottom edge when the text continues below the fold */
-.dhikr-fade { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); }
 .tj { color: var(--c); }
 .tj-n { --c: var(--tj-n); } .tj-p { --c: var(--tj-p); } .tj-o { --c: var(--tj-o); } .tj-m { --c: var(--tj-m); }
 .tj-g { --c: var(--tj-g); } .tj-q { --c: var(--tj-q); } .tj-f { --c: var(--tj-f); } .tj-c { --c: var(--tj-c); }
