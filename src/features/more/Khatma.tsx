@@ -41,15 +41,15 @@ export function Khatma() {
           const days = pick === "ramadan" ? rp.days : pick === "custom" ? Math.min(365, Math.max(1, Number(custom) || 30)) : pick;
           const perDay = Math.ceil(total / days), pages = pagesOf(perDay);
           if (plan) {
-            const di = planToday(plan), pt = portion(counts, plan.days, di), set = new Set(plan.done);
+            const di = planToday(plan), started = di >= 0, pt = started ? portion(counts, plan.days, di) : null, set = new Set(plan.done);
             const { cur, best } = streaks(plan), missed = missedDays(plan), pct = Math.round((plan.done.length / plan.days) * 100);
             const lr = lastRead.get();
-            const endPos = posOf(counts, pt.to.surah, pt.to.ayah), fromPos = posOf(counts, pt.from.surah, pt.from.ayah);
+            const endPos = pt ? posOf(counts, pt.to.surah, pt.to.ayah) : 0, fromPos = pt ? posOf(counts, pt.from.surah, pt.from.ayah) : 0;
             const hp = lr ? posOf(counts, lr.surah, lr.ayah) : 0;
-            const inside = !!lr && hp >= fromPos && hp < endPos;
-            const part = inside ? Math.round(((hp - fromPos + 1) / (endPos - fromPos + 1)) * 100) : set.has(di) ? 100 : 0;
-            const go = inside && lr ? `/surah/${lr.surah}#a${lr.ayah}` : `/surah/${pt.from.surah}#a${pt.from.ayah}`;
-            const week = [6, 5, 4, 3, 2, 1, 0].map((b) => di - b);
+            const inside = !!pt && !!lr && hp >= fromPos && hp < endPos;
+            const part = inside ? Math.round(((hp - fromPos + 1) / (endPos - fromPos + 1)) * 100) : started && set.has(di) ? 100 : 0;
+            const go = pt ? (inside && lr ? `/surah/${lr.surah}#a${lr.ayah}` : `/surah/${pt.from.surah}#a${pt.from.ayah}`) : "";
+            const week = started ? [6, 5, 4, 3, 2, 1, 0].map((b) => di - b) : [0, 1, 2, 3, 4, 5, 6];
             const selDay = sel !== null && sel >= 0 && sel < plan.days ? sel : di;
             const dayBtn = (k: number, big: boolean) => {
               const d = k >= 0 ? dayDate(plan, k) : null, ok = set.has(k), today = k === di, miss = k >= 0 && k < di && !ok, on = k === selDay;
@@ -78,23 +78,31 @@ export function Khatma() {
                     <svg viewBox="0 0 100 100" className="size-28 -rotate-90" aria-hidden><circle cx="50" cy="50" r={R} fill="none" stroke="var(--beige)" strokeWidth="9" /><circle cx="50" cy="50" r={R} fill="none" stroke="var(--gold)" strokeWidth="9" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} /></svg>
                     <span className="absolute inset-0 grid place-items-center text-xl font-bold text-brown">{nf(pct)}{lang === "ar" ? "٪" : "%"}</span>
                   </div>
-                  <p className="mt-2 font-bold text-ink">{L(`ختمة ${nf(plan.days)} يوم · يوم ${nf(di + 1)}`, `${plan.days}-day khatma · day ${di + 1}`)}</p>
+                  <p className="mt-2 font-bold text-ink">{started ? L(`ختمة ${nf(plan.days)} يوم · يوم ${nf(di + 1)}`, `${plan.days}-day khatma · day ${di + 1}`) : L(`ختمة ${nf(plan.days)} يوم · لم تبدأ بعد`, `${plan.days}-day khatma · not started yet`)}</p>
                   <p className="text-xs text-muted">{L(`ستنتهي بإذن الله يوم ${fmt(endDate(plan))}`, `Finishing, God willing, on ${fmt(endDate(plan))}`)}</p>
                   <p className="mt-2 flex flex-wrap justify-center gap-2 text-xs font-bold text-gold-dark">
                     <span className="rounded-full border border-gold/50 bg-beige px-3 py-0.5">{L(`${nf(cur)} أيام متتالية`, `${cur}-day streak`)}</span>
                     <span className="rounded-full border border-gold/50 bg-beige px-3 py-0.5">{L(`أطول سلسلة ${nf(best)}`, `Best ${best}`)}</span>
                   </p>
                 </div>
-                <div className="card p-4">
-                  <p className="text-xs text-muted">{L("ورد اليوم", "Today's reading")}</p>
-                  <p className="mt-0.5 font-bold text-ink">{L(`${name(pt.from.surah)} ${nf(pt.from.ayah)} ← ${name(pt.to.surah)} ${nf(pt.to.ayah)} · حوالي ${nf(pagesOf(pt.count))} صفحة`, `${name(pt.from.surah)} ${pt.from.ayah} to ${name(pt.to.surah)} ${pt.to.ayah} · about ${pagesOf(pt.count)} pages`)}</p>
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-beige"><div className="h-full rounded-full bg-gold" style={{ width: `${part}%` }} /></div>
-                  <p className="mt-1 text-xs text-muted">{set.has(di) ? L("أتممت ورد اليوم ✓", "Today's reading is done ✓") : inside && lr ? L(`قرأت حتى ${name(lr.surah)} ${nf(lr.ayah)} (يُحسب تلقائيًا)`, `Read up to ${name(lr.surah)} ${lr.ayah} (tracked automatically)`) : L("تُحتسب تلقائيًا عند وصولك إلى نهاية الورد", "It ticks by itself when you reach the end")}</p>
-                  <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-2">
-                    <Link to={go} className={`${btn} !rounded-2xl text-center`}>{inside ? L("متابعة", "Continue") : L("افتح الورد", "Open")}</Link>
-                    <button className="min-h-11 rounded-2xl border border-brown px-2 py-2 text-center text-sm font-semibold text-brown" onClick={() => khatma.set({ ...plan, done: set.has(di) ? plan.done.filter((x) => x !== di) : [...plan.done, di] })}>{set.has(di) ? L("تراجع", "Undo") : L("أتممت اليوم", "Done today")}</button>
+                {pt ? (
+                  <div className="card p-4">
+                    <p className="text-xs text-muted">{L("ورد اليوم", "Today's reading")}</p>
+                    <p className="mt-0.5 font-bold text-ink">{L(`${name(pt.from.surah)} ${nf(pt.from.ayah)} ← ${name(pt.to.surah)} ${nf(pt.to.ayah)} · حوالي ${nf(pagesOf(pt.count))} صفحة`, `${name(pt.from.surah)} ${pt.from.ayah} to ${name(pt.to.surah)} ${pt.to.ayah} · about ${pagesOf(pt.count)} pages`)}</p>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-beige"><div className="h-full rounded-full bg-gold" style={{ width: `${part}%` }} /></div>
+                    <p className="mt-1 text-xs text-muted">{set.has(di) ? L("أتممت ورد اليوم ✓", "Today's reading is done ✓") : inside && lr ? L(`قرأت حتى ${name(lr.surah)} ${nf(lr.ayah)} (يُحسب تلقائيًا)`, `Read up to ${name(lr.surah)} ${lr.ayah} (tracked automatically)`) : L("تُحتسب تلقائيًا عند وصولك إلى نهاية الورد", "It ticks by itself when you reach the end")}</p>
+                    <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-2">
+                      <Link to={go} className={`${btn} !rounded-2xl text-center`}>{inside ? L("متابعة", "Continue") : L("افتح الورد", "Open")}</Link>
+                      <button className="min-h-11 rounded-2xl border border-brown px-2 py-2 text-center text-sm font-semibold text-brown" onClick={() => khatma.set({ ...plan, done: set.has(di) ? plan.done.filter((x) => x !== di) : [...plan.done, di] })}>{set.has(di) ? L("تراجع", "Undo") : L("أتممت اليوم", "Done today")}</button>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="card p-4 text-center">
+                    <p className="text-xs text-muted">{L("الخطة لم تبدأ بعد", "The plan has not started yet")}</p>
+                    <p className="mt-1 font-bold text-ink">{L(`أول ورد يوم ${fmtFull(dayDate(plan, 0))}`, `First reading on ${fmtFull(dayDate(plan, 0))}`)}</p>
+                    <p className="mt-1 text-xs text-muted">{L("لن يُعلَّم أي يوم قبل تاريخ البداية.", "No day is marked before the start date.")}</p>
+                  </div>
+                )}
                 {how(plan.days)}
                 <div className="card p-4">
                   <div className="flex items-center justify-between"><p className="text-sm font-bold text-ink">{L("أيامك", "Your days")}</p><span className="text-xs text-muted">{L("اضغط على يوم لترى وِرده", "Tap a day to see its reading")}</span></div>

@@ -13,10 +13,13 @@ export interface Plan {
 export const khatma = makeStore<Plan | null>("qk.khatma", null);
 export const TOTAL_PAGES = 604, TOTAL_AYAHS = 6236; // Madani mushaf: used only to show an approximate page count
 
+/** Which day of the plan today is, or -1 while the plan has not started (a Ramadan plan made before Ramadan). */
 export function planToday(p: Plan) {
   const s = new Date(p.start); s.setHours(0, 0, 0, 0);
   const now = new Date(); now.setHours(0, 0, 0, 0);
-  return Math.min(p.days - 1, Math.max(0, Math.round((now.getTime() - s.getTime()) / 864e5)));
+  const passed = Math.round((now.getTime() - s.getTime()) / 864e5);
+  if (passed < 0) return -1;
+  return Math.min(p.days - 1, passed);
 }
 export const dayDate = (p: Plan, di: number) => { const d = new Date(p.start); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + di); return d; };
 export const endDate = (p: Plan) => dayDate(p, p.days - 1);
@@ -35,9 +38,10 @@ export const posOf = (counts: number[], surah: number, ayah: number) => counts.s
 /** Whether the reader's place means today's reading is finished. `here` and `base` are positions from posOf. */
 export function shouldTick(counts: number[], days: number, di: number, here: number, base: number) {
   if (di < 0) return false;
+  // only the last ayah of today's own portion counts: a place further on in the mushaf is a different reading, not this one
   const pt = portion(counts, days, di);
   const end = posOf(counts, pt.to.surah, pt.to.ayah);
-  return here >= end && here !== base;
+  return here === end && here !== base;
 }
 
 /** Current run of finished days ending today (or yesterday, if today is not done yet) and the longest run ever. */
