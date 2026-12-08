@@ -95,6 +95,7 @@ export function Khatma() {
                     <button className="min-h-11 rounded-2xl border border-brown px-2 py-2 text-center text-sm font-semibold text-brown" onClick={() => khatma.set({ ...plan, done: set.has(di) ? plan.done.filter((x) => x !== di) : [...plan.done, di] })}>{set.has(di) ? L("تراجع", "Undo") : L("أتممت اليوم", "Done today")}</button>
                   </div>
                 </div>
+                {how(plan.days)}
                 <div className="card p-4">
                   <div className="flex items-center justify-between"><p className="text-sm font-bold text-ink">{L("أيامك", "Your days")}</p><span className="text-xs text-muted">{L("اضغط على يوم لترى وِرده", "Tap a day to see its reading")}</span></div>
                   <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(2.25rem,1fr))] gap-0.5">
@@ -151,6 +152,21 @@ export function Khatma() {
           }
           return <div className="mx-4">{setup()}</div>;
 
+          function how(days: number) {
+            const per = Math.ceil(total / days);
+            return (
+              <div className="card p-4">
+                <p className="text-sm font-bold text-ink">{L("كيف تعمل الختمة؟", "How the khatma works")}</p>
+                <ol className="mt-2 list-decimal space-y-1.5 ps-5 text-xs leading-relaxed text-ink">
+                  <li>{L(`القرآن ${nf(total)} آية، تُقسَّم بالتساوي على ${nf(days)} يوم، فيكون لكل يوم ورد متصل من سورة وآية إلى سورة وآية، حوالي ${nf(pagesOf(per))} صفحة.`, `The Quran's ${total} ayahs are split evenly over ${days} days, so each day gets one unbroken run from a surah and ayah to a surah and ayah, about ${pagesOf(per)} pages.`)}</li>
+                  <li>{L("مكانك هو آخر آية وقفت عندها في شاشة القراءة. التطبيق يحوّل (سورة، آية) إلى رقم واحد في ترتيب المصحف، ويقارنه بأول ورد اليوم وآخره.", "Your place is the last ayah you stopped at in the reader. The app turns (surah, ayah) into a single number in mushaf order and compares it with the start and the end of today's run.")}</li>
+                  <li>{L("إن كان مكانك داخل ورد اليوم، يُظهر الشريط كم قرأت منه. وعندما تصل إلى آخر آية فيه يُعلَّم اليوم كمكتمل تلقائيًا.", "If your place is inside today's run, the bar shows how much of it you have read. When you reach its last ayah the day is marked done by itself.")}</li>
+                  <li>{L("كل يوم يمر دون أن يُعلَّم يُحسب فائتًا، والسلسلة تعدّ الأيام المتتالية التي أتممتها.", "A day that passes unmarked counts as missed, and the streak counts the days you finished in a row.")}</li>
+                </ol>
+                <p className="mt-2 text-[11px] text-muted">{L("عدد الصفحات تقديري: الآيات تُقسَّم بالتساوي، والصفحات لا.", "Page counts are approximate: the ayahs are split evenly, the pages are not.")}</p>
+              </div>
+            );
+          }
           function setup() {
             return (
               <div className="space-y-3">
@@ -166,6 +182,7 @@ export function Khatma() {
                   <p className="mt-1 text-xs text-muted">{pick === "ramadan" ? L(`من ${fmt(rp.start)}${hijriNote(rp.start)}. الأيام محسوبة من التقويم الهجري في التطبيق.`, `From ${fmt(rp.start)}${hijriNote(rp.start)}. Days come from the in-app Hijri calendar.`) : L(`تبدأ اليوم وتنتهي ${fmt(new Date(Date.now() + (days - 1) * 864e5))}. القرآن (${nf(total)} آية) تُقسَّم بالتساوي.`, `Starts today, ends ${fmt(new Date(Date.now() + (days - 1) * 864e5))}. The Quran (${total} ayahs) is split evenly.`)}</p>
                 </div>
                 <button onClick={() => start(days, pick === "ramadan" ? "ramadan" : "days", pick === "ramadan" ? rp.start : undefined)} className={`${btn} w-full`}>{L("ابدأ الختمة", "Start the khatma")}</button>
+                {how(days)}
               </div>
             );
           }
