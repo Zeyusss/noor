@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { useL } from "../../shared/components/SubPage";
 import { EGYPT, applyCity, canLocate, locateMe, searchCities, type City } from "./cities";
 
+/** The four cities shown before anything is typed; the rest of the bundled list stays behind the search box. */
+const TOP = ["Cairo", "Alexandria", "Giza", "Mansoura"];
+
 const norm = (s: string) => s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim();
 
 /** Pick a city by name. No permission prompt: the device location is a separate, optional button. */
@@ -30,7 +33,7 @@ export default function CityPicker({ onDone, tone = "card", compact = false }: {
     <div className="text-start">
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L("ابحث عن مدينتك", "Search for your city")} aria-label={L("ابحث عن مدينتك", "Search for your city")}
         className={`w-full rounded-xl border px-3 py-2.5 ${field}`} />
-      {err && <p role="alert" className="mt-2 text-xs opacity-80">{L("البحث يحتاج إلى إنترنت. اختر من المدن في الأسفل.", "Search needs internet. Pick one of the cities below.")}</p>}
+      {err && <p role="alert" className="mt-2 text-xs opacity-80">{L("البحث عن مدينة خارج مصر يحتاج إلى إنترنت. المدن المصرية محفوظة داخل التطبيق وتعمل بدون إنترنت.", "Searching for a city outside Egypt needs internet. Egyptian cities are stored in the app and work offline.")}</p>}
       {shown && (
         <ul className={`mt-2 space-y-1 ${compact ? "max-h-44 overflow-y-auto" : ""}`}>
           {shown.map((c, i) => (
@@ -39,11 +42,20 @@ export default function CityPicker({ onDone, tone = "card", compact = false }: {
           {!shown.length && !err && <li className="py-2 text-center text-xs opacity-80">{L("لا توجد نتائج", "No results")}</li>}
         </ul>
       )}
-      {!shown && (
-        <div className={compact ? "mt-3 flex flex-wrap gap-1.5" : "mt-3 flex flex-wrap gap-1.5"}>
-          {EGYPT.map((c) => <button key={c.sub} onClick={() => pick(c)} className={`min-h-11 rounded-full px-4 py-1.5 text-sm ${compact ? "shrink-0" : ""} ${chip}`}>{lang === "ar" ? c.name : c.sub}</button>)}
-        </div>
-      )}
+      {!shown && (() => {
+        const top = TOP.map((n) => EGYPT.find((c) => c.sub === n)).filter((c): c is City => !!c);
+        const rest = EGYPT.filter((c) => !top.includes(c));
+        const chipFor = (c: City) => <button key={c.sub} onClick={() => pick(c)} className={`min-h-11 rounded-full px-4 py-1.5 text-sm ${chip}`}>{lang === "ar" ? c.name : c.sub}</button>;
+        return (
+          <>
+            <div className="mt-3 flex flex-wrap gap-1.5">{top.map(chipFor)}</div>
+            <details className="mt-2">
+              <summary className="cursor-pointer text-xs font-semibold underline opacity-80">{L(`بقية المدن المصرية (${rest.length})`, `Other Egyptian cities (${rest.length})`)}</summary>
+              <div className={`mt-2 flex flex-wrap gap-1.5 ${compact ? "max-h-44 overflow-y-auto" : ""}`}>{rest.map(chipFor)}</div>
+            </details>
+          </>
+        );
+      })()}
       {canLocate() && <button disabled={busy} onClick={() => { setBusy(true); setMsg(""); locateMe(lang).then(() => onDone?.()).catch((e) => setMsg(e.message === "denied" ? L("تم رفض إذن الموقع. اختر مدينتك من الأعلى.", "Location was denied. Pick your city above.") : L("تعذّر تحديد موقعك. اختر مدينتك من الأعلى.", "Could not get your location. Pick your city above."))).finally(() => setBusy(false)); }}
         className="mt-3 block min-h-11 w-full text-center text-xs underline opacity-80 disabled:opacity-50">{busy ? L("جارٍ التحديد...", "Locating...") : L("أو استخدم موقعي الحالي (اختياري)", "Or use my current location (optional)")}</button>}
       {msg && <p role="alert" className="mt-1 text-center text-xs opacity-80">{msg}</p>}
