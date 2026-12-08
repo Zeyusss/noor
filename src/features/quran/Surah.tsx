@@ -1,6 +1,7 @@
 import BackButton from "../../shared/components/BackButton";
 import { makeStore } from "../../shared/lib/store";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useParams, useLocation, Navigate, Link } from "react-router-dom";
 import { quranService, lastRead, type Ayah } from "./quranService";
 import { useAsync } from "../../shared/hooks/useAsync";
@@ -16,6 +17,7 @@ import { memorized, useMemorized } from "./memorized";
 import { TranslationPicker, ReciterPicker } from "./EditionPickers";
 import { shareAyahCard, shareWithTranslation } from "./shareCard";
 import { TajweedText, TajweedLegend, TajweedColourStyle, tajweedOn } from "./tajweed";
+import { TajweedColourEditor } from "../more/LookAndReading";
 import { useSettings, settings, FONT_STEPS } from "../settings/settings";
 import BrightnessSlider from "../../shared/components/BrightnessSlider";
 import { keepAwakeOn, useWakeLock } from "../../shared/hooks/useWakeLock";
@@ -101,6 +103,7 @@ function Reader({ n }: { n: number }) {
     setSharing(false); setTimeout(() => setNote(""), 2500);
   };
   const [hide, setHide] = useState(false);
+  const [colourSheet, setColourSheet] = useState(false);
   const [shownAyah, setShownAyah] = useState<number | null>(null);
   const mem = useMemorized();
   const savingOn = useRef(false);
@@ -239,11 +242,30 @@ function Reader({ n }: { n: number }) {
           ) : (
             <details>
               <summary className="min-h-9 cursor-pointer py-1 text-xs font-bold text-brown">{lang === "ar" ? "دليل ألوان التجويد" : "Tajweed colour guide"}{tjState.status !== "ready" && <span className="ms-2 font-normal text-muted">{t("loading")}</span>}</summary>
-              <div className="pb-2 pt-1"><TajweedLegend lang={lang} /></div>
+              <div className="pb-2 pt-1">
+                <TajweedLegend lang={lang} />
+                <button type="button" onClick={() => { setColourSheet(true); setTimeout(() => document.getElementById("a2")?.scrollIntoView({ block: "start" }), 60); }}
+                  className="mt-1 flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-gold/30 px-3 text-xs font-bold text-brown">
+                  <span>{lang === "ar" ? "الإعدادات" : "Settings"}</span>
+                  <span aria-hidden className="text-gold-dark">{lang === "ar" ? "‹" : "›"}</span>
+                </button>
+              </div>
             </details>
           )}
         </div>
       )}
+      {colourSheet && createPortal(
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/20" role="dialog" aria-modal="true"
+          aria-label={lang === "ar" ? "ألوان القواعد" : "Rule colours"} onClick={() => setColourSheet(false)}>
+          <div className="max-h-[58vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-card pb-3 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-gold/20 bg-card px-4 py-2">
+              <p className="text-sm font-bold text-brown">{lang === "ar" ? "ألوان القواعد" : "Rule colours"}</p>
+              <button type="button" onClick={() => setColourSheet(false)} aria-label={lang === "ar" ? "إغلاق" : "Close"}
+                className="grid size-9 shrink-0 place-items-center rounded-full border border-gold/40 text-brown">✕</button>
+            </div>
+            <TajweedColourEditor bare />
+          </div>
+        </div>, document.body)}
       <AsyncView state={state} retry={retry}>
         {({ ar, en, bismillah, bisEn, missing }) => (
           <>

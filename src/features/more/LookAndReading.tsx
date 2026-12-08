@@ -48,19 +48,12 @@ export function LookAndReading({ withLanguage = true }: { withLanguage?: boolean
 }
 
 /** One colour per rule, for the theme on screen: the printed mushaf key until the reader picks something else. */
-function TajweedColourEditor() {
+export function TajweedColourEditor({ open = false, bare = false }: { open?: boolean; bare?: boolean }) {
   const { L } = useL();
   const theme = useResolvedTheme();
   const overrides = tajweedColours.use();
   const colours = resolve(overrides, theme);
-  return (
-    <Collapsible
-      title={L("ألوان القواعد", "Rule colours")}
-      summary={L(
-        theme === "dark" ? "بتتعدل في الوضع الداكن" : "بتتعدل في الوضع الفاتح",
-        theme === "dark" ? "Editing the dark theme" : "Editing the light theme",
-      )}
-    >
+  const rows = (
       <div className="divide-y divide-gold/20">
         {COLOUR_ROWS.map((row) => (
           <div key={row.code} className="flex min-h-12 items-center justify-between gap-3 px-4 py-2">
@@ -89,6 +82,18 @@ function TajweedColourEditor() {
           </div>
         )}
       </div>
+  );
+  if (bare) return rows;
+  return (
+    <Collapsible
+      defaultOpen={open}
+      title={L("ألوان القواعد", "Rule colours")}
+      summary={L(
+        theme === "dark" ? "بتتعدل في الوضع الداكن" : "بتتعدل في الوضع الفاتح",
+        theme === "dark" ? "Editing the dark theme" : "Editing the light theme",
+      )}
+    >
+      {rows}
     </Collapsible>
   );
 }
