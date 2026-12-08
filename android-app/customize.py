@@ -11,7 +11,7 @@ for f in glob.glob(f"{A}/res/raw/*"): os.remove(f)
 shutil.copy("../public/adhan/chime.ogg", f"{A}/res/raw/noor_chime.ogg")
 JV = f"{A}/java/io/github/zeyusss/nur"
 for f in glob.glob("native-src/*.java"): shutil.copy(f, JV)
-TV = f"{A}/test/java/io/github/zeyusss/nur"
+TV = "android/app/src/test/java/io/github/zeyusss/nur"
 os.makedirs(TV, exist_ok=True)
 for f in glob.glob("native-src-test/*.java"): shutil.copy(f, TV)
 open(f"{JV}/MainActivity.java", "w").write("""package io.github.zeyusss.nur;
