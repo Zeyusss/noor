@@ -35,7 +35,7 @@ import org.json.JSONObject;
  */
 public class AdhanService extends Service {
     static final String CH_PLAY = "noor_adhan_play_v2", CH_DONE = "noor_adhan_done_v2", CH_REMIND = "noor_remind_v1", CH_DAILY_AM = "noor_daily_am_v1", CH_DAILY_PM = "noor_daily_pm_v1";
-    static final int ID_PLAY = 7001;
+    static final int ID_PLAY = 7001, ID_FAILED = 7101;
     static AdhanService instance;
 
     private MediaPlayer mp;
@@ -284,6 +284,27 @@ public class AdhanService extends Service {
         Notification n = withActions(c, base(c, it, CH_DONE).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE), it, true).build();
         nm.notify(it.optInt("id", 1), n);
+    }
+
+    /** The alert could not be started at all: log the reason and leave a notification, because a silent phone at prayer time
+     * looks like the app forgot. Same id each time, so repeated failures never pile up. */
+    static void failureNotification(Context c, String itemJson, Exception e) {
+        android.util.Log.e("NoorAdhan", "the alert could not be started: " + itemJson, e);
+        String p = "", kind = "adhan";
+        try { JSONObject o = new JSONObject(itemJson); p = o.optString("p", ""); kind = o.optString("kind", "adhan"); } catch (Exception ignored) { }
+        try {
+            channels(c);
+            String text = AdhanFailure.text(kind, p);
+            Notification n = new NotificationCompat.Builder(c, CH_DONE)
+                .setSmallIcon(R.drawable.ic_stat_noor)
+                .setContentTitle(c.getString(R.string.adhan_failed_title)).setContentText(text)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
+                .setColor(0xFF4C3423).setCategory(NotificationCompat.CATEGORY_ERROR)
+                .setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true)
+                .setContentIntent(open(c)).build();
+            NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
+            nm.notify(ID_FAILED, n);
+        } catch (Exception ignored) { }
     }
 
     @Override public IBinder onBind(Intent i) { return null; }

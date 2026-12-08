@@ -11,6 +11,9 @@ for f in glob.glob(f"{A}/res/raw/*"): os.remove(f)
 shutil.copy("../public/adhan/chime.ogg", f"{A}/res/raw/noor_chime.ogg")
 JV = f"{A}/java/io/github/zeyusss/nur"
 for f in glob.glob("native-src/*.java"): shutil.copy(f, JV)
+TV = f"{A}/test/java/io/github/zeyusss/nur"
+os.makedirs(TV, exist_ok=True)
+for f in glob.glob("native-src-test/*.java"): shutil.copy(f, TV)
 open(f"{JV}/MainActivity.java", "w").write("""package io.github.zeyusss.nur;
 
 import android.os.Bundle;
@@ -46,7 +49,7 @@ public class MainActivity extends BridgeActivity {
     }
 }
 """)
-open(f"{A}/res/values/adhan_strings.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="adhan_stop">إيقاف · Stop</string>\n</resources>\n')
+open(f"{A}/res/values/adhan_strings.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="adhan_stop">إيقاف · Stop</string>\n    <string name="adhan_failed_title">التنبيه لم يعمل · Alert failed</string>\n</resources>\n')
 # status bar icon: the Noor mark, solid white (Android tints it)
 os.makedirs(f"{A}/res/drawable", exist_ok=True)
 shutil.copy("stat-noor.xml", f"{A}/res/drawable/ic_stat_noor.xml")

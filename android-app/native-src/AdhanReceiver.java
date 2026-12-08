@@ -34,7 +34,10 @@ public class AdhanReceiver extends BroadcastReceiver {
                     else AdhanService.start(c, item, intent.getBooleanExtra("alarm", true));
                     if (!test) AdhanScheduler.warnIfRunningOut(c);
                 }
-            } catch (Exception ignored) { }
+            } catch (Exception e) {
+                // silence with no trace is worse than a quiet note: log why, and tell the user the alert did not start
+                AdhanService.failureNotification(c, item, e);
+            }
             return;
         }
         AdhanScheduler.scheduleNext(c);

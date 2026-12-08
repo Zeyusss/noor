@@ -16,4 +16,5 @@ python3 customize.py
 cd android
 if [ -n "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}" ] && [ ! -f local.properties ]; then echo "sdk.dir=${ANDROID_SDK_ROOT:-$ANDROID_HOME}" > local.properties; fi
 GRADLE_OPTS_EXTRA="-Dorg.gradle.jvmargs=-Xmx${GRADLE_HEAP:-1536m}"
-if [ "$MODE" = debug ]; then ./gradlew "$GRADLE_OPTS_EXTRA" assembleDebug; else ./gradlew "$GRADLE_OPTS_EXTRA" assembleRelease; fi
+# the native helpers that decide what the user is told are tested on the JVM, so a silent failure cannot ship
+if [ "$MODE" = debug ]; then ./gradlew "$GRADLE_OPTS_EXTRA" testDebugUnitTest assembleDebug; else ./gradlew "$GRADLE_OPTS_EXTRA" assembleRelease; fi
