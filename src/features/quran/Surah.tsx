@@ -15,7 +15,7 @@ import MemorizePanel from "./MemorizePanel";
 import { memorized, useMemorized } from "./memorized";
 import { TranslationPicker, ReciterPicker } from "./EditionPickers";
 import { shareAyahCard, shareWithTranslation } from "./shareCard";
-import { TajweedText, TajweedLegend, tajweedOn } from "./tajweed";
+import { TajweedText, TajweedLegend, TajweedColourStyle, tajweedOn } from "./tajweed";
 import { useSettings, settings, FONT_STEPS } from "../settings/settings";
 import BrightnessSlider from "../../shared/components/BrightnessSlider";
 import { keepAwakeOn, useWakeLock } from "../../shared/hooks/useWakeLock";
@@ -231,6 +231,7 @@ function Reader({ n }: { n: number }) {
         )}
       </header>
 
+      {tj && <TajweedColourStyle />}
       {tj && (
         <div className="card mx-4 mb-2 px-3 py-2">
           {tjState.status === "error" ? (

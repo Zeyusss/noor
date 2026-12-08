@@ -152,13 +152,28 @@ button, a { cursor: pointer; }
 :root[data-theme="dark"], :root[data-theme="dark"] body { background-color: #0f0b08; }
 
 /* ---- Tajweed colours (reading mode, off by default) ---- */
+/* The default palette is the printed tajweed mushaf's own key, so the page looks like the mushaf a reader already knows:
+   the madds are four shades of red, green is the ghunnah wherever it comes from, sky blue is qalqalah, and grey is what
+   is written but not pronounced. Several rules share one colour there on purpose (the printed key names them), and the
+   reader can change any rule's colour in Settings, which is where a shared colour gets pulled apart if they want it.
+   Every colour keeps at least 4.5:1 against the reading surface and 25 CIELAB from every other colour in use in the same
+   theme; scripts/check-tajweed-colours.mjs fails the build otherwise. */
 :root {
-  /* Four madds in four separate hues: they are the rules a reader sees most, and the old palette put all four in the same
-     blue. Pairs that used to look alike (ikhfa / ikhfa shafawi, idgham / idgham shafawi) were pulled apart too. */
-  --tj-n: #1a5fd0; --tj-p: #0a6f7a; --tj-o: #7a35c4; --tj-m: #c2186b; --tj-g: #325a14; --tj-q: #aa82aa; --tj-f: #823232; --tj-c: #2896dc; --tj-i: #be8246; --tj-a: #1ea078; --tj-u: #8c966e; --tj-w: #464682; --tj-d: #dc7882; --tj-s: #823264;
+  /* necessary madd dark red, obligatory crimson, permissible orange, natural cumin brown */
+  --tj-n: #82502a; --tj-p: #b45309; --tj-o: #d42030; --tj-m: #7a0f16;
+  /* ghunnah green: ghunnah, ikhfa, ikhfa shafawi */
+  --tj-g: #1f6b2a; --tj-f: #1f6b2a; --tj-c: #1f6b2a;
+  /* qalqalah sky blue */
+  --tj-q: #0d6f96;
+  /* written but not pronounced: iqlab, the idghams, hamzat wasl, lam shamsiyyah */
+  --tj-i: #5c574f; --tj-a: #5c574f; --tj-u: #5c574f; --tj-w: #5c574f; --tj-d: #5c574f; --tj-s: #5c574f;
 }
 :root[data-theme="dark"] {
-  --tj-n: #8fb0ff; --tj-p: #56d8e8; --tj-o: #c79aff; --tj-m: #ff7ab8; --tj-g: #6ed278; --tj-q: #e6beaa; --tj-f: #e67850; --tj-c: #78a082; --tj-i: #c8a032; --tj-a: #d2dc8c; --tj-u: #d2a0c8; --tj-w: #14e6be; --tj-d: #78a0be; --tj-s: #8ca032;
+  /* the same hues lifted for a dark page; the madds keep their order of warmth rather than of darkness */
+  --tj-n: #d7a86e; --tj-p: #ffa040; --tj-o: #fb6f6f; --tj-m: #ef9c96;
+  --tj-g: #7fd08a; --tj-f: #7fd08a; --tj-c: #7fd08a;
+  --tj-q: #6fc9ea;
+  --tj-i: #a99f92; --tj-a: #a99f92; --tj-u: #a99f92; --tj-w: #a99f92; --tj-d: #a99f92; --tj-s: #a99f92;
 }
 /* the adhkar card: a soft bottom edge when the text continues below the fold */
 .dhikr-fade { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); }

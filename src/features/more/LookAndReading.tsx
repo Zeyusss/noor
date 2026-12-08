@@ -2,10 +2,11 @@ import { Link } from "react-router-dom";
 import { useL } from "../../shared/components/SubPage";
 import BrightnessSlider from "../../shared/components/BrightnessSlider";
 import { keepAwakeOn } from "../../shared/hooks/useWakeLock";
-import { themeMode, setTheme, textScale, setTextScale, type ThemeMode } from "../../shared/lib/theme";
+import { themeMode, setTheme, textScale, setTextScale, useResolvedTheme, type ThemeMode } from "../../shared/lib/theme";
 import { ReciterPicker } from "../quran/EditionPickers";
-import { tajweedOn } from "../quran/tajweed";
-import { Row, Switch, labelCls } from "./settingsUi";
+import { COLOUR_ROWS, resetColours, setRuleColour, tajweedColours, tajweedOn } from "../quran/tajweed";
+import { resolve } from "../quran/tajweedColours";
+import { Collapsible, Row, Switch, labelCls } from "./settingsUi";
 
 /** The rows of "Look and reading". Used by Settings and by the first-run intro so the two never differ. `withLanguage` adds the language link (the intro has its own language step). */
 export function LookAndReading({ withLanguage = true }: { withLanguage?: boolean }) {
@@ -33,6 +34,7 @@ export function LookAndReading({ withLanguage = true }: { withLanguage?: boolean
           </Row>
           <Row><BrightnessSlider /></Row>
           <Switch on={tj} onClick={() => tajweedOn.set(!tj)} label={L("ألوان التجويد", "Tajweed colours")} hint={L("تلوين أحكام التلاوة في صفحة السورة", "Colour the recitation rules in the surah page")} />
+          {tj && <TajweedColourEditor />}
           <Switch on={awake} onClick={() => keepAwakeOn.set(!awake)} label={L("إبقاء الشاشة مضاءة أثناء القراءة", "Keep the screen on while reading")} hint={L("تنطفئ الشاشة تلقائيًا بعد ١٠ دقائق بدون لمس لتوفير البطارية", "The screen turns off after 10 minutes without a touch, to save battery")} />
           <Row><ReciterPicker className="w-full font-semibold text-ink" /></Row>
           {withLanguage && (
@@ -42,5 +44,51 @@ export function LookAndReading({ withLanguage = true }: { withLanguage?: boolean
             </Link>
           )}
     </>
+  );
+}
+
+/** One colour per rule, for the theme on screen: the printed mushaf key until the reader picks something else. */
+function TajweedColourEditor() {
+  const { L } = useL();
+  const theme = useResolvedTheme();
+  const overrides = tajweedColours.use();
+  const colours = resolve(overrides, theme);
+  return (
+    <Collapsible
+      title={L("ألوان القواعد", "Rule colours")}
+      summary={L(
+        theme === "dark" ? "بتتعدل في الوضع الداكن" : "بتتعدل في الوضع الفاتح",
+        theme === "dark" ? "Editing the dark theme" : "Editing the light theme",
+      )}
+    >
+      <div className="divide-y divide-gold/20">
+        {COLOUR_ROWS.map((row) => (
+          <div key={row.code} className="flex min-h-12 items-center justify-between gap-3 px-4 py-2">
+            <span className="min-w-0 text-sm" style={{ color: colours[row.code] }}>{L(row.ar, row.en)}</span>
+            <span className="flex shrink-0 items-center gap-2">
+              <input
+                type="color"
+                value={colours[row.code]}
+                onChange={(e) => setRuleColour(row.code, theme, e.target.value)}
+                aria-label={L(`لون ${row.ar}`, `Colour of ${row.en}`)}
+                className="size-9 rounded-lg border border-gold/40 bg-transparent p-0.5"
+              />
+              {overrides[row.code]?.[theme] && (
+                <button type="button" onClick={() => setRuleColour(row.code, theme, null)} className="text-xs text-brown underline">
+                  {L("رجّع", "Reset")}
+                </button>
+              )}
+            </span>
+          </div>
+        ))}
+        {Object.keys(overrides).length > 0 && (
+          <div className="px-4 py-3">
+            <button type="button" onClick={resetColours} className="text-sm font-semibold text-brown underline">
+              {L("رجّع كل الألوان", "Reset every colour")}
+            </button>
+          </div>
+        )}
+      </div>
+    </Collapsible>
   );
 }

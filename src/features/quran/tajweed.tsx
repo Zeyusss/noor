@@ -1,10 +1,46 @@
 // Tajweed colours. The rule markers come from the alquran.cloud "quran-tajweed" edition (format "[n[text]").
 // The reader keeps showing the default Uthmani text; the markers are only used to decide which letters get a colour,
 // so the ayah text, numbers, copy and tafsir never change. If the two texts cannot be matched well, the ayah stays plain.
-import { Fragment, useMemo } from "react";
+import { Fragment, useEffect, useMemo } from "react";
 import { makeStore } from "../../shared/lib/store";
+import { useResolvedTheme } from "../../shared/lib/theme";
+import { RULE_CODES, isColour, legendRows, overridesCss, resolve, type Overrides, type Theme } from "./tajweedColours";
 
 export const tajweedOn = makeStore<boolean>("qk.tajweed", false);
+/** The reader's own colours, per rule and per theme. Empty means the printed mushaf key is used. */
+export const tajweedColours = makeStore<Overrides>("qk.tjColours", {});
+
+/** Set one rule's colour in one theme, or put the printed colour back with `null`. */
+export function setRuleColour(code: string, theme: Theme, hex: string | null) {
+  const next: Overrides = { ...tajweedColours.get() };
+  const entry = { ...(next[code] ?? {}) };
+  if (hex && isColour(hex)) entry[theme] = hex.toLowerCase();
+  else delete entry[theme];
+  if (Object.keys(entry).length) next[code] = entry;
+  else delete next[code];
+  tajweedColours.set(next);
+}
+
+/** Put every rule back on the printed colour. */
+export function resetColours() {
+  tajweedColours.set({});
+}
+
+/** Writes the reader's colours into the page as CSS variables. The printed defaults stay in the stylesheet. */
+export function TajweedColourStyle() {
+  const overrides = tajweedColours.use();
+  useEffect(() => {
+    const id = "tj-colours";
+    let el = document.getElementById(id) as HTMLStyleElement | null;
+    if (!el) {
+      el = document.createElement("style");
+      el.id = id;
+      document.head.appendChild(el);
+    }
+    el.textContent = overridesCss(overrides);
+  }, [overrides]);
+  return null;
+}
 
 type Rule = { code: string; ar: string; en: string; v: string; legend: boolean };
 // Rule names follow the guide at legacy.alquran.cloud/tajweed-guide. Colours are tuned for contrast on this app's light and dark pages.
@@ -28,11 +64,12 @@ export const RULES: Rule[] = [
   { code: "l", ar: "لام شمسية", en: "Lam shamsiyyah", v: "s", legend: false },
 ];
 const VAR: Record<string, string> = Object.fromEntries(RULES.map((r) => [r.code, r.v]));
-// legend: one row per colour (the grey rules share one row)
-export const LEGEND: { v: string; ar: string; en: string }[] = [
-  ...RULES.filter((r) => r.legend).map((r) => ({ v: r.v, ar: r.ar, en: r.en })),
-  { v: "s", ar: "لا يُنطق (همزة وصل، لام شمسية)", en: "Not pronounced (wasl, shamsiyyah)" },
-];
+// One entry per colour the reader can change: the rules that share it, named together the way the printed key names them
+// ("ikhfa" and "ghunnah" are one green there, and everything written but not pronounced is one grey).
+export const COLOUR_ROWS: { code: string; ar: string; en: string }[] = RULE_CODES.map((code) => {
+  const shared = RULES.filter((r) => r.v === code);
+  return { code, ar: shared.map((r) => r.ar).join("، "), en: shared.map((r) => r.en).join(", ") };
+});
 
 const MARK = /\[([a-z])(?::\d+)?\[([^\]]*)\]/g;
 
@@ -96,10 +133,20 @@ export function TajweedText({ text, marked }: { text: string; marked: string | u
 }
 
 export function TajweedLegend({ lang }: { lang: string }) {
+  const theme = useResolvedTheme();
+  const colours = resolve(tajweedColours.use(), theme);
+  const name = (code: string) => {
+    const row = COLOUR_ROWS.find((r) => r.code === code);
+    return row ? (lang === "ar" ? row.ar : row.en) : code;
+  };
+  const rows = legendRows(colours, RULE_CODES);
   return (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-ink" aria-label={lang === "ar" ? "دليل ألوان التجويد" : "Tajweed colour guide"}>
-      {LEGEND.map((r) => (
-        <li key={r.ar} className="flex items-center gap-2"><span aria-hidden className={`tj-dot tj-bg-${r.v}`} />{lang === "ar" ? r.ar : r.en}</li>
+      {rows.map((r) => (
+        <li key={r.hex} className="flex items-center gap-2">
+          <span aria-hidden className="tj-dot" style={{ background: r.hex }} />
+          {r.codes.map(name).join(lang === "ar" ? "، " : ", ")}
+        </li>
       ))}
     </ul>
   );

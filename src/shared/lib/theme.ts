@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Capacitor, SystemBars, SystemBarsStyle } from "@capacitor/core";
 import { makeStore } from "./store";
 
@@ -20,6 +21,19 @@ function apply() {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#17110d" : "#C79A4B");
   // Android: the status and navigation bar icons follow the app theme, not the phone theme (light icons on a light page are invisible)
   if (Capacitor.isNativePlatform()) SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {});
+}
+
+/** The theme actually on screen: "auto" already resolved against the phone's setting, and kept current when it changes. */
+export function useResolvedTheme(): "light" | "dark" {
+  const mode = themeMode.use();
+  const [dark, setDark] = useState(() => isDark(mode));
+  useEffect(() => {
+    const read = () => setDark(isDark(mode));
+    read();
+    mq?.addEventListener("change", read);
+    return () => mq?.removeEventListener("change", read);
+  }, [mode]);
+  return dark ? "dark" : "light";
 }
 
 /** Call once before the first render. */
