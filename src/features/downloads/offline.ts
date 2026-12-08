@@ -4,6 +4,7 @@ import { idb } from "../../shared/lib/idb";
 import { settings } from "../settings/settings";
 import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
+import { audioBytes, audioUrlsOf, itemId, textPathsFor } from "./lib/downloadMath";
 
 // Offline downloads. Text goes to IndexedDB, audio files go to the Cache API ("quran-audio"),
 // which the service worker serves back when the network is gone.
@@ -21,9 +22,9 @@ async function localFull(n: number, ed: string): Promise<string | null> {
   if (!Capacitor.isNativePlatform() || !items.some((i) => i.id === idOf(n, "full", ed))) return null;
   try { const { uri } = await Filesystem.getUri({ path: fullFile(n, ed), directory: Directory.Data }); return Capacitor.convertFileSrc(uri); } catch { return null; }
 }
-const textPaths = (n: number, ed: string) => [`/surah/${n}/quran-uthmani`, ...(ed === "none" ? [] : [`/surah/${n}/${ed}`])];
+const textPaths = textPathsFor;
 const audioPath = (n: number, ed: string) => `/surah/${n}/${ed}`;
-const idOf = (n: number, k: Kind, ed: string) => `${k}:${n}:${ed}`;
+const idOf = (n: number, k: Kind, ed: string) => itemId(n, k, ed);
 /** The edition a new download would use right now. */
 export const currentEdition = (k: Kind) => { const st = settings.get(); return k === "text" ? { id: st.translation?.id ?? "none", name: st.translation?.englishName ?? "" } : k === "full" ? { id: st.fullReciter.id, name: st.fullReciter.englishName } : { id: st.reciter.id, name: st.reciter.englishName }; };
 
@@ -56,7 +57,6 @@ function duration(url: string): Promise<number> {
 }
 // The audio host sends no CORS headers, so files are stored as opaque responses and their size
 // cannot be read. Size is estimated from each file's length at the bitrate in its URL.
-const bitrate = (url: string) => Number(/\/(\d{2,3})\//.exec(url)?.[1] ?? 128);
 
 async function pool<T>(list: T[], size: number, f: (x: T) => Promise<void>) {
   let i = 0;
@@ -95,7 +95,7 @@ export const offline = {
         count = meta.numberOfAyahs;
       } else {
         const aud = await quranService.getAudio(meta.number, ed.id);
-        const urls = aud.ayahs.map((a) => a.audio).filter((u): u is string => !!u);
+        const urls = audioUrlsOf((aud?.ayahs ?? []) as { audio?: string | null }[]);
         setJob(id, { done: 0, total: urls.length });
         const cache = await caches.open(AUDIO_CACHE);
         let done = 0;
@@ -108,7 +108,7 @@ export const offline = {
             await cache.put(u, res);
             put.push(u);
             const d = (await duration(u)) || 7;
-            bytes += (d * bitrate(u) * 1000) / 8;
+            bytes += audioBytes(d, u);
             setJob(id, { done: ++done, total: urls.length });
           });
         } catch (e) {

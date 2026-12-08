@@ -32,6 +32,14 @@ export const pagesOf = (ayahs: number) => Math.max(1, Math.round((ayahs * TOTAL_
 /** Position of (surah, ayah) as a single number, to compare two places in the Quran. */
 export const posOf = (counts: number[], surah: number, ayah: number) => counts.slice(0, surah - 1).reduce((a, b) => a + b, 0) + ayah;
 
+/** Whether the reader's place means today's reading is finished. `here` and `base` are positions from posOf. */
+export function shouldTick(counts: number[], days: number, di: number, here: number, base: number) {
+  if (di < 0) return false;
+  const pt = portion(counts, days, di);
+  const end = posOf(counts, pt.to.surah, pt.to.ayah);
+  return here >= end && here !== base;
+}
+
 /** Current run of finished days ending today (or yesterday, if today is not done yet) and the longest run ever. */
 export function streaks(p: Plan) {
   const set = new Set(p.done), di = planToday(p);
