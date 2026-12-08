@@ -161,6 +161,25 @@ public class NoorAdhanPlugin extends Plugin {
         } catch (Exception e) { openAppSettings(call); }
     }
 
+    /** Channels the user turned off in the phone settings. The app's own notification permission can be granted while a
+     * channel is off, and then those alerts never appear: the web side names them so the user can turn them back on. */
+    @PluginMethod
+    public void blockedChannels(PluginCall call) {
+        JSObject r = new JSObject();
+        com.getcapacitor.JSArray off = new com.getcapacitor.JSArray();
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                android.app.NotificationManager nm = (android.app.NotificationManager) getContext().getSystemService(android.content.Context.NOTIFICATION_SERVICE);
+                for (String id : AdhanService.CHANNELS) {
+                    android.app.NotificationChannel ch = nm.getNotificationChannel(id);
+                    if (ch != null && ch.getImportance() == android.app.NotificationManager.IMPORTANCE_NONE) off.put(id);
+                }
+            }
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); return; }
+        r.put("off", off);
+        call.resolve(r);
+    }
+
     @PluginMethod
     public void openAppSettings(PluginCall call) {
         try {

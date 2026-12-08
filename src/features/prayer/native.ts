@@ -28,6 +28,7 @@ interface NoorAdhanPlugin {
   openBattery(): Promise<void>;
   openAppSettings(): Promise<void>;
   setBrightness(o: { value: number }): Promise<void>;
+  blockedChannels(): Promise<{ off: string[] }>;
 }
 const Native = registerPlugin<NoorAdhanPlugin>("NoorAdhan");
 
@@ -80,8 +81,17 @@ export async function syncAlerts(): Promise<number> {
   }
 }
 
+/** Channels the user turned off in the phone settings. Kept so the screen can name them. */
+let channelsOffIds: string[] = [];
+export const channelsOffNow = () => channelsOffIds;
+export async function channelsOff(): Promise<string[]> {
+  if (!isNative) { channelsOffIds = []; return []; }
+  try { channelsOffIds = (await Native.blockedChannels()).off ?? []; } catch { channelsOffIds = []; }
+  return channelsOffIds;
+}
+
 /** What could stop the adhan from ringing on time. Empty list means all clear. */
-export type Problem = "notifications" | "exact" | "volume" | "battery" | "schedule" | "missed";
+export type Problem = "notifications" | "exact" | "volume" | "battery" | "schedule" | "missed" | "channels";
 export async function alertProblems(): Promise<Problem[]> {
   if (!isNative) return [];
   const out: Problem[] = [];
@@ -93,6 +103,8 @@ export async function alertProblems(): Promise<Problem[]> {
   if (!(await batteryUnrestricted())) out.push("battery");
   if (scheduleFailed) out.push("schedule");
   if (missedAdhan) out.push("missed");
+  // a channel can be off while the app's own notification permission is granted, and then those alerts never appear
+  if ((await channelsOff()).length) out.push("channels");
   return out;
 }
 

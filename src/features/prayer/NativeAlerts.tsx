@@ -7,7 +7,8 @@ import { Collapsible, Row, Section, Switch } from "../more/settingsUi";
 import { FIVE } from "./log";
 import { khatma } from "../more/lib/khatma";
 import { usePrayerStore } from "./prayer";
-import { applyPrayedFromNotifications, clearMissedAdhan, DHIKR_EVERY, missedAdhanNow, takeRoute, windowOk, alertProblems, openBattery, openAppSettings, openSoundSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
+import { applyPrayedFromNotifications, channelsOffNow, clearMissedAdhan, DHIKR_EVERY, missedAdhanNow, takeRoute, windowOk, alertProblems, openBattery, openAppSettings, openSoundSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
+import { channelNames } from "./channelNames";
 
 /** Keeps the phone's scheduled alerts in step with the saved place, method and choices. Renders nothing. */
 export function NativeAlertSync() {
@@ -270,7 +271,7 @@ function DhikrSection() {
 
 /** Banner for the prayer times screen: shows only when alerts are on and something can stop the adhan from ringing on time. */
 export function AlertHealthBanner() {
-  const { L } = useL();
+  const { L, lang } = useL();
   const p = normPrefs(nativePrefs.use());
   // the khatma reminder is a phone notification too, so it needs the same warnings as the others
   const khatmaRemind = !!khatma.use()?.remind?.on;
@@ -320,6 +321,7 @@ export function AlertHealthBanner() {
       {row("notifications", L("الإشعارات مغلقة للتطبيق، فلن يظهر الأذان ولا الأذكار ولا الرسائل حتى تسمح بها.", "Notifications are off for the app, so the adhan, dhikr and messages will not show until you allow them."), L("اسمح", "Allow"), () => { askNotifications().then((g) => { if (!g) openAppSettings(); }).catch(() => openAppSettings()); })}
       {row("exact", L("المنبّهات الدقيقة غير مسموحة، لذلك قد يؤخر أندرويد التنبيه أو يفوّته.", "Exact alarms are not allowed, so Android may delay an alert or miss it."), L("سماح", "Allow"), () => { openExactSettings().catch(() => {}); })}
       {row("volume", L("صوت المنبّه في الهاتف على صفر، فالأذان هيطلع ساكت. ارفع صوت المنبّه.", "The phone's alarm volume is at zero, so the adhan would be silent. Turn it up."), L("الصوت", "Sound"), () => { openSoundSettings(); })}
+      {row("channels", `${L("قناة إشعارات مقفولة من إعدادات الهاتف: ", "Notification channel turned off in the phone settings: ")}${channelNames(channelsOffNow(), lang).join("، ")}${L(". التنبيهات دي مش هتظهر لحد ما تفتحها.", ". Those alerts will not appear until you turn it back on.")}`, L("الإعداد", "Settings"), () => { openAppSettings(); })}
       {row("battery", L("بطارية التطبيق مقيّدة. اجعلها \"بدون قيود\" حتى لا يتأخر الأذان.", "Battery use is restricted. Set it to Unrestricted so the adhan is not delayed."), L("البطارية", "Battery"), () => { openBattery(); })}
     </div>
   );

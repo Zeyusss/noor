@@ -243,6 +243,8 @@ public class AdhanService extends Service {
 
     static final int ID_RENEW = 7002, ID_DHIKR = 7003;
     static final String CH_DHIKR_PHONE = "noor_dhikr_phone_v1", CH_DHIKR_CHIME = "noor_dhikr_chime_v1", CH_DHIKR_QUIET = "noor_dhikr_quiet_v1";
+    /** Every channel this app creates, for the check that tells the user when one of them is turned off. */
+    static final String[] CHANNELS = {CH_PLAY, CH_DONE, CH_REMIND, CH_DAILY_AM, CH_DAILY_PM, CH_DHIKR_PHONE, CH_DHIKR_CHIME, CH_DHIKR_QUIET};
 
     /** Periodic dhikr reminder: one notification, always the same id so they replace each other. "sound" is phone, chime or none. */
     static void dhikrNotification(Context c, JSONObject it) {
