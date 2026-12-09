@@ -1,4 +1,5 @@
 import { isNative } from "../../prayer/native";
+import { makeStore } from "../../../shared/lib/store";
 import { quranService } from "../../quran/quranService";
 import { dayDate, pagesOf, planToday, portion, type Plan } from "./khatma";
 
@@ -10,8 +11,12 @@ const KH = 2000000000, LEGACY = 1900000000, BLOCK = 1000, AHEAD = 30;
 const lang = () => (localStorage.getItem("qk.lang") === "en" ? "en" : "ar");
 const plugin = async () => ({ LN: (await import("@capacitor/local-notifications")).LocalNotifications });
 
-export async function syncKhatmaReminder(plan: Plan | null, names: string[] | null, counts: number[] | null) {
-  if (!isNative) return;
+/** What happened the last time the reminder was synced, so the Khatma screen can say it when it did not get set. */
+export type KhatmaReminderState = "ok" | "off" | "no-list" | "no-permission" | "failed";
+export const khatmaReminderState = makeStore<KhatmaReminderState>("qk.khatmastate", "ok");
+
+export async function syncKhatmaReminder(plan: Plan | null, names: string[] | null, counts: number[] | null): Promise<KhatmaReminderState> {
+  if (!isNative) return "off";
   const { LN } = await plugin();
   const pendingNow = async () => {
     try { return (await LN.getPending()).notifications.filter((n) => (n.id >= KH && n.id < KH + BLOCK) || (n.id >= LEGACY && n.id < LEGACY + BLOCK)); } catch { return []; }
@@ -20,14 +25,14 @@ export async function syncKhatmaReminder(plan: Plan | null, names: string[] | nu
   if (!plan || !plan.remind?.on) {
     const pending = await pendingNow();
     if (pending.length) await LN.cancel({ notifications: pending.map((n) => ({ id: n.id })) }).catch(() => {});
-    return;
+    return "off";
   }
   // the surah list is not here yet (first run without a connection). Fetch it here rather than giving up: the old list must not
   // be cancelled before a new one can be built, or the reminder disappears and nothing takes its place.
   if (!names || !counts) {
-    try { const s = await quranService.listSurahs(); names = s.map((x) => x.name); counts = s.map((x) => x.numberOfAyahs); } catch { return; }
+    try { const s = await quranService.listSurahs(); names = s.map((x) => x.name); counts = s.map((x) => x.numberOfAyahs); } catch { return "no-list"; }
   }
-  if ((await LN.checkPermissions()).display !== "granted") return;
+  if ((await LN.checkPermissions()).display !== "granted") return "no-permission";
   const [h, m] = plan.remind.t.split(":").map(Number), ar = lang() === "ar", now = Date.now(), di0 = planToday(plan), set = new Set(plan.done);
   const items = [];
   for (let k = 0; k < AHEAD; k++) {
@@ -44,4 +49,5 @@ export async function syncKhatmaReminder(plan: Plan | null, names: string[] | nu
   const stale = (await pendingNow()).filter((n) => !keep.has(n.id));
   if (stale.length) await LN.cancel({ notifications: stale.map((n) => ({ id: n.id })) }).catch(() => {});
   if (items.length) await LN.schedule({ notifications: items });
+  return "ok";
 }

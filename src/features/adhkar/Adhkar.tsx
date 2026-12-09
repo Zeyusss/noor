@@ -1,3 +1,4 @@
+import { CATEGORY_EN } from "./categoryNames";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import SubPage, { useL } from "../../shared/components/SubPage";
@@ -22,7 +23,8 @@ export function AdhkarIndex() {
       <AsyncView state={state} retry={retry}>
         {(cats) => {
           const all = cats.filter((c) => c.id !== MORNING_EVENING); // morning and evening have their own two entries
-          const list = q.trim() ? all.filter((c) => c.title.includes(q.trim())) : all;
+          const needle = q.trim().toLowerCase();
+          const list = needle ? all.filter((c) => c.title.includes(q.trim()) || (CATEGORY_EN[c.id] ?? "").toLowerCase().includes(needle)) : all;
           return (
             <>
               {!q.trim() && (
@@ -40,7 +42,7 @@ export function AdhkarIndex() {
                 {list.map((c) => (
                   <li key={c.id}>
                     <Link to={`/more/adhkar/${c.id}`} className="card flex items-center justify-between px-4 py-3">
-                      <span className="text-sm font-semibold text-ink">{c.title}</span>
+                      <span className="text-sm font-semibold text-ink">{L(c.title, CATEGORY_EN[c.id] ?? c.title)}</span>
                       <span className="text-xs text-muted">{nf(c.items.length)}</span>
                     </Link>
                   </li>
@@ -96,7 +98,7 @@ export function AdhkarReader() {
           const pageTap = (e: React.MouseEvent) => { if ((e.target as HTMLElement).closest("a,button,input,select,summary,textarea")) return; tap(); };
           return (
             <div onClick={pageTap} className="min-h-[calc(100dvh-9rem)] select-none">
-              <h2 className="mx-4 text-center text-lg font-bold text-brown">{c.title}</h2>
+              <h2 className="mx-4 text-center text-lg font-bold text-brown">{L(c.title, CATEGORY_EN[c.id] ?? c.title)}</h2>
               <p className="mt-1 text-center text-xs text-muted" aria-live="polite">{L(`الذكر ${nf(i + 1)} من ${nf(total)}`, `Dhikr ${i + 1} of ${total}`)}</p>
               <div className="mx-4 mt-3 h-1.5 overflow-hidden rounded-full bg-beige" aria-hidden><div className="h-full bg-gold" style={{ width: `${(c.items.filter((_, j) => left(j) === 0).length / total) * 100}%` }} /></div>
               <div key={i} className={`card mx-4 mt-4 p-4 ${leaving ? "dhikr-out" : "dhikr-in"} ${rest === 0 && !leaving ? "opacity-70" : ""}`}>
