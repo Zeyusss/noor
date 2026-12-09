@@ -5,7 +5,7 @@ import AsyncView from "../../shared/components/AsyncView";
 import { useL } from "../../shared/components/SubPage";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { ayahService, quranService, lastRead } from "../quran/quranService";
-import { FIVE, dateKey, prayerLog, togglePrayed, type Five } from "../prayer/log";
+import { FIVE, dateKey, prayerLog, prayerLogTrimmed, togglePrayed, type Five } from "../prayer/log";
 import { hadj, hijri } from "../more/lib/hijri";
 import { duaOfToday } from "../more/lib/duas";
 import { IconShare } from "../../shared/components/Icons";
@@ -86,11 +86,16 @@ export function NextPrayerHero() {
 export function WeekCard() {
   const { L, lang, nf } = useL();
   const log = prayerLog.use();
+  const trimmed = prayerLogTrimmed.use();
   const todayDone = log[dateKey()] ?? [];
   const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return d; });
   return (
     <section className="card mx-4 mt-3 p-4" aria-label={L("صلواتك في آخر ٧ أيام", "Your prayers, last 7 days")}>
-      <h2 className="sec-h mb-3 text-sm font-bold text-ink">{L("صلواتك في آخر ٧ أيام", "Your prayers, last 7 days")}</h2>
+      <h2 className="sec-h mb-1 text-sm font-bold text-ink">{L("صلواتك في آخر ٧ أيام", "Your prayers, last 7 days")}</h2>
+      {/* the log keeps two months; say so, and say what has already gone, instead of dropping it in silence */}
+      <p className="mb-3 text-[11px] text-muted">{trimmed > 0
+        ? L(`السجل بيحفظ آخر ٦٠ يوم، واتمسح ${nf(trimmed)} يوم أقدم.`, `The log keeps the last 60 days; ${trimmed} older day(s) have been removed.`)
+        : L("السجل بيحفظ آخر ٦٠ يوم. الأقدم من كده بيتمسح.", "The log keeps the last 60 days. Anything older is removed.")}</p>
       <div className="mb-3 grid grid-cols-5 gap-1.5">
         {FIVE.map((p) => {
           const on = todayDone.includes(p);

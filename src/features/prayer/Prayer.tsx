@@ -20,7 +20,7 @@ export default function Prayer() {
   const [, tick] = useState(0);
   useEffect(() => { const id = setInterval(() => tick((n) => n + 1), 30000); return () => clearInterval(id); }, []);
 
-  // fetch today and tomorrow for the saved place and method; saved copies keep the screen working offline
+  // work out today and tomorrow on the device for the saved place and method; saved copies keep the screen working
   const key = s.loc ? `${s.loc.lat},${s.loc.lon},${s.method}` : "";
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -81,7 +81,6 @@ export default function Prayer() {
               );
             })}
           </ul>
-          {net === "failed" && <p role="status" className="mx-4 mt-2 text-center text-xs text-muted">{t("prayerOfflineNote")}</p>}
         </>
       )}
 
