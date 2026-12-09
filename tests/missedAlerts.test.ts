@@ -44,3 +44,11 @@ test("the screen draws the newest rows only, and never more than it promises", (
   assert.equal(shown.at(-1), FIRE_ROWS_SHOWN - 1);
   assert.deepEqual(shownFireRows([1, 2, 3]), [1, 2, 3]);
 });
+
+// A value inside Arabic prose has to be isolated, or an RTL paragraph moves its neutral characters: "±5°" reads "5°±".
+import { ltr } from "../src/shared/lib/bidi";
+test("a value in Arabic prose is wrapped in an isolating pair", () => {
+  assert.equal(ltr("±5°"), "\u2066±5°\u2069");
+  assert.equal(ltr("30.04, 31.24"), "\u206630.04, 31.24\u2069");
+  assert.equal(ltr(136), "\u2066136\u2069");
+});

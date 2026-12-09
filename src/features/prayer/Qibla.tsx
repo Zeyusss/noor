@@ -4,6 +4,7 @@ import { qiblaService } from "../quran/quranService";
 import { useCompass } from "./useCompass";
 import CompassDial from "./CompassDial";
 import { ALIGNED_DEG, isAligned } from "./qiblaRule";
+import { ltr } from "../../shared/lib/bidi";
 import CityPicker from "./CityPicker";
 import { cityLabel } from "./cities";
 import { usePrayerStore } from "./prayer";
@@ -62,7 +63,7 @@ export default function Qibla() {
         <BackButton to="/" className="absolute start-4 top-8" />
         <h1 className="page-title">{t("qiblaTitle")}</h1>
         <button onClick={() => setChange((v) => !v)} aria-label={t("qiblaChangeCity")} className="mx-auto mt-1 inline-flex items-center gap-1.5 min-h-11 rounded-full border border-gold/40 bg-card px-4 py-1 text-xs text-brown">
-          <Pin />{loc.status === "loading" ? t("locating") : ready ? (ready.city ?? `${ready.lat.toFixed(2)}, ${ready.lon.toFixed(2)}`) : t("yourCity")}
+          <Pin />{loc.status === "loading" ? t("locating") : ready ? (ready.city ?? ltr(`${ready.lat.toFixed(2)}, ${ready.lon.toFixed(2)}`)) : t("yourCity")}
         </button>
       </header>
 
@@ -82,7 +83,7 @@ export default function Qibla() {
           <div className="mx-4 mt-5 grid grid-cols-2 gap-3">
             <div className="card p-3 text-center">
               <p className="text-xs text-muted">{t("dirCard")}</p>
-              <p className="text-xl font-bold text-ink" dir="ltr">{nf(ready.qibla)}°</p>
+              <p className="text-xl font-bold text-ink" dir="ltr">{ltr(`${nf(ready.qibla)}°`)}</p>
               <p className="text-xs text-brown">{t(dirName(ready.qibla))}</p>
             </div>
             <div className="card p-3 text-center">
@@ -101,9 +102,9 @@ export default function Qibla() {
               <div>
                 <p className={`text-base font-bold ${aligned ? "text-green" : "text-ink"}`}>
                   {aligned ? (ar ? "قريب من اتجاه القبلة. بوصلة الهاتف تقريبية، فتأكد من الاتجاه بعينك." : "Close to the Qibla. A phone compass is approximate, so check the direction with your eyes.")
-                    : diff > 0 ? (ar ? `لفّ الهاتف يمينًا ${nf(diff)}°` : `Turn right ${nf(diff)}°`) : (ar ? `لفّ الهاتف يسارًا ${nf(-diff)}°` : `Turn left ${nf(-diff)}°`)}
+                    : diff > 0 ? (ar ? `لفّ الهاتف يمينًا ${ltr(`${nf(diff)}°`)}` : `Turn right ${nf(diff)}°`) : (ar ? `لفّ الهاتف يسارًا ${ltr(`${nf(-diff)}°`)}` : `Turn left ${nf(-diff)}°`)}
                 </p>
-                <p className="mt-1 text-xs text-muted" dir="ltr">{ar ? "اتجاه الهاتف" : "Phone heading"} {nf(raw!)}° · {ar ? "القبلة" : "Qibla"} {nf(ready!.qibla)}°{compass.accuracy !== null ? ` · ${ar ? "دقة القراءة" : "reading"} ±${nf(compass.accuracy)}°` : ""}</p>
+                <p className="mt-1 text-xs text-muted" dir="ltr">{ar ? "اتجاه الهاتف" : "Phone heading"} {ltr(`${nf(raw!)}°`)} · {ar ? "القبلة" : "Qibla"} {ltr(`${nf(ready!.qibla)}°`)}{compass.accuracy !== null ? ` · ${ar ? "دقة القراءة" : "reading"} ${ltr(`±${nf(compass.accuracy)}°`)}` : ""}</p>
               </div>
             )}
           </div>
@@ -113,7 +114,7 @@ export default function Qibla() {
             <ul className="space-y-1.5 text-xs leading-relaxed text-ink">
               <li>{ar ? "١. أمسك الهاتف مسطّحًا (أفقيًا) وبعيدًا عن المعادن والمغناطيس والغطاء المغناطيسي." : "1. Hold the phone flat and away from metal, magnets and magnetic cases."}</li>
               <li>{ar ? "٢. المثلث الثابت في الأعلى يمثل اتجاه أعلى الهاتف. أدر الهاتف حتى تصبح رسمة الكعبة تحته." : "2. The fixed triangle on top is where the phone points. Turn until the Kaaba icon sits under it."}</li>
-              <li>{ar ? `٣. لما تقرب من الاتجاه (${ALIGNED_DEG} درجات أو أقل) يتحول الإطار للأخضر ويهتز الهاتف اهتزازة خفيفة.` : `3. When you are within ${ALIGNED_DEG} degrees the ring turns green and the phone buzzes briefly.`}</li>
+              <li>{ar ? `٣. لما تقرب من الاتجاه (${nf(ALIGNED_DEG)} درجات أو أقل) يتحول الإطار للأخضر ويهتز الهاتف اهتزازة خفيفة.` : `3. When you are within ${ALIGNED_DEG} degrees the ring turns green and the phone buzzes briefly.`}</li>
               <li>{ar ? "٤. إذا لم يكن الاتجاه دقيقًا: حرّك الهاتف في الهواء على شكل الرقم ٨ عدة مرات لمعايرة الحساس." : "4. If it seems off, move the phone in a figure 8 in the air a few times to calibrate the sensor."}</li>
             </ul>
           </div>
