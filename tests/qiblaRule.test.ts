@@ -23,11 +23,14 @@ test("north sits at minus the heading, measured clockwise from the top of the di
   assert.equal(northScreenAngle(270), 90);
   assert.equal(northScreenAngle(360), 0);
   assert.equal(northScreenAngle(-45), 45);
-  for (const h of [0, 1, 45, 136, 200, 359]) {
+  // every heading, not four samples: four values pass even when the first and fourth quarters are swapped
+  for (let h = 0; h < 360; h++) {
     const n = northScreenAngle(h);
-    assert.ok(n >= 0 && n < 360, `north for ${h} is not a screen angle: ${n}`);
-    // the four labels are a quarter turn apart, so no two of them can land on the same angle
-    const angles = [n, (n + 90) % 360, (n + 180) % 360, (n + 270) % 360];
-    assert.equal(new Set(angles).size, 4);
+    assert.equal(n, (360 - h) % 360, `north for heading ${h}`);
+    // and the dial cannot collapse two labels onto one angle, nor put east on the left of north
+    assert.equal((n + 90) % 360, (360 - h + 90) % 360, `east for heading ${h}`);
+    assert.equal((n + 180) % 360, (360 - h + 180) % 360, `south for heading ${h}`);
+    assert.equal((n + 270) % 360, (360 - h + 270) % 360, `west for heading ${h}`);
+    assert.equal(new Set([n, (n + 90) % 360, (n + 180) % 360, (n + 270) % 360]).size, 4);
   }
 });
