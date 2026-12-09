@@ -96,11 +96,30 @@ public class AdhanScheduler {
         return PendingIntent.getBroadcast(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    /** How late a reminder may arrive. */
+    static final long WINDOW_MS = 15L * 60 * 1000;
+
+    /** The kinds that are a clock time on the phone rather than a prayer time: the dhikr reminder, the two daily messages
+     * and Al-Kahf. Only these may arrive a little late. The adhan and the reminder before and after it must not.
+     * Kept separate from the alarm call so the rule can be tested without a phone. */
+    static boolean isWindowKind(String kind) {
+        return "dhikr".equals(kind) || "daily".equals(kind) || "kahf".equals(kind);
+    }
+
+    /**
+     * Android lets an app have about one "while idle" alarm every few minutes, and the exact ones count too. A reminder
+     * landing just before an adhan could take that turn and push the call to prayer late, so the reminders above are set
+     * as a window (any time in the next quarter of an hour) instead of an exact alarm. That takes them out of the count
+     * and leaves it to the adhan, and a window needs no exact-alarm permission at all, so these reminders keep working
+     * even when the user has not allowed exact alarms. The trade is that a reminder can arrive late, and on a phone that
+     * has been idle for a long time Android may hold it back to its next waking window: late, but not lost.
+     */
     static void arm(Context c, int req, JSONObject item, boolean alarm) throws Exception {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         long at = item.getLong("at");
         PendingIntent pi = pending(c, req, item, alarm);
-        if (canExact(c)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        if (isWindowKind(item.optString("kind", "adhan"))) am.setWindow(AlarmManager.RTC_WAKEUP, at, WINDOW_MS, pi);
+        else if (canExact(c)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
         else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
     }
 
