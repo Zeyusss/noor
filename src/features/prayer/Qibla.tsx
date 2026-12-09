@@ -114,7 +114,7 @@ export default function Qibla() {
             <ul className="space-y-1.5 text-xs leading-relaxed text-ink">
               <li>{ar ? "١. أمسك الهاتف مسطّحًا (أفقيًا) وبعيدًا عن المعادن والمغناطيس والغطاء المغناطيسي." : "1. Hold the phone flat and away from metal, magnets and magnetic cases."}</li>
               <li>{ar ? "٢. المثلث الثابت في الأعلى يمثل اتجاه أعلى الهاتف. أدر الهاتف حتى تصبح رسمة الكعبة تحته." : "2. The fixed triangle on top is where the phone points. Turn until the Kaaba icon sits under it."}</li>
-              <li>{ar ? `٣. لما تقرب من الاتجاه (${nf(ALIGNED_DEG)} درجات أو أقل) يتحول الإطار للأخضر ويهتز الهاتف اهتزازة خفيفة.` : `3. When you are within ${ALIGNED_DEG} degrees the ring turns green and the phone buzzes briefly.`}</li>
+              <li>{ar ? `٣. عند الاقتراب من الاتجاه (${nf(ALIGNED_DEG)} درجات أو أقل) يتحول الإطار للأخضر ويهتز الهاتف اهتزازة خفيفة.` : `3. When you are within ${ALIGNED_DEG} degrees the ring turns green and the phone buzzes briefly.`}</li>
               <li>{ar ? "٤. إذا لم يكن الاتجاه دقيقًا: حرّك الهاتف في الهواء على شكل الرقم ٨ عدة مرات لمعايرة الحساس." : "4. If it seems off, move the phone in a figure 8 in the air a few times to calibrate the sensor."}</li>
             </ul>
           </div>

@@ -1,4 +1,5 @@
 // Ornate gold compass. The dial turns with the device; the needle sits at the Qibla bearing on the dial.
+import { northScreenAngle } from "./qiblaRule";
 export default function CompassDial({ heading, qibla, labels, aligned = false }: { heading: number; qibla: number; labels: [string, string, string, string]; aligned?: boolean }) {
   const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
   return (
@@ -12,7 +13,7 @@ export default function CompassDial({ heading, qibla, labels, aligned = false }:
       <circle r="106" fill={aligned ? "#2f7a4f" : "url(#ring)"} style={{ transition: "fill .3s" }} />
       <circle r="99" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="1" />
       <circle r="94" fill="url(#face)" />
-      <g transform={`rotate(${-heading})`} style={{ transition: "transform .25s linear" }}>
+      <g transform={`rotate(${northScreenAngle(heading)})`} style={{ transition: "transform .25s linear" }}>
         {ticks.map((a) => (
           <line key={a} y1={-90} y2={a % 90 === 0 ? -80 : a % 15 === 0 ? -83 : -86} stroke="var(--gold-dark)" strokeOpacity={a % 15 === 0 ? 0.9 : 0.45} strokeWidth={a % 90 === 0 ? 1.8 : 0.8} transform={`rotate(${a})`} />
         ))}
