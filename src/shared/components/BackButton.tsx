@@ -8,7 +8,7 @@ export default function BackButton({ to = "/", className = "absolute start-4 top
   const go = () => ((window.history.state?.idx ?? 0) > 0 ? nav(-1) : nav(to, { replace: true }));
   return (
     <button type="button" onClick={go} aria-label={t("back")} className={`hbtn text-xl ${className}`}>
-      <span className="leading-none">{lang === "ar" ? "→" : "←"}</span>
+      <span className="leading-none">{lang === "ar" ? "›" : "‹"}</span>
     </button>
   );
 }

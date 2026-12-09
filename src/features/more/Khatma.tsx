@@ -92,7 +92,7 @@ export function Khatma() {
                 {pt ? (
                   <div className="card p-4">
                     <p className="text-xs text-muted">{L("ورد اليوم", "Today's reading")}</p>
-                    <p className="mt-0.5 font-bold text-ink">{L(`${name(pt.from.surah)} ${nf(pt.from.ayah)} ← ${name(pt.to.surah)} ${nf(pt.to.ayah)} · حوالي ${nf(pagesOf(pt.count))} صفحة`, `${name(pt.from.surah)} ${pt.from.ayah} to ${name(pt.to.surah)} ${pt.to.ayah} · about ${pagesOf(pt.count)} pages`)}</p>
+                    <p className="mt-0.5 font-bold text-ink">{L(`${name(pt.from.surah)} ${nf(pt.from.ayah)} إلى ${name(pt.to.surah)} ${nf(pt.to.ayah)} · حوالي ${nf(pagesOf(pt.count))} صفحة`, `${name(pt.from.surah)} ${pt.from.ayah} to ${name(pt.to.surah)} ${pt.to.ayah} · about ${pagesOf(pt.count)} pages`)}</p>
                     <div className="mt-2 h-2 overflow-hidden rounded-full bg-beige"><div className="h-full rounded-full bg-gold" style={{ width: `${part}%` }} /></div>
                     <p className="mt-1 text-xs text-muted">{set.has(di) ? L("أتممت ورد اليوم ✓", "Today's reading is done ✓") : inside && lr ? L(`قرأت حتى ${name(lr.surah)} ${nf(lr.ayah)} (يُحسب تلقائيًا)`, `Read up to ${name(lr.surah)} ${lr.ayah} (tracked automatically)`) : L("تُحتسب تلقائيًا عند وصولك إلى نهاية الورد", "It ticks by itself when you reach the end")}</p>
                     <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-2">
@@ -125,7 +125,7 @@ export function Khatma() {
                     return (
                       <div className="mt-3 rounded-2xl border border-line bg-beige/50 p-3">
                         <div className="flex items-center justify-between gap-2"><b className="text-sm text-ink">{L(`يوم ${nf(selDay + 1)} · ${fmtFull(d)}`, `Day ${selDay + 1} · ${fmtFull(d)}`)}</b><span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${ok ? "bg-brown text-white" : past && !ok ? "bg-[#f4e3c8] text-[#7a4a10]" : "bg-card text-muted"}`}>{status}</span></div>
-                        <p className="mt-1 text-sm text-ink">{L(`${name(sp.from.surah)} ${nf(sp.from.ayah)} ← ${name(sp.to.surah)} ${nf(sp.to.ayah)} · حوالي ${nf(pagesOf(sp.count))} صفحة`, `${name(sp.from.surah)} ${sp.from.ayah} to ${name(sp.to.surah)} ${sp.to.ayah} · about ${pagesOf(sp.count)} pages`)}</p>
+                        <p className="mt-1 text-sm text-ink">{L(`${name(sp.from.surah)} ${nf(sp.from.ayah)} إلى ${name(sp.to.surah)} ${nf(sp.to.ayah)} · حوالي ${nf(pagesOf(sp.count))} صفحة`, `${name(sp.from.surah)} ${sp.from.ayah} to ${name(sp.to.surah)} ${sp.to.ayah} · about ${pagesOf(sp.count)} pages`)}</p>
                         <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-2">
                           <Link to={`/surah/${sp.from.surah}#a${sp.from.ayah}`} className="grid min-h-11 place-items-center rounded-2xl border border-brown px-2 py-2 text-center text-sm font-semibold text-brown">{L("افتح الورد", "Open reading")}</Link>
                           {selDay <= di && <button type="button" onClick={() => khatma.set({ ...plan, done: ok ? plan.done.filter((x) => x !== selDay) : [...plan.done, selDay] })} className="min-h-11 rounded-2xl bg-brown px-2 py-2 text-center text-sm font-semibold text-white">{ok ? L("إزالة علامة الإتمام", "Unmark as done") : L("تعليمه كمكتمل", "Mark as done")}</button>}

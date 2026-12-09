@@ -48,7 +48,7 @@ export default function SurahList() {
           className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted" />
       </div>
 
-      <Link to={q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/search"} className="mx-4 mt-2 flex min-h-11 items-center justify-center text-center text-sm font-semibold text-brown underline-offset-4 hover:underline">{t("searchVerses")} {lang === "ar" ? "←" : "→"}</Link>
+      <Link to={q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/search"} className="mx-4 mt-2 flex min-h-11 items-center justify-center text-center text-sm font-semibold text-brown underline-offset-4 hover:underline">{t("searchVerses")}</Link>
 
       <div role="tablist" className="mx-4 mt-3 grid grid-cols-3 gap-2">
         {tabs.map(([k, label]) => (
