@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { arNum } from "../../shared/lib/bidi";
 import { Link } from "react-router-dom";
 import SubPage, { useL } from "../../shared/components/SubPage";
 import AsyncView from "../../shared/components/AsyncView";
@@ -60,7 +61,7 @@ export function Khatma() {
               if (!d) return <span key={k} className="flex-1" />;
               const wd = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en", { weekday: lang === "ar" ? "narrow" : "short" }).format(d), dn = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en", { day: "numeric", month: "short" }).format(d);
               return (
-                <button key={k} type="button" onClick={() => setSel(k)} aria-pressed={on} aria-label={`${L("يوم", "Day")} ${k + 1} ${new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en", { weekday: "long" }).format(d)} ${dn}`} className={big ? `min-h-11 rounded-xl py-1 text-center ${on ? "bg-beige" : ""}` : `rounded-lg py-1 text-center ${on ? "ring-2 ring-brown" : ""}`}>
+                <button key={k} type="button" onClick={() => setSel(k)} aria-pressed={on} aria-label={`${L("يوم", "Day")} ${lang === "ar" ? arNum(k + 1) : k + 1} ${new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en", { weekday: "long" }).format(d)} ${dn}`} className={big ? `min-h-11 rounded-xl py-1 text-center ${on ? "bg-beige" : ""}` : `rounded-lg py-1 text-center ${on ? "ring-2 ring-brown" : ""}`}>
                   {big && <span className="block text-[10px] font-semibold text-ink">{wd}</span>}
                   <span className={`mx-auto my-1 grid ${big ? "size-8 text-sm" : "size-7 text-[11px]"} place-items-center rounded-full ${circle}`}>{ok ? "✓" : miss ? "!" : big ? "" : nf(k + 1)}</span>
                   {big && <span className="block text-[10px] text-muted">{nf(d.getDate())}</span>}

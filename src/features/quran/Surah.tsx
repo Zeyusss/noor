@@ -1,4 +1,5 @@
 import BackButton from "../../shared/components/BackButton";
+import { arNum } from "../../shared/lib/bidi";
 import { makeStore } from "../../shared/lib/store";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -344,7 +345,7 @@ function Reader({ n }: { n: number }) {
         const txt = stripBismillah(a, n, ready.bismillah), on = favs.ayahs.some((f) => f.surah === n && f.ayah === sel);
         const bt = "min-h-11 flex-1 rounded-full border border-gold/50 px-2 text-sm font-bold text-brown";
         return (
-          <div role="dialog" aria-label={lang === "ar" ? `الآية ${sel}` : `Verse ${sel}`} className="fixed inset-x-3 z-40 mx-auto max-w-[456px] rounded-2xl border border-gold/40 bg-card p-4 shadow-card" style={{ bottom: "calc(max(env(safe-area-inset-bottom, 0px), 24px) + 56px)" }} dir={lang === "ar" ? "rtl" : "ltr"}>
+          <div role="dialog" aria-label={lang === "ar" ? `الآية ${arNum(sel)}` : `Verse ${sel}`} className="fixed inset-x-3 z-40 mx-auto max-w-[456px] rounded-2xl border border-gold/40 bg-card p-4 shadow-card" style={{ bottom: "calc(max(env(safe-area-inset-bottom, 0px), 24px) + 56px)" }} dir={lang === "ar" ? "rtl" : "ltr"}>
             <div className="flex items-start justify-between gap-3">
               <p lang="ar" dir="rtl" className="quran-text line-clamp-2 flex-1 text-lg leading-8 text-ink">{txt}</p>
               <button type="button" onClick={() => setSel(null)} aria-label={lang === "ar" ? "إغلاق" : "Close"} className="grid size-11 shrink-0 place-items-center rounded-full border border-gold/40 text-brown">×</button>
@@ -384,13 +385,13 @@ function SurahNav({ n }: { n: number }) {
       {n < 114 ? (
         <Link to={`/surah/${n + 1}`} replace className={cls}>
           <span className="text-xs text-muted">{lang === "ar" ? "السورة التالية" : "Next surah"}</span>
-          <span className="quran-text text-lg text-brown">{name(n + 1) ?? (lang === "ar" ? `السورة ${n + 1}` : `Surah ${n + 1}`)}</span>
+          <span className="quran-text text-lg text-brown">{name(n + 1) ?? (lang === "ar" ? `السورة ${arNum(n + 1)}` : `Surah ${n + 1}`)}</span>
         </Link>
       ) : <span className="flex-1" />}
       {n > 1 ? (
         <Link to={`/surah/${n - 1}`} replace className={cls}>
           <span className="text-xs text-muted">{lang === "ar" ? "السورة السابقة" : "Previous surah"}</span>
-          <span className="quran-text text-lg text-brown">{name(n - 1) ?? (lang === "ar" ? `السورة ${n - 1}` : `Surah ${n - 1}`)}</span>
+          <span className="quran-text text-lg text-brown">{name(n - 1) ?? (lang === "ar" ? `السورة ${arNum(n - 1)}` : `Surah ${n - 1}`)}</span>
         </Link>
       ) : <span className="flex-1" />}
     </nav>

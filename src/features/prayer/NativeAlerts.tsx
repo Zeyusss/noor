@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { arNum } from "../../shared/lib/bidi";
 import { useNavigate } from "react-router-dom";
 import type { Problem } from "./native";
 import { useL } from "../../shared/components/SubPage";
@@ -183,7 +184,7 @@ export function AdhanTroubleshoot() {
               <Collapsible title={L("آخر التنبيهات اللي اشتغلت", "The last alerts that fired")}>
                 <div className="space-y-1.5 px-4 pb-3 text-xs leading-6 text-ink">
                   <p className="text-muted">{L("بيتسجل على جهازك بس ومش بيتبعت لأي مكان: وقت التنبيه ووقت وصوله فعلاً، عشان التأخير يبقى رقم مش إحساس. الهاتف بيحفظ آخر ٢٤٠ تنبيه، يعني حوالي أسبوع من تنبيهاتك، عشان لو تذكير ما وصلش تلاقي مكانه فاضي بعد أيام.", "Recorded on your phone only and sent nowhere: the time an alert was due and the time it actually arrived, so a delay is a number instead of a feeling. The phone keeps the last 240 alerts, about a week of your alerts, so a reminder that never arrived still leaves a gap days later.")}</p>
-                  {rows !== null && rows.length > FIRE_ROWS_SHOWN && <p className="text-muted">{L(`بيتعرض هنا آخر ${FIRE_ROWS_SHOWN} من ${rows.length}.`, `Showing the newest ${FIRE_ROWS_SHOWN} of ${rows.length}.`)}</p>}
+                  {rows !== null && rows.length > FIRE_ROWS_SHOWN && <p className="text-muted">{L(`بيتعرض هنا آخر ${arNum(FIRE_ROWS_SHOWN)} من ${arNum(rows.length)}.`, `Showing the newest ${FIRE_ROWS_SHOWN} of ${rows.length}.`)}</p>}
                   {rows === null && <p className="text-muted">{L("جارٍ القراءة...", "Reading...")}</p>}
                   {rows !== null && rows.length === 0 && <p className="text-muted">{L("لسه مفيش تنبيه اتسجل. أول ما يصلك تنبيه هيتكتب هنا.", "No alert recorded yet. The next one that reaches you is written here.")}</p>}
                   {shownFireRows(rows ?? []).map((r, i) => {
@@ -332,7 +333,7 @@ export function AlertHealthBanner() {
   const nm = missed ? NAMES[missed.prayer as keyof typeof NAMES] : null;
   // a prayer whose adhan was due while the app was closed and never rang: the phone stopped it, or it was off
   const missedText = !missed ? "" : missed.n > 1
-    ? L(`فات ${missed.n} أذان من غير ما يرفعوا، آخرهم ${nm ? nm[0] : ""}. غالبًا الهاتف وقف التطبيق أو كان مقفول.`, `${missed.n} adhans were due and did not ring, the last being ${nm ? nm[1] : ""}. The phone most likely stopped the app, or it was off.`)
+    ? L(`فات ${arNum(missed.n)} أذان من غير ما يرفعوا، آخرهم ${nm ? nm[0] : ""}. غالبًا الهاتف وقف التطبيق أو كان مقفول.`, `${missed.n} adhans were due and did not ring, the last being ${nm ? nm[1] : ""}. The phone most likely stopped the app, or it was off.`)
     : L(`أذان ${nm ? nm[0] : ""} فات من غير ما يرفع. غالبًا الهاتف وقف التطبيق أو كان مقفول.`, `The ${nm ? nm[1] : ""} adhan was due and did not ring. The phone most likely stopped the app, or it was off.`);
   const later = () => { localStorage.setItem("qk.warn.battery", String(Date.now() + 14 * 86400000)); setHideBattery(true); };
   const row = (key: Problem, text: string, label: string, act: () => void) => shown.includes(key) && (

@@ -1,4 +1,5 @@
 import SubPage, { useL } from "../../shared/components/SubPage";
+import { ltr } from "../../shared/lib/bidi";
 import { CONTACT } from "../../config";
 import { isNative } from "../prayer/native";
 
@@ -34,7 +35,7 @@ export default function Privacy() {
     },
     {
       h: L("التواصل معنا", "Contact"),
-      p: [L(`لأي سؤال عن الخصوصية: ${CONTACT.email}`, `For any privacy question: ${CONTACT.email}`), L("آخر تحديث: ١ ديسمبر ٢٠٢٦.", "Last updated: 1 December 2026.")],
+      p: [L(`لأي سؤال عن الخصوصية: ${ltr(CONTACT.email)}`, `For any privacy question: ${CONTACT.email}`), L("آخر تحديث: ١ ديسمبر ٢٠٢٦.", "Last updated: 1 December 2026.")],
     },
   ];
   return (

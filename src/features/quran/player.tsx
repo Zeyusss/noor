@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { arNum } from "../../shared/lib/bidi";
 import { quranService, type Ayah, type SurahContent } from "./quranService";
 import { settings, useSettings } from "../settings/settings";
 import { Capacitor } from "@capacitor/core";
@@ -226,7 +227,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     const M = sessionRef.current?.M; if (!M || !s.surah) return;
-    const meta = { title: s.full ? s.surah.name : `${s.surah.name} · آية ${s.index + 1}`, artist: s.surah.edition.name || s.surah.edition.englishName, album: "نور" };
+    const meta = { title: s.full ? s.surah.name : `${s.surah.name} · آية ${arNum(s.index + 1)}`, artist: s.surah.edition.name || s.surah.edition.englishName, album: "نور" };
     M.setMetadata(meta).catch(() => {});
     // the cover is drawn on the phone (surah name on the Noor star); it is added a moment later so the controls never wait for it
     let dead = false;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { arNum } from "../../shared/lib/bidi";
 import { useL } from "../../shared/components/SubPage";
 import { EGYPT, applyCity, canLocate, locateMe, searchCities, type City } from "./cities";
 
@@ -50,7 +51,7 @@ export default function CityPicker({ onDone, tone = "card", compact = false }: {
           <>
             <div className="mt-3 flex flex-wrap gap-1.5">{top.map(chipFor)}</div>
             <details className="mt-2">
-              <summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold underline opacity-80">{L(`بقية المدن المصرية (${rest.length})`, `Other Egyptian cities (${rest.length})`)}</summary>
+              <summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold underline opacity-80">{L(`بقية المدن المصرية (${arNum(rest.length)})`, `Other Egyptian cities (${rest.length})`)}</summary>
               <div className={`mt-2 flex flex-wrap gap-1.5 ${compact ? "max-h-44 overflow-y-auto" : ""}`}>{rest.map(chipFor)}</div>
             </details>
           </>
