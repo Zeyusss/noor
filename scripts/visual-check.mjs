@@ -14,15 +14,20 @@ import { existsSync } from "node:fs";
 
 const WIDTH = Number(process.argv[2] || 320);
 const THEME = process.argv[3] === "light" ? "light" : "dark";
-const PORT = 4300 + (WIDTH % 50), CDP = 9400 + (WIDTH % 50);
+// NOOR_PORT / NOOR_CDP / NOOR_BASE exist so the check itself can be pointed at a dead port or at a page that is not the
+// app: a check nobody has seen fail is not evidence that it can fail.
+const PORT = Number(process.env.NOOR_PORT || 4300 + (WIDTH % 50));
+const CDP = Number(process.env.NOOR_CDP || 9400 + (WIDTH % 50));
+const BASE = process.env.NOOR_BASE || "/noor";
+const NO_SERVER = process.env.NOOR_NO_SERVER === "1"; // point the check at something else that is already listening
 const ROOT = new URL("..", import.meta.url).pathname;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 if (!existsSync(ROOT + "dist/index.html")) { console.log("FAIL: no dist/ - run `npm run build` first"); process.exit(1); }
 
-const srv = spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort"], { cwd: ROOT, stdio: "ignore", detached: true });
+const srv = NO_SERVER ? { pid: 0 } : spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort"], { cwd: ROOT, stdio: "ignore", detached: true });
 let up = false;
-for (let i = 0; i < 40; i++) { try { if ((await fetch(`http://127.0.0.1:${PORT}/noor/`)).ok) { up = true; break; } } catch { /* not yet */ } await sleep(500); }
+for (let i = 0; i < 40; i++) { try { if ((await fetch(`http://127.0.0.1:${PORT}${BASE}/`)).ok) { up = true; break; } } catch { /* not yet */ } await sleep(500); }
 if (!up) { console.log("FAIL: the preview server did not answer - the check did not run"); process.exit(1); }
 
 const chrome = spawn("google-chrome", ["--headless=new", "--no-sandbox", "--disable-gpu", "--remote-debugging-port=" + CDP, "--user-data-dir=/tmp/noor-visual-" + process.pid, "about:blank"], { stdio: "ignore" });
@@ -41,7 +46,7 @@ ws.onmessage = (e) => {
 };
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; waiting.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async (x) => (await send("Runtime.evaluate", { expression: x, returnByValue: true, awaitPromise: true })).result?.result?.value;
-const go = async (route, wait = 1400) => { await send("Page.navigate", { url: `http://127.0.0.1:${PORT}/noor${route}` }); await sleep(wait); };
+const go = async (route, wait = 1400) => { await send("Page.navigate", { url: `http://127.0.0.1:${PORT}${BASE}${route}` }); await sleep(wait); };
 
 await send("Page.enable"); await send("Runtime.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: WIDTH, height: 800, deviceScaleFactor: 2, mobile: true });
