@@ -15,6 +15,14 @@ const plugin = async () => ({ LN: (await import("@capacitor/local-notifications"
 export type KhatmaReminderState = "ok" | "off" | "no-list" | "no-permission" | "failed";
 export const khatmaReminderState = makeStore<KhatmaReminderState>("qk.khatmastate", "ok");
 
+/** Which notice the Khatma screen shows about the reminder, if any. Pure, so the rule is tested without a phone. */
+export function khatmaNotice(state: KhatmaReminderState, on: boolean, native: boolean, permission: string | null): "no-list" | "no-permission" | null {
+  if (!on || !native) return null;
+  if (state === "no-list") return "no-list";
+  if (permission !== null && permission !== "granted") return "no-permission";
+  return null;
+}
+
 export async function syncKhatmaReminder(plan: Plan | null, names: string[] | null, counts: number[] | null): Promise<KhatmaReminderState> {
   if (!isNative) return "off";
   const { LN } = await plugin();
