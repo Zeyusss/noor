@@ -2,7 +2,7 @@
   "name": "noor",
   "private": true,
   "license": "UNLICENSED",
-  "version": "2.23.41",
+  "version": "2.23.42",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -3,19 +3,26 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export type CompassStatus = "idle" | "needs-permission" | "denied" | "unsupported" | "live";
 
 // Heading in degrees from true north, clockwise. iOS gives webkitCompassHeading; Android gives an absolute alpha.
+// `accuracy` is how far the reading can be off, in degrees, and only when the device reports it (iOS does; Android does not).
+// It stays null rather than being guessed: a made-up number would be a precision claim the phone cannot back.
 export function useCompass() {
   const [status, setStatus] = useState<CompassStatus>("idle");
   const [heading, setHeading] = useState<number | null>(null);
+  const [accuracy, setAccuracy] = useState<number | null>(null);
   const cleanup = useRef<() => void>(() => {});
 
   const listen = useCallback(() => {
     cleanup.current();
     let got = false;
-    const push = (h: number) => { got = true; setStatus("live"); setHeading(((h % 360) + 360) % 360); };
+    const push = (h: number, acc?: number) => {
+      got = true; setStatus("live"); setHeading(((h % 360) + 360) % 360);
+      // -1 and anything negative mean "unknown" on iOS
+      setAccuracy(typeof acc === "number" && acc > 0 && Number.isFinite(acc) ? Math.round(acc) : null);
+    };
     const onAbs = (e: DeviceOrientationEvent) => { if (e.alpha !== null) push(360 - e.alpha); };
-    const onRel = (e: DeviceOrientationEvent & { webkitCompassHeading?: number }) => {
-      if (typeof e.webkitCompassHeading === "number") push(e.webkitCompassHeading);
-      else if (e.absolute && e.alpha !== null) push(360 - e.alpha);
+    const onRel = (e: DeviceOrientationEvent & { webkitCompassHeading?: number; webkitCompassAccuracy?: number }) => {
+      if (typeof e.webkitCompassHeading === "number") push(e.webkitCompassHeading, e.webkitCompassAccuracy);
+      else if (e.absolute && e.alpha !== null) push(360 - e.alpha, e.webkitCompassAccuracy);
     };
     window.addEventListener("deviceorientationabsolute", onAbs as EventListener, true);
     window.addEventListener("deviceorientation", onRel as EventListener, true);
@@ -46,5 +53,5 @@ export function useCompass() {
     return () => cleanup.current();
   }, [listen]);
 
-  return { status, heading, start };
+  return { status, heading, accuracy, start };
 }

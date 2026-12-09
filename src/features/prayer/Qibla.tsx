@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { qiblaService } from "../quran/quranService";
 import { useCompass } from "./useCompass";
 import CompassDial from "./CompassDial";
+import { ALIGNED_DEG, isAligned } from "./qiblaRule";
 import CityPicker from "./CityPicker";
 import { cityLabel } from "./cities";
 import { usePrayerStore } from "./prayer";
@@ -49,7 +50,7 @@ export default function Qibla() {
   const ready = loc.status === "ready" ? loc : null;
   const live = compass.status === "live" && raw !== null && !!ready;
   const diff = live && ready ? ((ready.qibla - raw! + 540) % 360) - 180 : null; // + means turn right
-  const aligned = diff !== null && Math.abs(diff) <= 3;
+  const aligned = isAligned(diff);
   const wasAligned = useRef(false);
   useEffect(() => { if (aligned && !wasAligned.current) navigator.vibrate?.(40); wasAligned.current = aligned; }, [aligned]);
   const ar = lang === "ar";
@@ -99,10 +100,10 @@ export default function Qibla() {
             {compass.status === "live" && diff !== null && (
               <div>
                 <p className={`text-base font-bold ${aligned ? "text-green" : "text-ink"}`}>
-                  {aligned ? (ar ? "✓ أنت في اتجاه القبلة" : "✓ You are facing the Qibla")
-                    : diff > 0 ? (ar ? `أدر الهاتف يمينًا ${nf(diff)}°` : `Turn right ${nf(diff)}°`) : (ar ? `أدر الهاتف يسارًا ${nf(-diff)}°` : `Turn left ${nf(-diff)}°`)}
+                  {aligned ? (ar ? "قريب من اتجاه القبلة. بوصلة الهاتف تقريبية، فتأكد من الاتجاه بعينك." : "Close to the Qibla. A phone compass is approximate, so check the direction with your eyes.")
+                    : diff > 0 ? (ar ? `لفّ الهاتف يمينًا ${nf(diff)}°` : `Turn right ${nf(diff)}°`) : (ar ? `لفّ الهاتف يسارًا ${nf(-diff)}°` : `Turn left ${nf(-diff)}°`)}
                 </p>
-                <p className="mt-1 text-xs text-muted" dir="ltr">{ar ? "اتجاه الهاتف" : "Phone heading"} {nf(raw!)}° · {ar ? "القبلة" : "Qibla"} {nf(ready!.qibla)}°</p>
+                <p className="mt-1 text-xs text-muted" dir="ltr">{ar ? "اتجاه الهاتف" : "Phone heading"} {nf(raw!)}° · {ar ? "القبلة" : "Qibla"} {nf(ready!.qibla)}°{compass.accuracy !== null ? ` · ${ar ? "دقة القراءة" : "reading"} ±${nf(compass.accuracy)}°` : ""}</p>
               </div>
             )}
           </div>
@@ -112,7 +113,7 @@ export default function Qibla() {
             <ul className="space-y-1.5 text-xs leading-relaxed text-ink">
               <li>{ar ? "١. أمسك الهاتف مسطّحًا (أفقيًا) وبعيدًا عن المعادن والمغناطيس والغطاء المغناطيسي." : "1. Hold the phone flat and away from metal, magnets and magnetic cases."}</li>
               <li>{ar ? "٢. المثلث الثابت في الأعلى يمثل اتجاه أعلى الهاتف. أدر الهاتف حتى تصبح رسمة الكعبة تحته." : "2. The fixed triangle on top is where the phone points. Turn until the Kaaba icon sits under it."}</li>
-              <li>{ar ? "٣. عندما تكون في الاتجاه الصحيح يتحول الإطار إلى الأخضر ويهتز الهاتف اهتزازة خفيفة." : "3. When you face the right way the ring turns green and the phone buzzes briefly."}</li>
+              <li>{ar ? `٣. لما تقرب من الاتجاه (${ALIGNED_DEG} درجات أو أقل) يتحول الإطار للأخضر ويهتز الهاتف اهتزازة خفيفة.` : `3. When you are within ${ALIGNED_DEG} degrees the ring turns green and the phone buzzes briefly.`}</li>
               <li>{ar ? "٤. إذا لم يكن الاتجاه دقيقًا: حرّك الهاتف في الهواء على شكل الرقم ٨ عدة مرات لمعايرة الحساس." : "4. If it seems off, move the phone in a figure 8 in the air a few times to calibrate the sensor."}</li>
             </ul>
           </div>
