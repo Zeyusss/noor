@@ -5,7 +5,7 @@ import SubPage, { useL } from "../../shared/components/SubPage";
 import AsyncView from "../../shared/components/AsyncView";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { quranService, lastRead } from "../quran/quranService";
-import { khatma, planToday, portion, pagesOf, posOf, streaks, missedDays, endDate, dayDate, ramadanPlan, type Plan } from "./lib/khatma";
+import { khatma, planToday, portion, pagesOf, posOf, streaks, missedDays, endDate, dayDate, ramadanPlan, daysAr, type Plan } from "./lib/khatma";
 import { hadj } from "./lib/hijri";
 import { isNative, askNotifications, openAppSettings, permissionState } from "../prayer/native";
 import { btn } from "./ui";
@@ -85,8 +85,8 @@ export function Khatma() {
                   <p className="mt-2 font-bold text-ink">{started ? L(`ختمة ${nf(plan.days)} يوم · يوم ${nf(di + 1)}`, `${plan.days}-day khatma · day ${di + 1}`) : L(`ختمة ${nf(plan.days)} يوم · لم تبدأ بعد`, `${plan.days}-day khatma · not started yet`)}</p>
                   <p className="text-xs text-muted">{L(`ستنتهي بإذن الله يوم ${fmt(endDate(plan))}`, `Finishing, God willing, on ${fmt(endDate(plan))}`)}</p>
                   <p className="mt-2 flex flex-wrap justify-center gap-2 text-xs font-bold text-gold-dark">
-                    <span className="rounded-full border border-gold/50 bg-beige px-3 py-0.5">{L(`${nf(cur)} أيام متتالية`, `${cur}-day streak`)}</span>
-                    <span className="rounded-full border border-gold/50 bg-beige px-3 py-0.5">{L(`أطول سلسلة ${nf(best)}`, `Best ${best}`)}</span>
+                    <span className="rounded-full border border-gold/50 bg-beige px-3 py-0.5">{L(`${nf(cur)} ${daysAr(cur)}`, `${cur}-day streak`)}</span>
+                    <span className="rounded-full border border-gold/50 bg-beige px-3 py-0.5">{L(`أطول سلسلة: ${nf(best)} ${daysAr(best)}`, `Best: ${best} days`)}</span>
                   </p>
                 </div>
                 {pt ? (

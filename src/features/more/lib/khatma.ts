@@ -11,6 +11,14 @@ export interface Plan {
   kind?: "days" | "ramadan";
 }
 export const khatma = makeStore<Plan | null>("qk.khatma", null);
+/** Arabic wording for a run of days, so zero and one do not read as a plural ("٠ أيام" is wrong). */
+export function daysAr(n: number) {
+  if (n === 1) return "يوم متتالي";
+  if (n === 2) return "يومان متتاليان";
+  if (n <= 10) return "أيام متتالية";
+  return "يومًا متتاليًا";
+}
+
 export const TOTAL_PAGES = 604, TOTAL_AYAHS = 6236; // Madani mushaf: used only to show an approximate page count
 
 /** Which day of the plan today is, or -1 while the plan has not started (a Ramadan plan made before Ramadan). */
