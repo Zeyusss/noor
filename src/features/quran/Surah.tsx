@@ -19,6 +19,7 @@ import { shareAyahCard, shareWithTranslation } from "./shareCard";
 import { TajweedText, TajweedLegend, TajweedColourStyle, tajweedOn } from "./tajweed";
 import { TajweedColourEditor } from "../more/LookAndReading";
 import { pushBackGuard } from "../../shared/lib/backGuard";
+import { useResolvedTheme } from "../../shared/lib/theme";
 import { useSettings, settings, FONT_STEPS } from "../settings/settings";
 import BrightnessSlider from "../../shared/components/BrightnessSlider";
 import { keepAwakeOn, useWakeLock } from "../../shared/hooks/useWakeLock";
@@ -105,6 +106,7 @@ function Reader({ n }: { n: number }) {
   };
   const [hide, setHide] = useState(false);
   const [colourSheet, setColourSheet] = useState(false);
+  const theme = useResolvedTheme();
   // while the colour sheet is open, back (and Escape) closes it rather than leaving the page
   useEffect(() => {
     if (!colourSheet) return;
@@ -268,7 +270,13 @@ function Reader({ n }: { n: number }) {
           aria-label={lang === "ar" ? "ألوان القواعد" : "Rule colours"} onClick={() => setColourSheet(false)}>
           <div className="max-h-[58vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-card pb-3 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-gold/20 bg-card px-4 py-2">
-              <p className="text-sm font-bold text-brown">{lang === "ar" ? "ألوان القواعد" : "Rule colours"}</p>
+              <span className="min-w-0">
+                <p className="text-sm font-bold text-brown">{lang === "ar" ? "ألوان القواعد" : "Rule colours"}</p>
+                {/* the sheet edits the theme on screen, and the panel that used to say so is not shown inside it */}
+                <p className="text-xs text-muted">{theme === "dark"
+                  ? (lang === "ar" ? "بتتعدل في الوضع الداكن" : "Editing the dark theme")
+                  : (lang === "ar" ? "بتتعدل في الوضع الفاتح" : "Editing the light theme")}</p>
+              </span>
               <button type="button" onClick={() => setColourSheet(false)} aria-label={lang === "ar" ? "إغلاق" : "Close"}
                 className="grid size-9 shrink-0 place-items-center rounded-full border border-gold/40 text-brown">✕</button>
             </div>
