@@ -21,6 +21,15 @@ public class AdhanReceiver extends BroadcastReceiver {
                 if (item != null) {
                     o = new JSONObject(item);
                     if (!test) AdhanScheduler.prefs(c).edit().putLong("lastAt", o.getLong("at")).putInt("lastId", o.optInt("id", 0)).apply();
+                    // how late each alert really was, on this phone: the only way "it sometimes does not ring" becomes a number.
+                    // Nothing here needs a permission and nothing leaves the device.
+                    if (!test) try {
+                        android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
+                        boolean idle = android.os.Build.VERSION.SDK_INT >= 23 && pm.isDeviceIdleMode();
+                        String rec = AdhanFireLog.line(o.getLong("at"), System.currentTimeMillis(), o.optString("kind", "adhan"), o.optString("p", ""), idle, pm.isInteractive());
+                        android.content.SharedPreferences p = AdhanScheduler.prefs(c);
+                        p.edit().putString("fireLog", AdhanFireLog.add(p.getString("fireLog", null), rec, AdhanFireLog.KEEP)).apply();
+                    } catch (Exception ignored) { }
                 }
             } catch (Exception ignored) { }
             // Arm the next alert FIRST, so that nothing below (starting the sound, a crash, a refused service) can leave the list without its next alarm.

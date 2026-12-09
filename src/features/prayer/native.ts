@@ -29,6 +29,7 @@ interface NoorAdhanPlugin {
   openAppSettings(): Promise<void>;
   setBrightness(o: { value: number }): Promise<void>;
   blockedChannels(): Promise<{ off: string[] }>;
+  fireLog(): Promise<{ log: string }>;
 }
 const Native = registerPlugin<NoorAdhanPlugin>("NoorAdhan");
 
@@ -84,6 +85,16 @@ export async function syncAlerts(): Promise<number> {
     return 0;
   }
 }
+
+/** One alert that fired on the phone: when it was due, when it actually fired, and what the phone was doing then. */
+export type FireRow = { due: number; fired: number; kind: string; prayer: string; idle: boolean; screenOn: boolean };
+/** Reads the phone's own log of the last alerts. Parsed here so the screen only draws rows; anything malformed is dropped. */
+export function parseFireLog(raw: string): FireRow[] {
+  return (raw || "").split("\n").map((l) => l.split("\t"))
+    .filter((f) => f.length === 6 && /^\d+$/.test(f[0]) && /^\d+$/.test(f[1]))
+    .map((f) => ({ due: Number(f[0]), fired: Number(f[1]), kind: f[2], prayer: f[3], idle: f[4] === "1", screenOn: f[5] === "1" }));
+}
+export async function fireLog(): Promise<FireRow[]> { return isNative ? parseFireLog((await Native.fireLog()).log) : []; }
 
 /** Channels the user turned off in the phone settings. Kept so the screen can name them. */
 let channelsOffIds: string[] = [];

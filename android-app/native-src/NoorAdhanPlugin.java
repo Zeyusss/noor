@@ -181,6 +181,15 @@ public class NoorAdhanPlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** The last alerts that fired on this phone, newest first, one record per line (due, fired, kind, prayer, idle, screenOn).
+     * Local only: it is read by the troubleshoot section so a late alert can be seen as a number. */
+    @PluginMethod
+    public void fireLog(PluginCall call) {
+        JSObject r = new JSObject();
+        try { r.put("log", AdhanScheduler.prefs(getContext()).getString("fireLog", "")); } catch (Exception e) { r.put("log", ""); }
+        call.resolve(r);
+    }
+
     @PluginMethod
     public void openAppSettings(PluginCall call) {
         try {

@@ -7,8 +7,20 @@ import { Collapsible, Row, Section, Switch } from "../more/settingsUi";
 import { FIVE } from "./log";
 import { khatma } from "../more/lib/khatma";
 import { usePrayerStore } from "./prayer";
-import { applyPrayedFromNotifications, channelsOffNow, clearMissedAdhan, DHIKR_EVERY, missedAdhanNow, missedRemindersNow, takeRoute, windowOk, alertProblems, openBattery, openAppSettings, openSoundSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
+import { applyPrayedFromNotifications, channelsOffNow, clearMissedAdhan, DHIKR_EVERY, missedAdhanNow, missedRemindersNow, takeRoute, windowOk, alertProblems, fireLog, type FireRow, openBattery, openAppSettings, openSoundSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
 import { channelNames } from "./channelNames";
+
+/** Clock time of a timestamp, in the phone's own zone: the log is compared by the minute, not the second. */
+const hhmm = (ts: number) => new Date(ts).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+/** What the alert was, in the words the rest of the app uses for it. */
+const kindLabel = (kind: string, L: (ar: string, en: string) => string) =>
+  kind === "adhan" ? L("أذان", "adhan")
+    : kind === "pre" ? L("تنبيه قبل الأذان", "before the adhan")
+    : kind === "ask" ? L("تنبيه بعد الأذان", "after the adhan")
+    : kind === "dhikr" ? L("تذكير ذكر", "dhikr reminder")
+    : kind === "daily" ? L("رسالة اليوم", "daily message")
+    : kind === "kahf" ? L("تذكير الكهف", "Al-Kahf reminder")
+    : L("تنبيه", "alert");
 
 /** Keeps the phone's scheduled alerts in step with the saved place, method and choices. Renders nothing. */
 export function NativeAlertSync() {
@@ -135,8 +147,10 @@ export function NativeReminders() {
 
 /** If the adhan is late or silent: exact alarms and battery settings, kept out of the main adhan settings. */
 export function AdhanTroubleshoot() {
-  const { L } = useL();
+  const { L, nf } = useL();
   const [st, setSt] = useState<{ notifications: string; exact: boolean } | null>(null);
+  const [rows, setRows] = useState<FireRow[] | null>(null);
+  useEffect(() => { if (isNative) fireLog().then(setRows).catch(() => setRows([])); }, []);
   useEffect(() => { const run = () => permissionState().then(setSt).catch(() => {}); run(); const v = () => document.visibilityState === "visible" && run(); document.addEventListener("visibilitychange", v); return () => document.removeEventListener("visibilitychange", v); }, []);
   return (
     <Section title={L("لو الأذان بيتأخر أو مش بيشتغل", "If the adhan is late or silent")}>
@@ -160,6 +174,27 @@ export function AdhanTroubleshoot() {
                     <button type="button" onClick={() => openBattery()} className={btn}>{L("فتح إعدادات البطارية", "Open battery settings")}</button>
                     <button type="button" onClick={() => openAppSettings()} className="min-h-11 rounded-full border border-brown px-5 text-sm font-semibold text-brown">{L("إعدادات التطبيق", "App settings")}</button>
                   </div>
+                </div>
+              </Collapsible>
+            </div>
+            <div>
+              <Collapsible title={L("آخر التنبيهات اللي اشتغلت", "The last alerts that fired")}>
+                <div className="space-y-1.5 px-4 pb-3 text-xs leading-6 text-ink">
+                  <p className="text-muted">{L("بيتسجل على جهازك بس ومش بيتبعت لأي مكان: وقت التنبيه ووقت وصوله فعلاً، عشان التأخير يبقى رقم مش إحساس. آخر ٢٠ تنبيه.", "Recorded on your phone only and sent nowhere: the time an alert was due and the time it actually arrived, so a delay is a number instead of a feeling. The last 20 alerts.")}</p>
+                  {rows === null && <p className="text-muted">{L("جارٍ القراءة...", "Reading...")}</p>}
+                  {rows !== null && rows.length === 0 && <p className="text-muted">{L("لسه مفيش تنبيه اتسجل. أول ما يصلك تنبيه هيتكتب هنا.", "No alert recorded yet. The next one that reaches you is written here.")}</p>}
+                  {(rows ?? []).map((r, i) => {
+                    const late = Math.round((r.fired - r.due) / 60000);
+                    return (
+                      <p key={i} className="flex flex-wrap items-baseline gap-x-2 border-b border-line/60 pb-1">
+                        <span className="font-semibold">{kindLabel(r.kind, L)}</span>
+                        <span className="text-muted">{L("المفروض", "due")} {hhmm(r.due)}</span>
+                        <span>{L("وصل", "fired")} {hhmm(r.fired)}</span>
+                        <span className={late >= 2 ? "font-bold text-[#9b2c2c]" : "text-green"}>{late >= 2 ? L(`متأخر ${nf(late)} دقيقة`, `${late} min late`) : L("في وقته", "on time")}</span>
+                        {r.idle && <span className="text-muted">{L("والجهاز كان نايم", "phone was idle")}</span>}
+                      </p>
+                    );
+                  })}
                 </div>
               </Collapsible>
             </div>
