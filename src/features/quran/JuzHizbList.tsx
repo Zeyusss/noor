@@ -46,7 +46,7 @@ export default function JuzHizbList({ kind }: { kind: "juz" | "hizb" }) {
                         const q = QUARTERS[(n - 1) * 4 + k];
                         return (
                           <Link key={k} to={to(q)} aria-label={`${label} ${n} ${QUARTER_MARK[k]}: ${place(q, names, lang)}`}
-                            className="min-h-9 flex-1 rounded-full border border-gold/30 bg-card py-1.5 text-center text-lg font-semibold leading-tight text-brown">{QUARTER_MARK[k]}</Link>
+                            className="min-h-11 flex-1 rounded-full border border-gold/30 bg-card py-1.5 text-center text-lg font-semibold leading-tight text-brown">{QUARTER_MARK[k]}</Link>
                         );
                       })}
                     </div>

@@ -10,7 +10,7 @@ export default function BrightnessSlider() {
     <div>
       <div className="mb-1 flex items-center justify-between gap-3">
         <p className="text-sm">{L("سطوع الشاشة في التطبيق", "Brightness in the app")}</p>
-        <button onClick={() => brightness.set(null)} disabled={b === null} className="min-h-9 rounded-full border border-gold/40 px-3 text-xs font-semibold text-brown disabled:opacity-40">{L("تلقائي", "Auto")}</button>
+        <button onClick={() => brightness.set(null)} disabled={b === null} className="min-h-11 rounded-full border border-gold/40 px-3 text-xs font-semibold text-brown disabled:opacity-40">{L("تلقائي", "Auto")}</button>
       </div>
       <div className="flex items-center gap-3" dir="ltr">
         <span aria-hidden className="text-xs text-muted">☾</span>

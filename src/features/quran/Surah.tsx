@@ -252,7 +252,7 @@ function Reader({ n }: { n: number }) {
             <p role="status" className="text-xs text-muted">{lang === "ar" ? "تعذّر تحميل ألوان التجويد، النص الأصلي ظاهر." : "Could not load tajweed colours, plain text is shown."} <button onClick={tjRetry} className="font-bold text-brown underline">{t("retry")}</button></p>
           ) : (
             <details>
-              <summary className="min-h-9 cursor-pointer py-1 text-xs font-bold text-brown">{lang === "ar" ? "دليل ألوان التجويد" : "Tajweed colour guide"}{tjState.status !== "ready" && <span className="ms-2 font-normal text-muted">{t("loading")}</span>}</summary>
+              <summary className="min-h-11 cursor-pointer py-1 text-xs font-bold text-brown">{lang === "ar" ? "دليل ألوان التجويد" : "Tajweed colour guide"}{tjState.status !== "ready" && <span className="ms-2 font-normal text-muted">{t("loading")}</span>}</summary>
               <div className="pb-2 pt-1">
                 <TajweedLegend lang={lang} />
                 <button type="button" onClick={() => { setColourSheet(true); setTimeout(() => document.getElementById("a2")?.scrollIntoView({ block: "start" }), 60); }}
