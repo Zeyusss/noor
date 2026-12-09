@@ -18,6 +18,7 @@ import { TranslationPicker, ReciterPicker } from "./EditionPickers";
 import { shareAyahCard, shareWithTranslation } from "./shareCard";
 import { TajweedText, TajweedLegend, TajweedColourStyle, tajweedOn } from "./tajweed";
 import { TajweedColourEditor } from "../more/LookAndReading";
+import { pushBackGuard } from "../../shared/lib/backGuard";
 import { useSettings, settings, FONT_STEPS } from "../settings/settings";
 import BrightnessSlider from "../../shared/components/BrightnessSlider";
 import { keepAwakeOn, useWakeLock } from "../../shared/hooks/useWakeLock";
@@ -104,6 +105,14 @@ function Reader({ n }: { n: number }) {
   };
   const [hide, setHide] = useState(false);
   const [colourSheet, setColourSheet] = useState(false);
+  // while the colour sheet is open, back (and Escape) closes it rather than leaving the page
+  useEffect(() => {
+    if (!colourSheet) return;
+    const off = pushBackGuard(() => setColourSheet(false));
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setColourSheet(false); };
+    window.addEventListener("keydown", key);
+    return () => { off(); window.removeEventListener("keydown", key); };
+  }, [colourSheet]);
   const [shownAyah, setShownAyah] = useState<number | null>(null);
   const mem = useMemorized();
   const savingOn = useRef(false);

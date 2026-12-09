@@ -48,6 +48,7 @@ function BackHandler() {
     if (!Capacitor.isNativePlatform()) return;
     let off: (() => void) | undefined, dead = false;
     import("@capacitor/app").then(({ App: CapApp }) => CapApp.addListener("backButton", () => {
+      if (runBackGuard()) return; // a sheet is open: back closes it, it does not leave the page
       const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
       if (idx > 0) nav(-1);
       else if (loc.pathname !== "/") nav("/", { replace: true });
@@ -59,6 +60,7 @@ function BackHandler() {
 }
 
 import { BrightnessApply } from "./shared/lib/brightness";
+import { runBackGuard } from "./shared/lib/backGuard";
 
 function Shell() {
   const { pathname } = useLocation();
