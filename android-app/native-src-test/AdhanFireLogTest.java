@@ -49,11 +49,13 @@ public class AdhanFireLogTest {
 
     @Test
     public void aLineFromAnotherBuildIsDroppedInsteadOfBreakingTheList() {
-        String junk = "something old" + "\n" + T + SEP + T + SEP + "adhan" + SEP + "fajr" + SEP + "0";
-        String log = AdhanFireLog.add(junk, rec(T + 5, T + 5, "dhikr"), 20);
+        // the first line is not a record at all; the second one is a real one written by an older build
+        String old = "something old" + "\n" + AdhanFireLog.line(T, T, "adhan", "fajr", false, true);
+        String log = AdhanFireLog.add(old, rec(T + 5, T + 5, "dhikr"), 20);
         String[] lines = log.split("\n");
         assertEquals(2, lines.length);
         assertEquals("dhikr", AdhanFireLog.fields(lines[0])[2]);
+        assertEquals("adhan", AdhanFireLog.fields(lines[1])[2]);
     }
 
     @Test
