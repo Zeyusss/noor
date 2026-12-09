@@ -19,7 +19,7 @@ export function LookAndReading({ withLanguage = true }: { withLanguage?: boolean
             <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-beige p-1" role="radiogroup" aria-label={L("المظهر", "Appearance")}>
               {([["auto", "تلقائي", "Auto"], ["light", "فاتح", "Light"], ["dark", "داكن", "Dark"]] as [ThemeMode, string, string][]).map(([m, ar, en]) => (
                 <button key={m} role="radio" aria-checked={mode === m} onClick={() => setTheme(m)}
-                  className={`min-h-10 rounded-lg text-sm font-semibold ${mode === m ? "bg-brown text-white shadow-sm" : "text-brown"}`}>{L(ar, en)}</button>
+                  className={`min-h-11 rounded-lg text-sm font-semibold ${mode === m ? "bg-brown text-white shadow-sm" : "text-brown"}`}>{L(ar, en)}</button>
               ))}
             </div>
           </Row>
@@ -28,7 +28,7 @@ export function LookAndReading({ withLanguage = true }: { withLanguage?: boolean
             <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-beige p-1" role="radiogroup" aria-label={L("حجم الخط", "Text size")}>
               {([[1, "عادي", "Normal"], [1.15, "كبير", "Large"], [1.3, "أكبر", "Larger"]] as [number, string, string][]).map(([n, ar, en]) => (
                 <button key={n} role="radio" aria-checked={scale === n} onClick={() => setTextScale(n)}
-                  className={`min-h-10 rounded-lg text-sm font-semibold ${scale === n ? "bg-brown text-white shadow-sm" : "text-brown"}`}>{L(ar, en)}</button>
+                  className={`min-h-11 rounded-lg text-sm font-semibold ${scale === n ? "bg-brown text-white shadow-sm" : "text-brown"}`}>{L(ar, en)}</button>
               ))}
             </div>
           </Row>

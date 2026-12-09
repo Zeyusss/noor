@@ -6,7 +6,7 @@ import { FULL_EDITIONS } from "./fullEditions";
 import { useI18n } from "../../shared/i18n/index";
 
 const toEdition = (m: EditionMeta): Edition => ({ id: m.identifier, name: m.name, englishName: m.englishName, lang: m.language, dir: m.direction ?? "ltr" });
-const selectCls = "mt-1 w-full rounded-xl border border-gold/40 bg-card px-3 py-2 text-sm text-ink";
+const selectCls = "mt-1 min-h-11 w-full rounded-xl border border-gold/40 bg-card px-3 py-2 text-sm text-ink";
 
 /** The list of choices is requested from the network only after the user taps to open it, never when the screen opens. */
 function Lazy({ label, current, className = "", children }: { label: string; current: string; className?: string; children: ReactNode }) {
