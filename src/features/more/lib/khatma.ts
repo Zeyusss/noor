@@ -1,5 +1,6 @@
 import { makeStore } from "../../../shared/lib/store";
 import { hijri } from "./hijri";
+import { arNum } from "../../../shared/lib/bidi";
 
 // khatma plan: read the whole Quran in N days. Everything is stored on the phone.
 export interface Plan {
@@ -13,10 +14,20 @@ export interface Plan {
 export const khatma = makeStore<Plan | null>("qk.khatma", null);
 /** Arabic wording for a run of days, so zero and one do not read as a plural ("٠ أيام" is wrong). */
 export function daysAr(n: number) {
-  if (n === 1) return "يوم متتالي";
+  if (n === 0) return "٠ يوم متتالي";
+  if (n === 1) return "يوم واحد متتالي";
   if (n === 2) return "يومان متتاليان";
-  if (n <= 10) return "أيام متتالية";
-  return "يومًا متتاليًا";
+  if (n <= 10) return `${arNum(n)} أيام متتالية`;
+  return `${arNum(n)} يومًا متتاليًا`;
+}
+
+/** The same count without "in a row", for the best streak, which already says it. */
+export function daysCountAr(n: number) {
+  if (n === 0) return "٠ يوم";
+  if (n === 1) return "يوم واحد";
+  if (n === 2) return "يومان";
+  if (n <= 10) return `${arNum(n)} أيام`;
+  return `${arNum(n)} يومًا`;
 }
 
 export const TOTAL_PAGES = 604, TOTAL_AYAHS = 6236; // Madani mushaf: used only to show an approximate page count
