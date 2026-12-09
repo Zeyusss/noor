@@ -3,6 +3,7 @@ package io.github.zeyusss.nur;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -38,13 +39,21 @@ public class AdhanFireLogTest {
     }
 
     @Test
-    public void itKeepsOnlyTheLastTwenty() {
+    public void itKeepsOnlyTheNewestOnesAndDropsTheRest() {
+        int n = AdhanFireLog.KEEP + 10;
         String log = "";
-        for (int i = 0; i < 30; i++) log = AdhanFireLog.add(log, rec(T + i, T + i, "dhikr"), AdhanFireLog.KEEP);
+        for (int i = 0; i < n; i++) log = AdhanFireLog.add(log, rec(T + i, T + i, "dhikr"), AdhanFireLog.KEEP);
         String[] lines = log.split("\n");
         assertEquals(AdhanFireLog.KEEP, lines.length);
-        assertEquals(String.valueOf(T + 29), AdhanFireLog.fields(lines[0])[0]);
-        assertEquals(String.valueOf(T + 10), AdhanFireLog.fields(lines[19])[0]);
+        assertEquals(String.valueOf(T + n - 1), AdhanFireLog.fields(lines[0])[0]);
+        // the oldest one kept is the first of the last KEEP, so ten records were dropped
+        assertEquals(String.valueOf(T + 10), AdhanFireLog.fields(lines[AdhanFireLog.KEEP - 1])[0]);
+    }
+
+    @Test
+    public void theLogCoversAWeekOfAlerts() {
+        // five prayers, five before them, five after them, an hourly dhikr reminder and two daily messages
+        assertTrue(AdhanFireLog.KEEP >= 7 * 32);
     }
 
     @Test

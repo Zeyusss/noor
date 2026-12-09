@@ -11,6 +11,10 @@ import { DAYS, buildItems, normPrefs, isAdhanVoice, text, LEADS, DHIKR_EVERY, wi
 export { LEADS, DHIKR_EVERY, normPrefs, isAdhanVoice, windowOk };
 export type { AlertSound, NativePrefs };
 import { cityLabel } from "./cities";
+import { NO_MISSED, mergeMissed, type MissedAlerts } from "./missed";
+import { parseFireLog, type FireRow } from "./fireLog";
+export { parseFireLog };
+export type { FireRow };
 
 interface NoorAdhanPlugin {
   schedule(o: { items: Item[]; alarmStream: boolean }): Promise<{ count: number; exact: boolean; missed?: number; missedPrayer?: string; missedReminders?: number }>;
@@ -49,13 +53,13 @@ export async function permissionState(): Promise<{ notifications: "granted" | "d
 export async function askNotifications(): Promise<boolean> { const { LN } = await plugin(); return (await LN.requestPermissions()).display === "granted"; }
 export async function openExactSettings() { const { LN } = await plugin(); await LN.changeExactNotificationSetting(); }
 
-/** An adhan that was due while the app was closed and never rang (the phone was off, or an OEM stopped the app). Kept until the user sees it. */
-let missedAdhan: { n: number; prayer: string } | null = null;
-/** Reminders that came due while the app was closed and never rang: the same "it sometimes does not ring" complaint. */
-let missedReminders = 0;
-export const missedAdhanNow = () => missedAdhan;
-export const missedRemindersNow = () => missedReminders;
-export const clearMissedAdhan = () => { missedAdhan = null; missedReminders = 0; };
+/** An adhan that was due while the app was closed and never rang (the phone was off, or an OEM stopped the app), and the
+ * reminders that came due and never rang. Saved on the phone, not held in memory: the app used to lose the count when it
+ * was closed, so the one report that says a reminder was missed could disappear before it was ever seen. */
+export const missedAlerts = makeStore<MissedAlerts>("qk.alerts.missed", NO_MISSED);
+export const missedAdhanNow = () => missedAlerts.get().adhan;
+export const missedRemindersNow = () => missedAlerts.get().reminders;
+export const clearMissedAdhan = () => missedAlerts.set(NO_MISSED);
 /** The last attempt to put the alerts on the phone failed, so nothing is scheduled and the user has to be told. */
 let scheduleFailed = false;
 /** Replace every pending alert with the next DAYS days of adhan alerts, pre-prayer reminders and the Friday Al-Kahf reminder. */
@@ -75,8 +79,7 @@ export async function syncAlerts(): Promise<number> {
     const items = buildItems({ loc: wantAdhan ? s.loc : null, method: s.method, school: s.school, tune: s.tune, prefs: p, now: Date.now(), days: DAYS, l, dhikr: dhikrPool, daily: dailyPool,
       city: wantAdhan ? cityLabel(s.loc!, l === 0 ? "ar" : "en") ?? "" : "" });
     const r = await Native.schedule({ items, alarmStream: p.alarm });
-    if (r.missed && r.missed > 0) missedAdhan = { n: r.missed, prayer: r.missedPrayer ?? "" };
-    if (r.missedReminders && r.missedReminders > 0) missedReminders = r.missedReminders;
+    missedAlerts.set(mergeMissed(missedAlerts.get(), r));
     scheduleFailed = false;
     return r.count;
   } catch {
@@ -86,14 +89,6 @@ export async function syncAlerts(): Promise<number> {
   }
 }
 
-/** One alert that fired on the phone: when it was due, when it actually fired, and what the phone was doing then. */
-export type FireRow = { due: number; fired: number; kind: string; prayer: string; idle: boolean; screenOn: boolean };
-/** Reads the phone's own log of the last alerts. Parsed here so the screen only draws rows; anything malformed is dropped. */
-export function parseFireLog(raw: string): FireRow[] {
-  return (raw || "").split("\n").map((l) => l.split("\t"))
-    .filter((f) => f.length === 6 && /^\d+$/.test(f[0]) && /^\d+$/.test(f[1]))
-    .map((f) => ({ due: Number(f[0]), fired: Number(f[1]), kind: f[2], prayer: f[3], idle: f[4] === "1", screenOn: f[5] === "1" }));
-}
 export async function fireLog(): Promise<FireRow[]> { return isNative ? parseFireLog((await Native.fireLog()).log) : []; }
 
 /** Channels the user turned off in the phone settings. Kept so the screen can name them. */
@@ -117,7 +112,8 @@ export async function alertProblems(): Promise<Problem[]> {
   if (p.on && p.alarm && (await alarmVolumeMuted())) out.push("volume");
   if (!(await batteryUnrestricted())) out.push("battery");
   if (scheduleFailed) out.push("schedule");
-  if (missedAdhan || missedReminders > 0) out.push("missed");
+  const missed = missedAlerts.get();
+  if (missed.adhan || missed.reminders > 0) out.push("missed");
   // a channel can be off while the app's own notification permission is granted, and then those alerts never appear
   if ((await channelsOff()).length) out.push("channels");
   return out;

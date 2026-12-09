@@ -12,7 +12,10 @@ package io.github.zeyusss.nur;
 final class AdhanFireLog {
     private AdhanFireLog() { }
 
-    static final int KEEP = 20;
+    /** How many alerts are kept. About 32 alerts a day (five prayers, five before, five after, an hourly dhikr reminder, two
+     * daily messages), so this covers roughly a week: a reminder that never arrived has to still be visible days later,
+     * otherwise the log answers "is the adhan late" and not "did the reminder ever come". */
+    static final int KEEP = 240;
     static final String SEP = "\t";
 
     static String line(long due, long fired, String kind, String prayer, boolean deviceIdle, boolean screenOn) {

@@ -7,7 +7,8 @@ import { Collapsible, Row, Section, Switch } from "../more/settingsUi";
 import { FIVE } from "./log";
 import { khatma } from "../more/lib/khatma";
 import { usePrayerStore } from "./prayer";
-import { applyPrayedFromNotifications, channelsOffNow, clearMissedAdhan, DHIKR_EVERY, missedAdhanNow, missedRemindersNow, takeRoute, windowOk, alertProblems, fireLog, type FireRow, openBattery, openAppSettings, openSoundSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
+import { applyPrayedFromNotifications, channelsOffNow, clearMissedAdhan, DHIKR_EVERY, missedAlerts, takeRoute, windowOk, alertProblems, fireLog, type FireRow, openBattery, openAppSettings, openSoundSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
+import { FIRE_ROWS_SHOWN, shownFireRows } from "./fireLog";
 import { channelNames } from "./channelNames";
 
 /** Clock time of a timestamp, in the phone's own zone: the log is compared by the minute, not the second. */
@@ -150,7 +151,8 @@ export function AdhanTroubleshoot() {
   const { L, nf } = useL();
   const [st, setSt] = useState<{ notifications: string; exact: boolean } | null>(null);
   const [rows, setRows] = useState<FireRow[] | null>(null);
-  useEffect(() => { if (isNative) fireLog().then(setRows).catch(() => setRows([])); }, []);
+  // nothing is scheduled from the browser build, so the log is empty there rather than reading for ever
+  useEffect(() => { if (!isNative) { setRows([]); return; } fireLog().then(setRows).catch(() => setRows([])); }, []);
   useEffect(() => { const run = () => permissionState().then(setSt).catch(() => {}); run(); const v = () => document.visibilityState === "visible" && run(); document.addEventListener("visibilitychange", v); return () => document.removeEventListener("visibilitychange", v); }, []);
   return (
     <Section title={L("لو الأذان بيتأخر أو مش بيشتغل", "If the adhan is late or silent")}>
@@ -180,10 +182,11 @@ export function AdhanTroubleshoot() {
             <div>
               <Collapsible title={L("آخر التنبيهات اللي اشتغلت", "The last alerts that fired")}>
                 <div className="space-y-1.5 px-4 pb-3 text-xs leading-6 text-ink">
-                  <p className="text-muted">{L("بيتسجل على جهازك بس ومش بيتبعت لأي مكان: وقت التنبيه ووقت وصوله فعلاً، عشان التأخير يبقى رقم مش إحساس. آخر ٢٠ تنبيه.", "Recorded on your phone only and sent nowhere: the time an alert was due and the time it actually arrived, so a delay is a number instead of a feeling. The last 20 alerts.")}</p>
+                  <p className="text-muted">{L("بيتسجل على جهازك بس ومش بيتبعت لأي مكان: وقت التنبيه ووقت وصوله فعلاً، عشان التأخير يبقى رقم مش إحساس. الهاتف بيحفظ آخر ٢٤٠ تنبيه، يعني حوالي أسبوع من تنبيهاتك، عشان لو تذكير ما وصلش تلاقي مكانه فاضي بعد أيام.", "Recorded on your phone only and sent nowhere: the time an alert was due and the time it actually arrived, so a delay is a number instead of a feeling. The phone keeps the last 240 alerts, about a week of your alerts, so a reminder that never arrived still leaves a gap days later.")}</p>
+                  {rows !== null && rows.length > FIRE_ROWS_SHOWN && <p className="text-muted">{L(`بيتعرض هنا آخر ${FIRE_ROWS_SHOWN} من ${rows.length}.`, `Showing the newest ${FIRE_ROWS_SHOWN} of ${rows.length}.`)}</p>}
                   {rows === null && <p className="text-muted">{L("جارٍ القراءة...", "Reading...")}</p>}
                   {rows !== null && rows.length === 0 && <p className="text-muted">{L("لسه مفيش تنبيه اتسجل. أول ما يصلك تنبيه هيتكتب هنا.", "No alert recorded yet. The next one that reaches you is written here.")}</p>}
-                  {(rows ?? []).map((r, i) => {
+                  {shownFireRows(rows ?? []).map((r, i) => {
                     const late = Math.round((r.fired - r.due) / 60000);
                     return (
                       <p key={i} className="flex flex-wrap items-baseline gap-x-2 border-b border-line/60 pb-1">
@@ -324,8 +327,8 @@ export function AlertHealthBanner() {
   const shown = probs.filter((x) => x !== "battery" || !hideBattery);
   if (!isNative || !anyOn || shown.length === 0) return null;
   const noNotif = shown.includes("notifications");
-  const missed = missedAdhanNow();
-  const reminders = missedRemindersNow();
+  const seen = missedAlerts.use();
+  const missed = seen.adhan, reminders = seen.reminders;
   const nm = missed ? NAMES[missed.prayer as keyof typeof NAMES] : null;
   // a prayer whose adhan was due while the app was closed and never rang: the phone stopped it, or it was off
   const missedText = !missed ? "" : missed.n > 1
