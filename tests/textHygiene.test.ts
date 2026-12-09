@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 
 // Text the user reads: the adhkar, the dhikr pool and the tasbih phrases. The Quran files are left out on
 // purpose: there U+0640 is part of the Uthmani spelling (يْـٔ), not printer's stretching, and removing it
-// would change the rasm.
+// would change the rasm. That is why dailyPool.json, ruqyah.json and quran-uthmani.* are not in this list:
+// they carry Quranic text, and there U+0640 belongs to the spelling. Guard the adhkar, never the Quran.
 const FILES = ["src/data/hisn.json", "src/data/dhikrPool.json", "src/data/tasbih.json"];
 const BAD: [string, RegExp][] = [
   ["U+0640 tatweel", /\u0640/],
