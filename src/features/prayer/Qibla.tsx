@@ -104,7 +104,7 @@ export default function Qibla() {
                   {aligned ? (ar ? "قريب من اتجاه القبلة. بوصلة الهاتف تقريبية، فتأكد من الاتجاه بعينك." : "Close to the Qibla. A phone compass is approximate, so check the direction with your eyes.")
                     : diff > 0 ? (ar ? `لفّ الهاتف يمينًا ${ltr(`${nf(diff)}°`)}` : `Turn right ${nf(diff)}°`) : (ar ? `لفّ الهاتف يسارًا ${ltr(`${nf(-diff)}°`)}` : `Turn left ${nf(-diff)}°`)}
                 </p>
-                <p className="mt-1 text-xs text-muted" dir="ltr">{ar ? "اتجاه الهاتف" : "Phone heading"} {ltr(`${nf(raw!)}°`)} · {ar ? "القبلة" : "Qibla"} {ltr(`${nf(ready!.qibla)}°`)}{compass.accuracy !== null ? ` · ${ar ? "دقة القراءة" : "reading"} ${ltr(`±${nf(compass.accuracy)}°`)}` : ""}</p>
+                <p className="mt-1 text-xs text-muted" dir="ltr">{ar ? "اتجاه الهاتف" : "Phone heading"} <span className="inline-block min-w-[2.6em] text-center tabular-nums">{ltr(`${nf(raw!)}°`)}</span> · {ar ? "القبلة" : "Qibla"} <span className="inline-block min-w-[2.6em] text-center tabular-nums">{ltr(`${nf(ready!.qibla)}°`)}</span>{compass.accuracy !== null ? ` · ${ar ? "دقة القراءة" : "reading"} ${ltr(`±${nf(compass.accuracy)}°`)}` : ""}</p>
               </div>
             )}
           </div>
