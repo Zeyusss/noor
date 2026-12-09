@@ -33,6 +33,8 @@ The version comes from `package.json` (versionCode = major*10000 + minor*100 + p
 
 > **A test build cannot be upgraded to a release build.** The `-test` APKs on GitHub Releases are signed with the standard Android debug key, so they install fine over each other but **not** over an APK signed with the release key: Android refuses the update, and the only way across is to uninstall the test build first, which deletes everything the app kept on the phone (settings, prayer log, downloaded surahs). The release key is a different key with a different fingerprint (see Signing below). Anyone installing a test build needs to know this before they install it, and a release announcement has to say it up front, not at the end.
 
+Releases are created through the GitHub API, and two fields there are easy to get wrong: `target_commitish` must be the branch name (`main`), not a bare commit SHA, which the API rejects with a 422 that also blames `tag_name`; and the tag in `tag_name` must not exist yet. Upload the APK to `uploads.github.com`, then download the published asset back and compare its md5 with the file that was built: a release that says it uploaded is not proof that the right bytes are there.
+
 Signing: a release is signed with a key from `android/keystore.properties` (local builds) or from the environment variables `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` (GitHub Secrets, used by `.github/workflows/android-release.yml`). The keystore and its passwords are never committed to this repo. The Google Play key is separate and is not stored here.
 
 Pushing to `main` deploys to GitHub Pages through the workflow in `.github/workflows`.
