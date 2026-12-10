@@ -13,7 +13,9 @@ import org.json.JSONObject;
 /** Keeps the list of upcoming prayer alerts and always arms exactly one Android alarm: the next one. */
 public class AdhanScheduler {
     static final String PREFS = "noor_adhan";
-    static final int REQ_NEXT = 4101, REQ_TEST = 4102;
+    static final int REQ_NEXT = 4101, REQ_TEST = 4102, REQ_WATCH = 4103;
+    /** How far ahead the watchdog is set. It only re-arms the next alert, so its exact timing does not matter. */
+    static final long WATCH_MS = 6L * 60 * 60 * 1000;
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
@@ -84,10 +86,28 @@ public class AdhanScheduler {
         } catch (Exception ignored) { }
     }
 
+    /** The chain of alerts is one alarm long: the next alert is armed only when the one before it rings. If a single
+     * alarm is dropped (an OEM cleaner stops the app, the user force-stops it, Doze eats it), nothing is armed again
+     * until the app is opened, which is exactly "the reminders sometimes do not fire". This alarm wakes every few hours
+     * and does nothing but arm the next alert again, so a broken chain repairs itself instead of waiting for the user. */
+    static void armWatch(Context c) {
+        try {
+            Intent i = new Intent(c, AdhanReceiver.class).setAction("io.github.zeyusss.nur.WATCH");
+            PendingIntent pi = PendingIntent.getBroadcast(c, REQ_WATCH, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            // no need for exactness: it only arms the next alert, and it must not be blocked when exact alarms are refused
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + WATCH_MS, pi);
+        } catch (Exception ignored) { }
+    }
+
     static void clear(Context c) {
         prefs(c).edit().remove("items").apply();
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         am.cancel(pending(c, REQ_NEXT, null, false));
+        try {
+            Intent w = new Intent(c, AdhanReceiver.class).setAction("io.github.zeyusss.nur.WATCH");
+            am.cancel(PendingIntent.getBroadcast(c, REQ_WATCH, w, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        } catch (Exception ignored) { }
     }
 
     static PendingIntent pending(Context c, int req, JSONObject item, boolean alarm) {
@@ -177,6 +197,7 @@ public class AdhanScheduler {
                 if (at < last || (at == last && id <= lastId) || at < now - late) continue;
                 if (best == null || at < best.getLong("at") || (at == best.getLong("at") && id < best.optInt("id", 0))) best = o;
             }
+            armWatch(c);
             if (best == null) return;
             arm(c, REQ_NEXT, best, p.getBoolean("alarm", true));
         } catch (Exception ignored) { }
