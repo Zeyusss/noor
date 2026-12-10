@@ -16,3 +16,7 @@ export const itemId = (surah: number, kind: string, edition: string) => `${kind}
 
 /** The ayah audio addresses that actually exist, in order, for a per-ayah download. */
 export const audioUrlsOf = (ayahs: readonly { audio?: string | null }[]) => ayahs.map((a) => a.audio).filter((u): u is string => !!u);
+
+/** True when the size on the downloads list is worked out rather than read from the phone: the verse-by-verse audio always
+ * (its files are stored as opaque responses), and the whole-surah file on the web. The Android app reads the file's real size. */
+export const sizeIsEstimate = (kind: string, native: boolean) => kind === "audio" || (kind === "full" && !native);

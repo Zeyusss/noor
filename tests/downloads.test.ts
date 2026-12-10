@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { audioBytes, audioUrlsOf, bitrateOf, itemId, textPathsFor } from "../src/features/downloads/lib/downloadMath";
+import { audioBytes, audioUrlsOf, bitrateOf, itemId, sizeIsEstimate, textPathsFor } from "../src/features/downloads/lib/downloadMath";
 
 const FULL = "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/2.mp3";
 const AYAH = "https://cdn.islamic.network/quran/audio/64/ar.alafasy/262.mp3";
@@ -44,4 +44,12 @@ test("a download's id carries its kind and edition, so a new reciter never overw
 test("audioUrlsOf keeps the order and drops the ayahs with no audio", () => {
   assert.deepEqual(audioUrlsOf([{ audio: "a" }, {}, { audio: "b" }, { audio: null }]), ["a", "b"]);
   assert.deepEqual(audioUrlsOf([]), []);
+});
+
+test("sizeIsEstimate: the whole-surah file on the web is an estimate, the phone reads the real size", () => {
+  assert.equal(sizeIsEstimate("full", false), true, "the web works the size out from the length at the bitrate");
+  assert.equal(sizeIsEstimate("full", true), false, "the Android app reads the file it saved");
+  assert.equal(sizeIsEstimate("audio", false), true, "verse-by-verse audio is always estimated");
+  assert.equal(sizeIsEstimate("audio", true), true, "the verse-by-verse size is an estimate wherever it is listed");
+  assert.equal(sizeIsEstimate("text", false), false, "the text size is the JSON that was written");
 });

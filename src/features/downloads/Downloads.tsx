@@ -2,6 +2,7 @@ import BackButton from "../../shared/components/BackButton";
 import { useEffect, useState } from "react";
 import { quranService, type SurahMeta } from "../quran/quranService";
 import { offline, useDownloads, idOfItem, currentEdition, type Item, type Kind } from "./offline";
+import { sizeIsEstimate } from "./lib/downloadMath";
 import { useSettings } from "../settings/settings";
 import { useAsync } from "../../shared/hooks/useAsync";
 import AsyncView from "../../shared/components/AsyncView";
@@ -12,6 +13,7 @@ import { ayahCount } from "../../shared/lib/plural";
 import { Capacitor } from "@capacitor/core";
 
 const isApp = Capacitor.isNativePlatform();
+const estimated = (i: Item) => sizeIsEstimate(i.kind, isApp);
 
 function fmtBytes(b: number, lang: string) {
   const loc = lang === "ar" ? "ar-EG" : "en";
@@ -118,7 +120,7 @@ export default function Downloads() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-bold text-ink">{nameOf(i)}</span>
-              <span className="block text-xs text-muted">{i.kind === "text" ? t("kindText") : i.kind === "full" ? t("kindFull") : t("kindAudio")}{i.editionName ? ` (${i.editionName})` : ""} · {ayahCount(i.count, lang, (n) => n.toLocaleString(lang === "ar" ? "ar-EG" : "en"))} · {i.kind === "audio" ? "≈ " : ""}{fmtBytes(i.bytes, lang)}</span>
+              <span className="block text-xs text-muted">{i.kind === "text" ? t("kindText") : i.kind === "full" ? t("kindFull") : t("kindAudio")}{i.editionName ? ` (${i.editionName})` : ""} · {ayahCount(i.count, lang, (n) => n.toLocaleString(lang === "ar" ? "ar-EG" : "en"))} · {estimated(i) ? "≈ " : ""}{fmtBytes(i.bytes, lang)}</span>
             </span>
             <button onClick={() => offline.remove(i)} aria-label={`${t("deleteLbl")} ${nameOf(i)}`} className="grid size-11 place-items-center rounded-full border border-gold/40 text-brown"><IconTrash /></button>
           </li>
@@ -127,7 +129,7 @@ export default function Downloads() {
       {!shown.length && !running.length && (
         <EmptyState icon={<IconDownload className="size-7" />} title={t("dlEmpty")} hint={t("dlEmptySub")} />
       )}
-      {items.some((i) => i.kind === "audio") && <p className="mx-4 mt-3 text-center text-xs text-muted">{t("approx")}</p>}
+      {items.some(estimated) && <p className="mx-4 mt-3 text-center text-xs text-muted">{t("approx")}</p>}
     </main>
   );
 }
