@@ -1,6 +1,6 @@
 // Ornate gold compass. The dial turns with the device; the needle sits at the Qibla bearing on the dial.
 import { northScreenAngle } from "./qiblaRule";
-export default function CompassDial({ heading, qibla, labels, aligned = false }: { heading: number; qibla: number; labels: [string, string, string, string]; aligned?: boolean }) {
+export default function CompassDial({ heading, qibla, labels, aligned = false, confident = true }: { heading: number; qibla: number; labels: [string, string, string, string]; aligned?: boolean; confident?: boolean }) {
   const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
   return (
     <svg viewBox="-112 -116 224 228" className="mx-auto w-full max-w-[300px] drop-shadow-[0_10px_18px_rgba(138,100,32,0.25)]" role="img" aria-label="compass">
@@ -24,7 +24,7 @@ export default function CompassDial({ heading, qibla, labels, aligned = false }:
             <text textAnchor="middle" dominantBaseline="middle" fontSize={labels[i].length > 1 ? (l === "N" ? 11 : 10) : l === "N" ? 15 : 12} fontWeight="700" fill={l === "N" ? "var(--gold-dark)" : "var(--text)"} fontFamily="Cairo, sans-serif">{labels[i]}</text>
           </g></g>
         ))}
-        <g transform={`rotate(${qibla})`}>
+        {confident && <g transform={`rotate(${qibla})`}>
           <path d="M0 -58L8 0L0 10L-8 0Z" fill="url(#ring)" stroke="var(--gold-dark)" strokeWidth=".8" />
           <path d="M0 58L6 0L0 -4L-6 0Z" fill="var(--sand)" stroke="var(--gold)" strokeOpacity=".6" strokeWidth=".8" />
           <g transform="translate(-2.500 -69) scale(1.4)" strokeLinejoin="round">
@@ -35,7 +35,7 @@ export default function CompassDial({ heading, qibla, labels, aligned = false }:
             <path d="M3 -3.200L8 -5.700V-3.500L3 -1Z" fill="var(--gold-dark)" />
             <rect x="-5.500" y="1.500" width="3.200" height="5.500" rx=".6" fill="var(--gold)" />
           </g>
-        </g>
+        </g>}
       </g>
       {/* fixed marker: the top of the phone. When the Kaaba mark sits under it, you face the Qibla */}
       <path d="M0 -112L-7 -99H7z" fill={aligned ? "#2f7a4f" : "var(--gold-dark)"} stroke="var(--card)" strokeWidth="1.500" strokeLinejoin="round" />

@@ -4,6 +4,7 @@ import { qiblaService } from "../quran/quranService";
 import { useCompass } from "./useCompass";
 import CompassDial from "./CompassDial";
 import { ALIGNED_DEG, isAligned } from "./qiblaRule";
+import { confident, trustOf, type SensorTrust } from "./compassRule";
 import { ltr } from "../../shared/lib/bidi";
 import CityPicker from "./CityPicker";
 import { cityLabel } from "./cities";
@@ -52,6 +53,9 @@ export default function Qibla() {
   const live = compass.status === "live" && raw !== null && !!ready;
   const diff = live && ready ? ((ready.qibla - raw! + 540) % 360) - 180 : null; // + means turn right
   const aligned = isAligned(diff);
+  // What the screen may claim: a steady, backed reading, or a plain statement that it cannot be trusted.
+  const trust: SensorTrust = trustOf({ accuracy: compass.accuracy, spreadDeg: compass.spreadDeg, relativeOnly: compass.status === "relative" });
+  const sure = compass.status === "live" && confident(trust);
   const wasAligned = useRef(false);
   useEffect(() => { if (aligned && !wasAligned.current) navigator.vibrate?.(40); wasAligned.current = aligned; }, [aligned]);
   const ar = lang === "ar";
@@ -75,7 +79,7 @@ export default function Qibla() {
       )}
 
       <section className={`px-6 transition-opacity ${ready ? "" : "opacity-40"}`}>
-        <CompassDial aligned={aligned} heading={heading} qibla={ready?.qibla ?? 0} labels={lang === "ar" ? ["شمال", "شرق", "جنوب", "غرب"] : ["N", "E", "S", "W"]} />
+        <CompassDial aligned={aligned && sure} heading={heading} qibla={ready?.qibla ?? 0} confident={sure} labels={lang === "ar" ? ["شمال", "شرق", "جنوب", "غرب"] : ["N", "E", "S", "W"]} />
       </section>
 
       {ready && (
@@ -98,7 +102,20 @@ export default function Qibla() {
             {compass.status === "denied" && (<><p className="mb-3 text-ink">{t("compassDenied")}</p><button onClick={compass.start} className="rounded-full bg-brown px-6 py-2 text-white">{t("retry")}</button></>)}
             {compass.status === "unsupported" && (<><p className="mb-3 text-ink">{t("compassUnsupported")}</p><button onClick={compass.start} className="rounded-full bg-brown px-6 py-2 text-white">{t("retry")}</button></>)}
             {compass.status === "idle" && <p className="text-muted">{t("compassNeeds")}</p>}
-            {compass.status === "live" && diff !== null && (
+            {compass.status === "relative" && (<><p className="mb-3 text-ink">{ar ? "الهاتف بيدّي اتجاه نسبي مش مربوط بالشمال، فمش ينفع لتحديد القبلة." : "This phone reports a relative heading that is not tied to north, so it cannot show the Qibla."}</p><button onClick={compass.start} className="rounded-full bg-brown px-6 py-2 text-white">{t("retry")}</button></>)}
+            {compass.status === "live" && diff !== null && !sure && (
+              <div>
+                <p className="text-base font-bold text-ink">
+                  {trust === "unstable"
+                    ? (ar ? "قراءة البوصلة متقلبة. ثبّت الهاتف بعيد عن المعادن، وحرّكه على شكل ٨ مرة، وبعدها اقرأ الاتجاه." : "The compass keeps jumping. Hold the phone still and away from metal, move it in a figure 8 once, then read the direction.")
+                    : trust === "coarse"
+                      ? (ar ? `دقة البوصلة ${ltr(`±${nf(compass.accuracy!)}°`)}، فالاتجاه تقريبي. راجع ناحية القبلة بنفسك.` : `The compass is accurate to about ${ltr(`±${nf(compass.accuracy!)}°`)}, so this direction is rough. Check the Qibla direction yourself.`)
+                      : (ar ? "الهاتف مش بيقول دقة بوصلته، فالاتجاه ده تقدير مش قياس. راجع ناحية القبلة بنفسك." : "This phone does not report how accurate its compass is, so this is an estimate, not a measurement. Check the Qibla direction yourself.")}
+                </p>
+                <p className="mt-1 text-xs text-muted" dir="ltr">{ar ? "اتجاه الهاتف" : "Phone heading"} <span className="inline-block min-w-[2.6em] text-center tabular-nums">{ltr(`${nf(raw!)}°`)}</span> · {ar ? "القبلة" : "Qibla"} <span className="inline-block min-w-[2.6em] text-center tabular-nums">{ltr(`${nf(ready!.qibla)}°`)}</span></p>
+              </div>
+            )}
+            {compass.status === "live" && diff !== null && sure && (
               <div>
                 <p className={`text-base font-bold ${aligned ? "text-green" : "text-ink"}`}>
                   {aligned ? (ar ? "قريب من اتجاه القبلة. بوصلة الهاتف تقريبية، فتأكد من الاتجاه بعينك." : "Close to the Qibla. A phone compass is approximate, so check the direction with your eyes.")
