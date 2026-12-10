@@ -1,7 +1,10 @@
 import egypt from "../../data/egypt-cities.json";
 import { prayerStore, type Loc } from "./prayer";
 
-// City search: Egypt cities work offline from src/data/egypt-cities.json (downloaded once from the Open-Meteo Geocoding API, CC BY 4.0, GeoNames data).
+// City search: Egypt cities work offline from src/data/egypt-cities.json (GeoNames, CC BY 4.0, through the Open-Meteo Geocoding API:
+// every Egyptian town with a recorded population of a thousand or more, plus the seat of every governorate and markaz, 230 places.
+// The thirty-seven whose Arabic name GeoNames does not carry keep their Latin name, which is what the screen already shows for
+// cities outside Egypt).
 // Cities elsewhere use that API only while the user types a search (free, no key, https://open-meteo.com/en/docs/geocoding-api).
 export interface City { name: string; sub: string; lat: number; lon: number; cc: string; tz?: string }
 
