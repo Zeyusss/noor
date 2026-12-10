@@ -11,7 +11,7 @@ import { duaOfToday } from "../more/lib/duas";
 import { IconShare } from "../../shared/components/Icons";
 import { shareAyahCard, shareWithTranslation, type CardInput } from "../quran/shareCard";
 import { settings } from "../settings/settings";
-import { khatma, planToday, portion, pagesOf, posOf, streaks } from "../more/lib/khatma";
+import { khatma, pagesOf, streaks, dayDate, placeInPortion, todayPortion } from "../more/lib/khatma";
 import { useFavorites } from "../quran/favorites";
 import CityPicker from "../prayer/CityPicker";
 import { cityLabel } from "../prayer/cities";
@@ -166,7 +166,7 @@ export function DuaCard() {
 
 /** Today's khatma portion with progress, streak and a button that continues where the reader stopped. */
 export function KhatmaCard() {
-  const { L, nf } = useL();
+  const { L, nf, lang } = useL();
   const plan = khatma.use();
   const [state] = useAsync(() => quranService.listSurahs(), []);
   if (!plan) {
@@ -180,14 +180,32 @@ export function KhatmaCard() {
   }
   if (state.status !== "ready" || !state.data) return null;
   const counts = state.data.map((x) => x.numberOfAyahs);
-  const di = planToday(plan), pt = portion(counts, plan.days, di), set = new Set(plan.done), done = set.has(di);
-  const name = (n: number) => state.data![n - 1].name;
-  const lr = lastRead.get();
-  const fromPos = posOf(counts, pt.from.surah, pt.from.ayah), endPos = posOf(counts, pt.to.surah, pt.to.ayah), hp = lr ? posOf(counts, lr.surah, lr.ayah) : 0;
-  const inside = !!lr && hp >= fromPos && hp < endPos;
-  const left = inside ? pagesOf(endPos - hp) : pagesOf(pt.count);
+  const today = todayPortion(counts, plan);
   const pct = Math.round((plan.done.length / plan.days) * 100), { cur } = streaks(plan);
   const R = 30, C = 2 * Math.PI * R;
+  // a Ramadan plan made before Ramadan has no reading today: say so, instead of asking for a day that does not exist
+  if (!today) {
+    const first = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en", { weekday: "long", day: "numeric", month: "long" }).format(dayDate(plan, 0));
+    return (
+      <Link to="/khatma" className="card mx-4 mt-3 flex items-center gap-3 p-4">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-beige text-xl text-gold-dark" aria-hidden>❖</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs text-muted">{L(`ختمة ${nf(plan.days)} يوم`, `${plan.days}-day khatma`)}</span>
+          <span className="block font-bold text-ink">{L("الخطة لم تبدأ بعد", "The plan has not started yet")}</span>
+          <span className="block text-xs text-muted">{L(`أول ورد يوم ${first}`, `First reading on ${first}`)}</span>
+        </span>
+        <span className="text-gold-dark" aria-hidden>‹</span>
+      </Link>
+    );
+  }
+  const { di, pt } = today;
+  const set = new Set(plan.done), done = set.has(di);
+  const name = (n: number) => state.data![n - 1].name;
+  const lr = lastRead.get();
+  const place = placeInPortion(counts, plan.days, di, lr);
+  // inside today's run, or past its end: the reader has this day behind them either way
+  const inside = place.inside || place.past;
+  const left = place.past ? 0 : place.inside ? pagesOf(place.endPos - place.here) : pagesOf(pt.count);
   const go = inside && lr ? `/surah/${lr.surah}#a${lr.ayah}` : `/surah/${pt.from.surah}#a${pt.from.ayah}`;
   return (
     <div className="card mx-4 mt-3 p-4">
