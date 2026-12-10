@@ -102,7 +102,7 @@ export default function Qibla() {
             {compass.status === "denied" && (<><p className="mb-3 text-ink">{t("compassDenied")}</p><button onClick={compass.start} className="rounded-full bg-brown px-6 py-2 text-white">{t("retry")}</button></>)}
             {compass.status === "unsupported" && (<><p className="mb-3 text-ink">{t("compassUnsupported")}</p><button onClick={compass.start} className="rounded-full bg-brown px-6 py-2 text-white">{t("retry")}</button></>)}
             {compass.status === "idle" && <p className="text-muted">{t("compassNeeds")}</p>}
-            {compass.status === "relative" && (<><p className="mb-3 text-ink">{ar ? "الهاتف بيدّي اتجاه نسبي مش مربوط بالشمال، فمش ينفع لتحديد القبلة." : "This phone reports a relative heading that is not tied to north, so it cannot show the Qibla."}</p><button onClick={compass.start} className="rounded-full bg-brown px-6 py-2 text-white">{t("retry")}</button></>)}
+            {compass.status === "relative" && (<><p className="mb-3 text-ink">{ar ? "الهاتف بيدّي اتجاه نسبي مش مربوط بالشمال، فمش هينفع تحدّد بيه القبلة." : "This phone reports a relative heading that is not tied to north, so it cannot show the Qibla."}</p><button onClick={compass.start} className="rounded-full bg-brown px-6 py-2 text-white">{t("retry")}</button></>)}
             {compass.status === "live" && diff !== null && !sure && (
               <div>
                 <p className="text-base font-bold text-ink">
