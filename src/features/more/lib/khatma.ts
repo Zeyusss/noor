@@ -11,7 +11,31 @@ export interface Plan {
   remind?: { on: boolean; t: string };
   kind?: "days" | "ramadan";
 }
-export const khatma = makeStore<Plan | null>("qk.khatma", null);
+/** A saved plan, or null when what is stored is not one. A plan whose start is not a date (a truncated write, an older version)
+ * used to reach the khatma screen as it was and crash it on an invalid time value. A plan the app could not have written is no
+ * plan, and Settings says the saved data was damaged rather than the screen going blank. */
+export function parsePlan(raw: string | null): { value: Plan | null; damaged: boolean } {
+  if (raw === null || raw === "null") return { value: null, damaged: false };
+  let v: unknown;
+  try { v = JSON.parse(raw); } catch { return { value: null, damaged: true }; }
+  if (v === null) return { value: null, damaged: false };
+  if (typeof v !== "object" || Array.isArray(v)) return { value: null, damaged: true };
+  const p = v as Partial<Plan>;
+  const start = typeof p.start === "string" ? new Date(p.start) : null;
+  const days = p.days;
+  const ok = typeof days === "number" && Number.isInteger(days) && days >= 1 && days <= 400
+    && !!start && !Number.isNaN(start.getTime())
+    && Array.isArray(p.done) && p.done.every((d) => typeof d === "number" && Number.isInteger(d) && d >= 0 && d < days);
+  if (!ok) return { value: null, damaged: true };
+  const plan: Plan = { days: days!, start: p.start!, done: (p.done as number[]).slice() };
+  if (p.kind === "days" || p.kind === "ramadan") plan.kind = p.kind;
+  const b = p.base;
+  if (b && typeof b === "object" && Number.isInteger(b.surah) && Number.isInteger(b.ayah)) plan.base = { surah: b.surah, ayah: b.ayah };
+  const r = p.remind;
+  if (r && typeof r === "object" && typeof r.on === "boolean" && typeof r.t === "string" && /^\d{1,2}:\d{2}$/.test(r.t)) plan.remind = { on: r.on, t: r.t };
+  return { value: plan, damaged: false };
+}
+export const khatma = makeStore<Plan | null>("qk.khatma", null, parsePlan);
 /** Arabic wording for a run of days, so zero and one do not read as a plural ("٠ أيام" is wrong). */
 export function daysAr(n: number) {
   if (n === 0) return "٠ يوم متتالي";
