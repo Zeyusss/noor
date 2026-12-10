@@ -6,6 +6,7 @@ import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { audioBytes, audioUrlsOf, itemId, textPathsFor } from "./lib/downloadMath";
 import { ESTIMATE, canStart, cacheCap, planEvictions, type Space } from "./lib/storagePolicy";
+import type { DownloadResult } from "./lib/downloadAll";
 
 // Offline downloads. Text goes to IndexedDB, audio files go to the Cache API ("quran-audio"),
 // which the service worker serves back when the network is gone.
@@ -81,13 +82,14 @@ async function pool<T>(list: T[], size: number, f: (x: T) => Promise<void>) {
 
 export const offline = {
   localFull,
-  async download(meta: SurahMeta, kind: Kind) {
+  /** Downloads one surah and says what happened, so a caller that promises the whole Quran is on the device can count the failures. */
+  async download(meta: SurahMeta, kind: Kind): Promise<DownloadResult> {
     const ed = currentEdition(kind);
     const id = idOf(meta.number, kind, ed.id);
-    if (jobs[id]) return;
+    if (jobs[id]) return "busy";
     // a download that cannot fit would fail halfway and leave the phone full: say so before it starts
     const room = canStart(ESTIMATE[kind], await spaceNow());
-    if (!room.ok) { setJob(id, { done: 0, total: 1, error: true, noSpace: true }); return; }
+    if (!room.ok) { setJob(id, { done: 0, total: 1, error: true, noSpace: true }); return "noSpace"; }
     setJob(id, { done: 0, total: 1 });
     try {
       navigator.storage?.persist?.().catch(() => {});
@@ -138,6 +140,7 @@ export const offline = {
       }
       await idb.putItem({ id, surah: meta.number, kind, edition: ed.id, editionName: ed.name, name: meta.name, englishName: meta.englishName, bytes: Math.round(bytes), count, at: Date.now() } satisfies Item);
       setJob(id, null); await refresh(); await prune(await spaceNow());
+      return "ok";
     } catch {
       // a half-written file must not stay on the phone: nothing would list it, so "remove" could never delete it and the
       // space it takes would be invisible until storage fills up
@@ -146,6 +149,7 @@ export const offline = {
         else { const c = await caches.open(AUDIO_CACHE).catch(() => null); await c?.delete(fullUrl(meta.number, ed.id)).catch(() => {}); }
       }
       setJob(id, { done: 0, total: 1, error: true });
+      return "failed";
     }
   },
   async remove(item: Item) {

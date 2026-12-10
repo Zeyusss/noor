@@ -8,6 +8,7 @@ import { isNative } from "../prayer/native";
 import { METHODS, TUNE_MAX, defaultMethod, prayerStore, usePrayerStore, type Tune } from "../prayer/prayer";
 import { restartOnboarding } from "../onboarding/onboarding";
 import { offline } from "../downloads/offline";
+import { runDownloadAll } from "../downloads/lib/downloadAll";
 import CityPicker from "../prayer/CityPicker";
 import { cityLabel } from "../prayer/cities";
 import { hadj } from "./lib/hijri";
@@ -26,15 +27,16 @@ export function MoreSettings() {
   const [dl, setDl] = useState<{ i: number; fail: number; run: boolean } | null>(null);
   async function downloadAll() {
     setDl({ i: 0, fail: 0, run: true });
-    let fail = 0;
     try {
       const all = await quranService.listSurahs();
-      for (let i = 0; i < all.length; i++) {
-        setDl({ i: i + 1, fail, run: true });
-        await offline.download(all[i], "text");
-      }
-    } catch { fail++; }
-    setDl((s) => ({ i: s?.i ?? 0, fail, run: false }));
+      // Count what each download reported. A surah that failed or did not fit is not on the device, and the line under the button
+      // promises the whole Quran is, so only a run with no failures may say so.
+      const { fail } = await runDownloadAll(all, (m) => offline.download(m, "text"), (i, f) => setDl({ i, fail: f, run: true }));
+      setDl({ i: all.length, fail, run: false });
+    } catch {
+      // the surah list itself could not be read: nothing was downloaded
+      setDl((s) => ({ i: s?.i ?? 0, fail: Math.max(1, s?.fail ?? 0), run: false }));
+    }
   }
   const methodName = METHODS.find((m) => m.id === ps.method);
   const storageReason = storageHealth.use();
