@@ -200,7 +200,18 @@ public class AdhanScheduler {
             armWatch(c);
             if (best == null) return;
             arm(c, REQ_NEXT, best, p.getBoolean("alarm", true));
-        } catch (Exception ignored) { }
+        } catch (Exception e) {
+            // A failure to arm used to vanish into a bare catch: no log, no notice, and the phone simply stopped ringing.
+            // Record the type and how many alerts the list holds, so a later read can tell a withdrawn exact-alarm
+            // permission from a race at boot without guessing. Same store and same file as the fired alerts.
+            try {
+                SharedPreferences p = prefs(c);
+                int count = 0;
+                try { String s = p.getString("items", null); if (s != null) count = new JSONArray(s).length(); } catch (Exception ignored) { }
+                String rec = AdhanFireLog.line(count, System.currentTimeMillis(), "armfail", e.getClass().getSimpleName(), false, false);
+                p.edit().putString("fireLog", AdhanFireLog.add(p.getString("fireLog", null), rec, AdhanFireLog.KEEP)).apply();
+            } catch (Exception ignored) { }
+        }
     }
 
     static void setTest(Context c, JSONObject item, boolean alarm) throws Exception {
