@@ -57,10 +57,34 @@ export const posOf = (counts: number[], surah: number, ayah: number) => counts.s
 /** Whether the reader's place means today's reading is finished. `here` and `base` are positions from posOf. */
 export function shouldTick(counts: number[], days: number, di: number, here: number, base: number) {
   if (di < 0) return false;
-  // only the last ayah of today's own portion counts: a place further on in the mushaf is a different reading, not this one
+  // Reaching the last ayah of today's portion completes it, and so does reading on past it: a reader who carries into the next
+  // portion has plainly finished this one. The screen says "عندما تصل إلى آخر آية فيه يُعلَّم اليوم كمكتمل تلقائيًا", and asking for a
+  // stop on that exact ayah is a condition almost no reading meets. A place the plan started from never counts by itself.
   const pt = portion(counts, days, di);
   const end = posOf(counts, pt.to.surah, pt.to.ayah);
-  return here === end && here !== base;
+  return here >= end && here !== base;
+}
+
+export interface Place { fromPos: number; endPos: number; here: number; inside: boolean; past: boolean; part: number }
+/** Where the reader's saved place sits against one day's portion: before it, inside it, or at/past its last ayah. `part` is how
+ * much of the portion is read, so a reader who went past the end shows a full bar instead of an empty one. Pure, so the screens
+ * and the tests share one rule. */
+export function placeInPortion(counts: number[], days: number, di: number, lr: { surah: number; ayah: number } | null): Place {
+  if (di < 0 || !lr) return { fromPos: 0, endPos: 0, here: 0, inside: false, past: false, part: 0 };
+  const pt = portion(counts, days, di);
+  const fromPos = posOf(counts, pt.from.surah, pt.from.ayah), endPos = posOf(counts, pt.to.surah, pt.to.ayah);
+  const here = posOf(counts, lr.surah, lr.ayah);
+  const past = here >= endPos, inside = here >= fromPos && !past;
+  const part = past ? 100 : inside ? Math.round(((here - fromPos + 1) / (endPos - fromPos + 1)) * 100) : 0;
+  return { fromPos, endPos, here, inside, past, part };
+}
+
+/** Today's portion, or null while the plan has not started yet (a Ramadan plan made before Ramadan). The card on the home screen
+ * must say the plan has not started instead of asking portion() for a day that does not exist. */
+export function todayPortion(counts: number[], plan: Plan) {
+  const di = planToday(plan);
+  if (di < 0) return null;
+  return { di, pt: portion(counts, plan.days, di) };
 }
 
 /** Current run of finished days ending today (or yesterday, if today is not done yet) and the longest run ever. */

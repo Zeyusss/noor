@@ -5,7 +5,7 @@ import SubPage, { useL } from "../../shared/components/SubPage";
 import AsyncView from "../../shared/components/AsyncView";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { quranService, lastRead } from "../quran/quranService";
-import { khatma, planToday, portion, pagesOf, posOf, streaks, missedDays, endDate, dayDate, ramadanPlan, daysAr, daysCountAr, type Plan } from "./lib/khatma";
+import { khatma, planToday, portion, pagesOf, streaks, missedDays, endDate, dayDate, ramadanPlan, daysAr, daysCountAr, placeInPortion, type Plan } from "./lib/khatma";
 import { hadj } from "./lib/hijri";
 import { isNative, askNotifications, openAppSettings, permissionState } from "../prayer/native";
 import { btn } from "./ui";
@@ -48,10 +48,10 @@ export function Khatma() {
             const di = planToday(plan), started = di >= 0, pt = started ? portion(counts, plan.days, di) : null, set = new Set(plan.done);
             const { cur, best } = streaks(plan), missed = missedDays(plan), pct = Math.round((plan.done.length / plan.days) * 100);
             const lr = lastRead.get();
-            const endPos = pt ? posOf(counts, pt.to.surah, pt.to.ayah) : 0, fromPos = pt ? posOf(counts, pt.from.surah, pt.from.ayah) : 0;
-            const hp = lr ? posOf(counts, lr.surah, lr.ayah) : 0;
-            const inside = !!pt && !!lr && hp >= fromPos && hp < endPos;
-            const part = inside ? Math.round(((hp - fromPos + 1) / (endPos - fromPos + 1)) * 100) : started && set.has(di) ? 100 : 0;
+            const place = placeInPortion(counts, plan.days, di, lr);
+            // inside today's run, or past its end: either way the reader has this day behind them and the bar is full
+            const inside = place.inside || place.past;
+            const part = set.has(di) ? 100 : place.part;
             const go = pt ? (inside && lr ? `/surah/${lr.surah}#a${lr.ayah}` : `/surah/${pt.from.surah}#a${pt.from.ayah}`) : "";
             const week = started ? [6, 5, 4, 3, 2, 1, 0].map((b) => di - b) : [0, 1, 2, 3, 4, 5, 6];
             const selDay = sel !== null && sel >= 0 && sel < plan.days ? sel : di;

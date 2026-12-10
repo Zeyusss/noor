@@ -52,11 +52,20 @@ test("shouldTick: reaching the last ayah of today's portion ticks the day", () =
   assert.equal(shouldTick(COUNTS, 5, di, end, 0), true);
 });
 
-test("shouldTick: reading somewhere else later in the mushaf does not tick the day", () => {
+test("shouldTick: reading on past the end of the portion ticks the day", () => {
+  // The old rule wanted the reader to stop exactly on the last ayah, which almost never happens: reading carries on into the next
+  // portion, and the day was never marked. Reaching or passing the end completes it.
   const di = 0, pt = portion(COUNTS, 5, di);
   const end = posOf(COUNTS, pt.to.surah, pt.to.ayah);
-  assert.equal(shouldTick(COUNTS, 5, di, TOTAL, 0), false, "a place after the portion is not the portion");
-  assert.equal(shouldTick(COUNTS, 5, di, end + 50, 0), false, "past the end is not inside today's reading");
+  assert.equal(shouldTick(COUNTS, 5, di, end + 1, 0), true, "one ayah past the end is still a finished reading");
+  assert.equal(shouldTick(COUNTS, 5, di, end + 50, 0), true, "reading on into the next portion is not a reason to withhold the day");
+  assert.equal(shouldTick(COUNTS, 5, di, TOTAL, 0), true, "the end of the Quran is past every portion");
+});
+
+test("shouldTick: the ayah before the end of the portion does not tick it", () => {
+  const di = 0, pt = portion(COUNTS, 5, di);
+  const end = posOf(COUNTS, pt.to.surah, pt.to.ayah);
+  assert.equal(shouldTick(COUNTS, 5, di, end - 1, 0), false, "the portion is not finished yet");
 });
 
 test("shouldTick: a place inside today's portion but before its end does not tick", () => {
