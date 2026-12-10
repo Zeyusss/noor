@@ -1,7 +1,19 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { storageHealth } from "../lib/persist";
+import { restoreOneOf } from "../lib/restore";
 
 export type Lang = "ar" | "en";
 const KEY = "qk.lang";
+const LANGS = ["ar", "en"] as const;
+// What was saved last time. A value that is neither language is damaged, not a choice: the app opens in Arabic and Settings
+// says a saved setting was damaged. Reading it as it is would break every string on the screen instead.
+const start = ((): { lang: Lang; chosen: boolean; damaged: boolean } => {
+  let raw: string | null = null;
+  try { raw = localStorage.getItem(KEY); } catch { return { lang: "ar", chosen: false, damaged: true }; }
+  const { value, damaged } = restoreOneOf(raw, LANGS, "ar");
+  return { lang: value, chosen: raw !== null, damaged };
+})();
+if (start.damaged) storageHealth.note("corrupt");
 
 const dict = {
   ar: {
@@ -91,9 +103,8 @@ interface Ctx { lang: Lang; setLang: (l: Lang) => void; t: (k: Key) => string; c
 const I18n = createContext<Ctx>(null!);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const stored = localStorage.getItem(KEY) as Lang | null;
-  const [lang, setLangState] = useState<Lang>(stored ?? "ar");
-  const [chosen, setChosen] = useState(!!stored);
+  const [lang, setLangState] = useState<Lang>(start.lang);
+  const [chosen, setChosen] = useState(start.chosen);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -101,7 +112,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, [lang]);
 
   const setLang = (l: Lang) => {
-    localStorage.setItem(KEY, l);
+    try { localStorage.setItem(KEY, l); } catch { storageHealth.note("write"); }
     setLangState(l);
     setChosen(true);
   };

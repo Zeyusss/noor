@@ -5,6 +5,8 @@ import { settings, useSettings } from "../settings/settings";
 import { Capacitor } from "@capacitor/core";
 import { offline, fullUrl } from "../downloads/offline";
 import { surahArtwork } from "../../shared/lib/artwork";
+import { storageHealth } from "../../shared/lib/persist";
+import { restoreNumber } from "../../shared/lib/restore";
 
 interface PlayerState {
   surah: SurahContent | null; index: number; playing: boolean; loading: boolean; error: boolean;
@@ -38,11 +40,17 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const warm = useRef<HTMLAudioElement>(null!); // loads the next ayah early so the gap between ayahs stays short
   if (!warm.current && typeof Audio !== "undefined") { warm.current = new Audio(); warm.current.preload = "auto"; }
   const retries = useRef(0);
-  const [rate, setRateState] = useState<number>(() => { try { const v = Number(localStorage.getItem("qk.rate")); return (RATES as readonly number[]).includes(v) ? v : 1; } catch { return 1; } });
+  const [rate, setRateState] = useState<number>(() => {
+    try {
+      const { value, damaged } = restoreNumber(localStorage.getItem("qk.rate"), RATES, 1);
+      if (damaged) storageHealth.note("corrupt");
+      return value;
+    } catch { storageHealth.note("corrupt"); return 1; }
+  });
   const rateRef = useRef(rate); rateRef.current = rate;
   const [sleep, setSleep] = useState<Sleep>(null);
   const sleepRef = useRef<Sleep>(null); sleepRef.current = sleep;
-  const setRate = useCallback((r: number) => { setRateState(r); try { localStorage.setItem("qk.rate", String(r)); } catch { /* storage full */ } }, []);
+  const setRate = useCallback((r: number) => { setRateState(r); try { localStorage.setItem("qk.rate", String(r)); } catch { storageHealth.note("write"); } }, []);
   const [loop, setLoop] = useState<LoopState | null>(null);
   const loopRef = useRef<LoopState | null>(null); loopRef.current = loop;
   const { reciter, fullReciter } = useSettings();
