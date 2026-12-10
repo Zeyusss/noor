@@ -8,8 +8,8 @@ import { Collapsible, Row, Section, Switch } from "../more/settingsUi";
 import { FIVE } from "./log";
 import { khatma } from "../more/lib/khatma";
 import { usePrayerStore } from "./prayer";
-import { applyPrayedFromNotifications, channelsOffNow, clearMissedAdhan, DHIKR_EVERY, missedAlerts, takeRoute, windowOk, alertProblems, fireLog, type FireRow, openBattery, openAppSettings, openSoundSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
-import { FIRE_ROWS_SHOWN, shownFireRows } from "./fireLog";
+import { applyPrayedFromNotifications, channelsOffNow, clearMissedAdhan, DHIKR_EVERY, missedAlerts, takeRoute, windowOk, alertProblems, fireLog, armFailures, type FireRow, openBattery, openAppSettings, openSoundSettings, askNotifications, isAdhanVoice, isNative, nativePrefs, normPrefs, openExactSettings, permissionState, stopAdhan, syncAlerts, testAlert, testDhikr, type AlertSound } from "./native";
+import { FIRE_ROWS_SHOWN, shownFireRows, type ArmFailure } from "./fireLog";
 import { channelNames } from "./channelNames";
 
 /** Clock time of a timestamp, in the phone's own zone: the log is compared by the minute, not the second. */
@@ -152,8 +152,9 @@ export function AdhanTroubleshoot() {
   const { L, nf } = useL();
   const [st, setSt] = useState<{ notifications: string; exact: boolean } | null>(null);
   const [rows, setRows] = useState<FireRow[] | null>(null);
+  const [fails, setFails] = useState<ArmFailure[]>([]);
   // nothing is scheduled from the browser build, so the log is empty there rather than reading for ever
-  useEffect(() => { if (!isNative) { setRows([]); return; } fireLog().then(setRows).catch(() => setRows([])); }, []);
+  useEffect(() => { if (!isNative) { setRows([]); return; } fireLog().then(setRows).catch(() => setRows([])); armFailures().then(setFails).catch(() => setFails([])); }, []);
   useEffect(() => { const run = () => permissionState().then(setSt).catch(() => {}); run(); const v = () => document.visibilityState === "visible" && run(); document.addEventListener("visibilitychange", v); return () => document.removeEventListener("visibilitychange", v); }, []);
   return (
     <Section title={L("لو الأذان بيتأخر أو مش بيشتغل", "If the adhan is late or silent")}>
@@ -199,6 +200,14 @@ export function AdhanTroubleshoot() {
                       </p>
                     );
                   })}
+                  {fails.slice(0, 5).map((f, i) => (
+                    <p key={`f${i}`} className="flex flex-wrap items-baseline gap-x-2 rounded-lg border border-[#9b2c2c]/30 bg-[#9b2c2c]/5 px-2 py-1 text-[#9b2c2c]">
+                      <span className="font-bold">{L("فشل حط التنبيه", "could not set the alert")}</span>
+                      <span>{hhmm(f.at)}</span>
+                      <span className="text-muted" dir="ltr">{f.error}</span>
+                      <span className="text-muted">{L(`${arNum(f.count)} تنبيه في القائمة`, `${f.count} alerts in the list`)}</span>
+                    </p>
+                  ))}
                 </div>
               </Collapsible>
             </div>

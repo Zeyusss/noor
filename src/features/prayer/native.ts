@@ -12,7 +12,7 @@ export { LEADS, DHIKR_EVERY, normPrefs, isAdhanVoice, windowOk };
 export type { AlertSound, NativePrefs };
 import { cityLabel } from "./cities";
 import { NO_MISSED, mergeMissed, type MissedAlerts } from "./missed";
-import { parseFireLog, type FireRow } from "./fireLog";
+import { parseFireLog, parseArmFailures, type FireRow, type ArmFailure } from "./fireLog";
 export { parseFireLog };
 export type { FireRow };
 
@@ -90,6 +90,8 @@ export async function syncAlerts(): Promise<number> {
 }
 
 export async function fireLog(): Promise<FireRow[]> { return isNative ? parseFireLog((await Native.fireLog()).log) : []; }
+/** The times the phone tried to arm the next alert and could not, newest first: same file as the fired alerts. */
+export async function armFailures(): Promise<ArmFailure[]> { return isNative ? parseArmFailures((await Native.fireLog()).log) : []; }
 
 /** Channels the user turned off in the phone settings. Kept so the screen can name them. */
 let channelsOffIds: string[] = [];
