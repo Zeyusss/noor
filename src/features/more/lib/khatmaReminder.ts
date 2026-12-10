@@ -4,11 +4,29 @@ import { makeStore } from "../../../shared/lib/store";
 import { quranService } from "../../quran/quranService";
 import { dayDate, pagesOf, planToday, portion, type Plan } from "./khatma";
 
-// Daily reminder for the khatma. Uses local notifications, scheduled 30 days ahead each time the app opens or the plan changes.
+// Daily reminder for the khatma. Uses local notifications, scheduled for the whole plan each time the app opens or the plan changes.
 // The ids sit in their own block, apart from every prayer and dhikr alert.
 // own id block (see the map in ../../prayer/alertList), and the block this file used before the move, so a reminder saved by an
 // older build is cancelled rather than left to ring
-const KH = 2000000000, LEGACY = 1900000000, BLOCK = 1000, AHEAD = 30;
+const KH = 2000000000, LEGACY = 1900000000, BLOCK = 1000;
+
+/** Every plan day that still needs a reminder, as the day offset from today and the plan day itself. The whole plan, not the
+ * next thirty days: a reminder that stops after a month is a promise the code does not keep, and a plan can be 365 days.
+ * Pure, so the horizon is tested without a phone. */
+export function reminderDays(plan: Plan, now = new Date()): { k: number; di: number }[] {
+  const out: { k: number; di: number }[] = [];
+  const today = new Date(now); today.setHours(0, 0, 0, 0);
+  const k0 = Math.round((dayDate(plan, 0).getTime() - today.getTime()) / 864e5); // plan day 0 is today + k0
+  const di0 = planToday(plan), done = new Set(plan.done);
+  const first = Math.max(0, k0), last = k0 + Math.max(1, plan.days) - 1;
+  for (let k = first; k <= last; k++) {
+    const di = k - k0;
+    if (di < 0 || di >= plan.days) continue;
+    if (k === 0 && di === di0 && done.has(di)) continue;
+    out.push({ k, di });
+  }
+  return out;
+}
 const lang = () => (localStorage.getItem("qk.lang") === "en" ? "en" : "ar");
 const plugin = async () => ({ LN: (await import("@capacitor/local-notifications")).LocalNotifications });
 
@@ -42,13 +60,11 @@ export async function syncKhatmaReminder(plan: Plan | null, names: string[] | nu
     try { const s = await quranService.listSurahs(); names = s.map((x) => x.name); counts = s.map((x) => x.numberOfAyahs); } catch { return "no-list"; }
   }
   if ((await LN.checkPermissions()).display !== "granted") return "no-permission";
-  const [h, m] = plan.remind.t.split(":").map(Number), ar = lang() === "ar", now = Date.now(), di0 = planToday(plan), set = new Set(plan.done);
+  const [h, m] = plan.remind.t.split(":").map(Number), ar = lang() === "ar", now = Date.now();
   const items = [];
-  for (let k = 0; k < AHEAD; k++) {
+  for (const { k, di } of reminderDays(plan)) {
     const d = new Date(); d.setHours(h, m, 0, 0); d.setDate(d.getDate() + k);
     if (d.getTime() <= now) continue;
-    const di = Math.round((new Date(new Date(d).setHours(0, 0, 0, 0)).getTime() - dayDate(plan, 0).getTime()) / 864e5);
-    if (di < 0 || di >= plan.days || (k === 0 && di === di0 && set.has(di))) continue;
     const pt = portion(counts, plan.days, di), nm = (n: number) => names[n - 1];
     items.push({ id: KH + di, schedule: { at: d, allowWhileIdle: true }, title: ar ? "ورد اليوم" : "Today's reading",
       body: ar ? `${nm(pt.from.surah)} ${arNum(pt.from.ayah)} إلى ${nm(pt.to.surah)} ${arNum(pt.to.ayah)} · حوالي ${arNum(pagesOf(pt.count))} صفحة` : `${nm(pt.from.surah)} ${pt.from.ayah} to ${nm(pt.to.surah)} ${pt.to.ayah} · about ${pagesOf(pt.count)} pages`, smallIcon: "ic_stat_noor" });
