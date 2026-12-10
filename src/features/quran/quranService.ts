@@ -2,6 +2,7 @@
 import { idb } from "../../shared/lib/idb";
 import { storageHealth } from "../../shared/lib/persist";
 import { bundledAyah, bundledSearch, bundledSurah, bundledSurahs } from "./bundled";
+import { parseLastRead } from "./lastReadPlace";
 const BASE = "https://api.alquran.cloud/v1";
 const PREFIX = "qk.cache.";
 
@@ -107,7 +108,13 @@ const LAST = "qk.lastRead";
 export interface LastRead { surah: number; ayah: number; name: string }
 export const lastRead = {
   // losing the place in the Quran is worth saying out loud, so a damaged or refused value feeds the banner in Settings
-  get(): LastRead | null { try { return JSON.parse(localStorage.getItem(LAST) ?? "null"); } catch { storageHealth.note("corrupt"); return null; } },
+  get(): LastRead | null {
+    let raw: string | null = null;
+    try { raw = localStorage.getItem(LAST); } catch { storageHealth.note("corrupt"); return null; }
+    const r = parseLastRead(raw);
+    if (r.damaged) storageHealth.note("corrupt");
+    return r.value;
+  },
   set(v: LastRead) { try { localStorage.setItem(LAST, JSON.stringify(v)); } catch { storageHealth.note("write"); } window.dispatchEvent(new Event("qk-lastread")); },
 };
 
