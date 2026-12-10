@@ -34,6 +34,10 @@ const plugin = async () => ({ LN: (await import("@capacitor/local-notifications"
 export type KhatmaReminderState = "ok" | "off" | "no-list" | "no-permission" | "failed";
 export const khatmaReminderState = makeStore<KhatmaReminderState>("qk.khatmastate", "ok");
 
+/** How the reminder switch on the Khatma screen should look. On the web nothing is ever scheduled (syncKhatmaReminder returns
+ * "off"), so the switch is off and cannot be armed, instead of looking armed with no reminder behind it. */
+export const reminderSwitch = (native: boolean, on: boolean) => ({ on: native && on, disabled: !native });
+
 /** Which notice the Khatma screen shows about the reminder, if any. Pure, so the rule is tested without a phone. */
 export function khatmaNotice(state: KhatmaReminderState, on: boolean, native: boolean, permission: string | null): "no-list" | "no-permission" | null {
   if (!on || !native) return null;

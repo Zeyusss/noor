@@ -10,7 +10,7 @@ import { hadj } from "./lib/hijri";
 import { isNative, askNotifications, openAppSettings, permissionState } from "../prayer/native";
 import { btn } from "./ui";
 import { Switch } from "./settingsUi";
-import { khatmaNotice, khatmaReminderState } from "./lib/khatmaReminder";
+import { khatmaNotice, khatmaReminderState, reminderSwitch } from "./lib/khatmaReminder";
 
 const PRESETS: [number, string, string][] = [[7, "٧ أيام", "7 days"], [15, "١٥ يوم", "15 days"], [30, "٣٠ يوم", "30 days"], [60, "٦٠ يوم", "60 days"], [90, "٩٠ يوم", "90 days"]];
 
@@ -23,6 +23,7 @@ export function Khatma() {
   const [notif, setNotif] = useState<string | null>(null);
   const remindState = khatmaReminderState.use();
   const remindNotice = khatmaNotice(remindState, !!plan?.remind?.on, isNative, notif);
+  const remindSwitch = reminderSwitch(isNative, !!plan?.remind?.on);
   const refreshNotif = () => { if (isNative) permissionState().then((r) => setNotif(r.notifications)).catch(() => {}); };
   useEffect(() => { refreshNotif(); const v = () => document.visibilityState === "visible" && refreshNotif(); document.addEventListener("visibilitychange", v); return () => document.removeEventListener("visibilitychange", v); }, []);
   const [pick, setPick] = useState<number | "ramadan" | "custom">(30);
@@ -145,8 +146,9 @@ export function Khatma() {
                   </details>
                 </div>
                 <div className="card overflow-hidden">
-                  <Switch on={!!plan.remind?.on} onClick={() => setRemind(!plan.remind?.on)} label={L("فكّرني بورد اليوم", "Remind me of today's reading")} hint={isNative ? L("إشعار يومي في الوقت الذي تختاره", "A daily notification at the time you choose") : L("التذكير يعمل على تطبيق أندرويد فقط", "Reminders work in the Android app only")} />
-                  {plan.remind?.on && <label className="flex items-center justify-between gap-3 border-t border-line px-4 py-3 text-sm font-semibold text-ink">{L("وقت التذكير", "Reminder time")}<input type="time" value={plan.remind.t} onChange={(e) => e.target.value && setRemind(true, e.target.value)} className="rounded-lg border border-gold/40 bg-card px-3 py-1.5" /></label>}
+                  {/* the reminder is a phone notification: on the web nothing is ever scheduled, so the switch is off and cannot be armed */}
+                  <Switch on={remindSwitch.on} disabled={remindSwitch.disabled} onClick={() => setRemind(!plan.remind?.on)} label={L("فكّرني بورد اليوم", "Remind me of today's reading")} hint={isNative ? L("إشعار يومي في الوقت الذي تختاره", "A daily notification at the time you choose") : L("التذكير يعمل على تطبيق أندرويد فقط", "Reminders work in the Android app only")} />
+                  {isNative && plan.remind?.on && <label className="flex items-center justify-between gap-3 border-t border-line px-4 py-3 text-sm font-semibold text-ink">{L("وقت التذكير", "Reminder time")}<input type="time" value={plan.remind.t} onChange={(e) => e.target.value && setRemind(true, e.target.value)} className="rounded-lg border border-gold/40 bg-card px-3 py-1.5" /></label>}
                   {remindNotice === "no-list" && (
                     <p role="status" className="border-t border-line px-4 py-3 text-xs text-ink">
                       {L("التذكير مش اتظبط: قايمة السور مش موجودة على الجهاز. افتح التطبيق والنت شغال مرة واحدة، وهيتظبط لوحده.", "The reminder is not set: the surah list is not on the device yet. Open the app once with a connection and it will set itself.")}

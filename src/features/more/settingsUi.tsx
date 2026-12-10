@@ -17,9 +17,9 @@ export function Row({ children, className = "" }: { children: ReactNode; classNa
   return <div className={`px-4 py-3 ${className}`}>{children}</div>;
 }
 
-export function Switch({ on, label, hint, onClick }: { on: boolean; label: string; hint?: string; onClick: () => void }) {
+export function Switch({ on, label, hint, onClick, disabled = false }: { on: boolean; label: string; hint?: string; onClick: () => void; disabled?: boolean }) {
   return (
-    <button type="button" role="switch" aria-checked={on} onClick={onClick} className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-2 text-start">
+    <button type="button" role="switch" aria-checked={on} disabled={disabled} onClick={onClick} className={`flex min-h-12 w-full items-center justify-between gap-3 px-4 py-2 text-start ${disabled ? "opacity-60" : ""}`}>
       <span className="min-w-0"><span className="block text-sm font-semibold text-ink">{label}</span>{hint && <span className="mt-0.5 block text-xs leading-relaxed text-muted">{hint}</span>}</span>
       <span aria-hidden className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${on ? "bg-brown" : "bg-beige"}`}><span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${on ? "start-[22px]" : "start-0.5"}`} /></span>
     </button>
