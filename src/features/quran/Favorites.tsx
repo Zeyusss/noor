@@ -7,13 +7,14 @@ import { HeartFill, IconPlay, IconBook, IconHeart } from "../../shared/component
 import { useI18n } from "../../shared/i18n/index";
 import EmptyState from "../../shared/components/EmptyState";
 import { ayahCount } from "../../shared/lib/plural";
+import { arNum } from "../../shared/lib/bidi";
 
 export default function Favorites() {
   const { t, lang } = useI18n();
   const nav = useNavigate(); const p = usePlayer(); const favs = useFavorites();
   const [tab, setTab] = useState<"quran" | "audio">("quran");
   const quran = [
-    ...favs.ayahs.map((a) => ({ key: `a${a.surah}:${a.ayah}`, name: a.name, info: `${t("ayahWord")} ${a.ayah}`, go: () => nav(`/surah/${a.surah}#a${a.ayah}`), remove: () => favorites.toggleAyah(a) })),
+    ...favs.ayahs.map((a) => ({ key: `a${a.surah}:${a.ayah}`, name: a.name, info: `${t("ayahWord")} ${lang === "ar" ? arNum(a.ayah) : a.ayah}`, go: () => nav(`/surah/${a.surah}#a${a.ayah}`), remove: () => favorites.toggleAyah(a) })),
     ...favs.surahs.map((s) => ({ key: `s${s.surah}`, name: s.name, info: ayahCount(s.count, lang), go: () => nav(`/surah/${s.surah}`), remove: () => favorites.toggleSurah("surahs", s) })),
   ];
   const audio = favs.audio.map((s) => ({ key: `u${s.surah}`, name: s.name, info: ayahCount(s.count, lang), go: () => p.playFull(s.surah), remove: () => favorites.toggleSurah("audio", s) }));

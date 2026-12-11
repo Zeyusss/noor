@@ -14,6 +14,7 @@ import { memorized, useMemorized } from "../quran/memorized";
 import AdhkarCard from "../adhkar/AdhkarCard";
 import { AlertHealthBanner } from "../prayer/NativeAlerts";
 import { DayNote, DuaCard, FastDayPopup, FavoritesCard, KhatmaCard, NextPrayerHero, ShareCorner, WeekCard, cardTranslation } from "./HomeBlocks";
+import { arNum } from "../../shared/lib/bidi";
 
 // One random ayah per day, chosen only among verses of 6+ words that are not surah-opening letters. The text always comes from the bundled data.
 async function dailyAyah() {
@@ -30,7 +31,7 @@ async function dailyAyah() {
 }
 
 function VerseOfDay() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [state, retry] = useAsync(() => dailyAyah(), []);
   return (
     <section className="card relative mx-4 border-gold/60 p-4 text-center" style={{ borderColor: "color-mix(in srgb, var(--gold) 60%, transparent)" }}>
@@ -39,7 +40,7 @@ function VerseOfDay() {
         {(a) => (
           <>
             <p lang="ar" dir="rtl" className="quran-text text-ink" style={ruled(22, 2.3)}>{a.text}</p>
-            <p className="mt-2 text-xs text-muted">{a.surah.name} · {t("ayahWord")} {a.numberInSurah}</p>
+            <p className="mt-2 text-xs text-muted">{a.surah.name} · {t("ayahWord")} {lang === "ar" ? arNum(a.numberInSurah) : a.numberInSurah}</p>
             <ShareCorner input={async () => ({ text: a.text, surahName: a.surah.name, ayah: a.numberInSurah, translation: await cardTranslation(a.number) })} />
           </>
         )}

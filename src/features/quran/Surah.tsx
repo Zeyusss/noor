@@ -179,7 +179,7 @@ function Reader({ n }: { n: number }) {
   const info = useMemo(() => {
     if (!ready) return "";
     const kind = ready.ar.revelationType === "Meccan" ? t("meccan") : t("medinan");
-    return `${t("juzLabel")} ${ready.ar.ayahs[0].juz} | ${ayahCount(ready.ar.numberOfAyahs, lang)} | ${kind}`;
+    return `${t("juzLabel")} ${lang === "ar" ? arNum(ready.ar.ayahs[0].juz) : ready.ar.ayahs[0].juz} | ${ayahCount(ready.ar.numberOfAyahs, lang)} | ${kind}`;
   }, [ready, t, lang]);
 
   // long press (about half a second, finger not moving) on a verse in mushaf mode picks it

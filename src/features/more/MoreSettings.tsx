@@ -83,7 +83,7 @@ export function MoreSettings() {
                       <span className="text-sm font-semibold text-ink">{L(nm[0], nm[1])}</span>
                       <span className="flex items-center gap-2" dir="ltr">
                         <button type="button" className={stepBtn} disabled={v <= -TUNE_MAX} aria-label={L("أنقص دقيقة من ", "One minute less for ") + L(nm[0], nm[1])} onClick={() => prayerStore.setTune(n, v - 1)}>−</button>
-                        <span className="w-14 text-center text-sm tabular-nums text-ink" aria-live="polite">{v > 0 ? `+${v}` : v} {L("د", "min")}</span>
+                        <span className="w-14 text-center text-sm tabular-nums text-ink" aria-live="polite">{v > 0 ? "+" : v < 0 ? "−" : ""}{nf(Math.abs(v))} {L("د", "min")}</span>
                         <button type="button" className={stepBtn} disabled={v >= TUNE_MAX} aria-label={L("زد دقيقة على ", "One minute more for ") + L(nm[0], nm[1])} onClick={() => prayerStore.setTune(n, v + 1)}>+</button>
                       </span>
                     </div>

@@ -68,7 +68,7 @@ export default function Downloads() {
               <>
                 <select value={sel} onChange={(e) => setSel(Number(e.target.value))} aria-label={t("dlPick")}
                   className="w-full rounded-xl border border-gold/40 bg-card px-3 py-2.5 text-ink">
-                  {all.map((s) => <option key={s.number} value={s.number}>{s.number}. {lang === "ar" ? s.name : s.englishName}</option>)}
+                  {all.map((s) => <option key={s.number} value={s.number}>{nf(s.number)}. {lang === "ar" ? s.name : s.englishName}</option>)}
                 </select>
                 <p className="mt-2 text-xs text-muted">{t("dlUses")} <bdi>{currentEdition("text").name || t("noTranslation")}</bdi> · <bdi>{[...new Set([currentEdition("audio").name, currentEdition("full").name])].join(" · ")}</bdi></p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
