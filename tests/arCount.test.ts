@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { alertsAr, pagesAr } from "../src/shared/lib/arCount";
+import { adhkarAr, alertsAr, daysGenAr, pagesAr, timesAr } from "../src/shared/lib/arCount";
 
 // Arabic counts the noun, not only the digit: صفحة واحدة, صفحتين, ٣ صفحات, ٢٠ صفحة.
 // Before this, the khatma screen and its reminder said "حوالي ١ صفحة" and "حوالي ٢ صفحة", and the alert list said "٥ تنبيه".
@@ -23,4 +23,25 @@ test("eleven and up go back to the singular", () => {
   assert.equal(pagesAr(20), "٢٠ صفحة");
   assert.equal(pagesAr(604), "٦٠٤ صفحة");
   assert.equal(alertsAr(12), "١٢ تنبيهًا");
+});
+
+test("days after a verb: يوم واحد، يومين، ٣ أيام، ١٥ يوم", () => {
+  assert.equal(daysGenAr(1), "يوم واحد");
+  assert.equal(daysGenAr(2), "يومين");
+  assert.equal(daysGenAr(5), "٥ أيام");
+  assert.equal(daysGenAr(30), "٣٠ يوم");
+});
+
+test("how many times: مرة واحدة، مرتين، ٣ مرات", () => {
+  assert.equal(timesAr(1), "مرة واحدة");
+  assert.equal(timesAr(2), "مرتين");
+  assert.equal(timesAr(3), "٣ مرات");
+  assert.equal(timesAr(20), "٢٠ مرة");
+});
+
+test("a count of adhkar: ذكر واحد، ذكران، ٨ أذكار", () => {
+  assert.equal(adhkarAr(1), "ذكر واحد");
+  assert.equal(adhkarAr(2), "ذكران");
+  assert.equal(adhkarAr(8), "٨ أذكار");
+  assert.equal(adhkarAr(25), "٢٥ ذكرًا");
 });

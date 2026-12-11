@@ -6,6 +6,7 @@ import AsyncView from "../../shared/components/AsyncView";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { ruled } from "../../shared/lib/ruled";
 import { AFTER_PRAYER, MORNING_EVENING, SLEEP, WAKE, loadHisn, markDone, stageNow, viewOf } from "./adhkar";
+import { timesAr } from "../../shared/lib/arCount";
 
 export function AdhkarIndex() {
   const { L, nf } = useL();
@@ -103,7 +104,7 @@ export function AdhkarReader() {
               <div className="mx-4 mt-3 h-1.5 overflow-hidden rounded-full bg-beige" aria-hidden><div className="h-full bg-gold" style={{ width: `${(c.items.filter((_, j) => left(j) === 0).length / total) * 100}%` }} /></div>
               <div key={i} className={`card mx-4 mt-4 p-4 ${leaving ? "dhikr-out" : "dhikr-in"} ${rest === 0 && !leaving ? "opacity-70" : ""}`}>
                 <span lang="ar" dir="rtl" className="quran-text block text-ink" style={ruled(22, 2.3)}>{it.t}</span>
-                <p className="mt-2 text-center text-xs text-muted">{it.st ? L(`التكرار: ${it.st.map((x) => nf(x.n)).join(" ثم ")}`, `Repeat: ${it.st.map((x) => x.n).join(", then ")}`) : it.n > 1 ? L(`التكرار: ${nf(it.n)} مرة`, `Repeat: ${it.n} times`) : L("مرة واحدة", "Once")}</p>
+                <p className="mt-2 text-center text-xs text-muted">{it.st ? L(`التكرار: ${it.st.map((x) => nf(x.n)).join(" ثم ")}`, `Repeat: ${it.st.map((x) => x.n).join(", then ")}`) : it.n > 1 ? L(`التكرار: ${timesAr(it.n)}`, `Repeat: ${it.n} times`) : L("مرة واحدة", "Once")}</p>
               </div>
               <div className="my-6 flex flex-col items-center gap-2">
                 <button type="button" onClick={tap} aria-label={rest === 0 ? L("اكتمل", "Done") : L(`اضغط للعد، المتبقي ${nf(shown)}`, `Tap to count, ${shown} left`)}

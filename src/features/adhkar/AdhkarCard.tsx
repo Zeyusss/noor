@@ -5,12 +5,13 @@ import { useAsync } from "../../shared/hooks/useAsync";
 import { adhkarDone, isDone, loadHisn, pickAdhkar, markDone, viewOf } from "./adhkar";
 import { ruled } from "../../shared/lib/ruled";
 import { dayKey, ddmmyyyy, secondsNow, usePrayerStore, type Day } from "../prayer/prayer";
+import { adhkarAr } from "../../shared/lib/arCount";
 
 const PN = { Fajr: ["الفجر", "Fajr"], Dhuhr: ["الظهر", "Dhuhr"], Asr: ["العصر", "Asr"], Maghrib: ["المغرب", "Maghrib"], Isha: ["العشاء", "Isha"] } as const;
 
 /** One small reminder card, chosen by the time of day and the saved prayer times. It shows only while the app is open. */
 export default function AdhkarCard() {
-  const { L, nf } = useL();
+  const { L } = useL();
   const s = usePrayerStore();
   const done = adhkarDone.use();
   const day: Day | undefined = s.loc ? s.days[dayKey(s.loc, s.method, ddmmyyyy(0))] : undefined;
@@ -39,7 +40,7 @@ export default function AdhkarCard() {
               <div className="mt-3 flex items-center gap-2">
                 <Link to={`/more/adhkar/${pick.route ?? pick.id}?k=${pick.key}`} className="inline-flex min-h-11 items-center rounded-full bg-brown px-5 py-1.5 text-sm font-semibold text-white">{L("افتح الأذكار", "Open")}</Link>
                 <button onClick={() => markDone(pick.key)} className="min-h-11 rounded-full border border-line px-4 py-1.5 text-sm text-brown">{L("أتممتها", "Done")}</button>
-                <span className="ms-auto text-xs text-muted">{nf(c.items.length)} {L("ذكر", "adhkar")}</span>
+                <span className="ms-auto text-xs text-muted">{L(adhkarAr(c.items.length), `${c.items.length} adhkar`)}</span>
               </div>
             </>
           );

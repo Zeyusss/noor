@@ -1,9 +1,10 @@
 import SubPage, { useL } from "../../shared/components/SubPage";
 import { hadj, hijriLabel, upcoming } from "./lib/hijri";
 import { field } from "./ui";
+import { daysGenAr } from "../../shared/lib/arCount";
 
 export function Calendar() {
-  const { L, lang, nf } = useL();
+  const { L, lang } = useL();
   const adj = hadj.use();
   const ev = upcoming(adj);
   return (
@@ -12,7 +13,7 @@ export function Calendar() {
         {ev.map((e) => (
           <div key={e.ar} className="flex items-center justify-between px-4 py-3">
             <span><b className="block text-ink">{L(e.ar, e.en)}</b><span className="text-xs text-muted">{e.date.toLocaleDateString(lang === "ar" ? "ar-EG" : "en", { weekday: "long", day: "numeric", month: "long" })}</span></span>
-            <span className="text-sm font-semibold text-brown">{e.days === 0 ? L("اليوم", "Today") : L(`بعد ${nf(e.days)} يوم`, `in ${e.days} days`)}</span>
+            <span className="text-sm font-semibold text-brown">{e.days === 0 ? L("اليوم", "Today") : L(`بعد ${daysGenAr(e.days)}`, `in ${e.days} days`)}</span>
           </div>
         ))}
       </section>

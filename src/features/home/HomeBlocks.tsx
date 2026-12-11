@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { ruled } from "../../shared/lib/ruled";
-import { pagesAr } from "../../shared/lib/arCount";
+import { daysGenAr, pagesAr } from "../../shared/lib/arCount";
 import { Link } from "react-router-dom";
 import AsyncView from "../../shared/components/AsyncView";
 import { useL } from "../../shared/components/SubPage";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { ayahService, quranService, lastRead } from "../quran/quranService";
 import { FIVE, dateKey, prayerLog, prayerLogTrimmed, togglePrayed, type Five } from "../prayer/log";
+import { daysAr } from "../more/lib/khatma";
 import { hadj, hijri } from "../more/lib/hijri";
 import { duaOfToday } from "../more/lib/duas";
 import { IconShare } from "../../shared/components/Icons";
@@ -95,7 +96,7 @@ export function WeekCard() {
       <h2 className="sec-h mb-1 text-sm font-bold text-ink">{L("صلواتك في آخر ٧ أيام", "Your prayers, last 7 days")}</h2>
       {/* the log keeps two months; say so, and say what has already gone, instead of dropping it in silence */}
       <p className="mb-3 text-[11px] text-muted">{trimmed > 0
-        ? L(`السجل بيحفظ آخر ٦٠ يوم، واتمسح ${nf(trimmed)} يوم أقدم.`, `The log keeps the last 60 days; ${trimmed} older day(s) have been removed.`)
+        ? L(`السجل بيحفظ آخر ٦٠ يوم، واتمسح ${daysGenAr(trimmed)} أقدم.`, `The log keeps the last 60 days; ${trimmed} older day(s) have been removed.`)
         : L("السجل بيحفظ آخر ٦٠ يوم. الأقدم من كده بيتمسح.", "The log keeps the last 60 days. Anything older is removed.")}</p>
       <div className="mb-3 grid grid-cols-5 gap-1.5">
         {FIVE.map((p) => {
@@ -191,7 +192,7 @@ export function KhatmaCard() {
       <Link to="/khatma" className="card mx-4 mt-3 flex items-center gap-3 p-4">
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-beige text-xl text-gold-dark" aria-hidden>❖</span>
         <span className="min-w-0 flex-1">
-          <span className="block text-xs text-muted">{L(`ختمة ${nf(plan.days)} يوم`, `${plan.days}-day khatma`)}</span>
+          <span className="block text-xs text-muted">{L(`ختمة ${daysGenAr(plan.days)}`, `${plan.days}-day khatma`)}</span>
           <span className="block font-bold text-ink">{L("الخطة لم تبدأ بعد", "The plan has not started yet")}</span>
           <span className="block text-xs text-muted">{L(`أول ورد يوم ${first}`, `First reading on ${first}`)}</span>
         </span>
@@ -222,7 +223,7 @@ export function KhatmaCard() {
         </span>
       </Link>
       <div className="mt-3 flex items-center justify-between gap-2">
-        <span className="rounded-full border border-gold/50 bg-beige px-3 py-0.5 text-xs font-bold text-[#7a5a1e]">{L(`${nf(cur)} أيام متتالية`, `${cur}-day streak`)}</span>
+        <span className="rounded-full border border-gold/50 bg-beige px-3 py-0.5 text-xs font-bold text-[#7a5a1e]">{L(daysAr(cur), `${cur}-day streak`)}</span>
         <span className="text-xs text-muted">{L(`أتممت ${nf(plan.done.length)} من ${nf(plan.days)} يومًا`, `${plan.done.length} of ${plan.days} days done`)}</span>
       </div>
       <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-2">

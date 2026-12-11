@@ -12,6 +12,7 @@ import { pagesAr } from "../../shared/lib/arCount";
 import { btn } from "./ui";
 import { Switch } from "./settingsUi";
 import { khatmaNotice, khatmaReminderState, reminderSwitch } from "./lib/khatmaReminder";
+import { daysGenAr } from "../../shared/lib/arCount";
 
 const PRESETS: [number, string, string][] = [[7, "٧ أيام", "7 days"], [15, "١٥ يوم", "15 days"], [30, "٣٠ يوم", "30 days"], [60, "٦٠ يوم", "60 days"], [90, "٩٠ يوم", "90 days"]];
 
@@ -86,7 +87,7 @@ export function Khatma() {
                     <svg viewBox="0 0 100 100" className="size-28 -rotate-90" aria-hidden><circle cx="50" cy="50" r={R} fill="none" stroke="var(--beige)" strokeWidth="9" /><circle cx="50" cy="50" r={R} fill="none" stroke="var(--gold)" strokeWidth="9" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} /></svg>
                     <span className="absolute inset-0 grid place-items-center text-xl font-bold text-brown">{nf(pct)}{lang === "ar" ? "٪" : "%"}</span>
                   </div>
-                  <p className="mt-2 font-bold text-ink">{started ? L(`ختمة ${nf(plan.days)} يوم · يوم ${nf(di + 1)}`, `${plan.days}-day khatma · day ${di + 1}`) : L(`ختمة ${nf(plan.days)} يوم · لم تبدأ بعد`, `${plan.days}-day khatma · not started yet`)}</p>
+                  <p className="mt-2 font-bold text-ink">{started ? L(`ختمة ${daysGenAr(plan.days)} · يوم ${nf(di + 1)}`, `${plan.days}-day khatma · day ${di + 1}`) : L(`ختمة ${daysGenAr(plan.days)} · لم تبدأ بعد`, `${plan.days}-day khatma · not started yet`)}</p>
                   <p className="text-xs text-muted">{L(`ستنتهي بإذن الله يوم ${fmt(endDate(plan))}`, `Finishing, God willing, on ${fmt(endDate(plan))}`)}</p>
                   <p className="mt-2 flex flex-wrap justify-center gap-2 text-xs font-bold text-gold-dark">
                     <span className="rounded-full border border-gold/50 bg-beige px-3 py-0.5">{L(daysAr(cur), `${cur}-day streak`)}</span>

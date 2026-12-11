@@ -18,3 +18,27 @@ export function alertsAr(n: number) {
   if (n >= 3 && n <= 10) return `${arNum(n)} تنبيهات`;
   return `${arNum(n)} تنبيهًا`;
 }
+
+/** Days after a verb or "بعد", which take the genitive: يوم واحد، يومين، ٣ أيام، ١٥ يوم. */
+export function daysGenAr(n: number) {
+  if (n === 1) return "يوم واحد";
+  if (n === 2) return "يومين";
+  if (n >= 3 && n <= 10) return `${arNum(n)} أيام`;
+  return `${arNum(n)} يوم`;
+}
+
+/** How many times: مرة واحدة، مرتين، ٣ مرات، ٢٠ مرة. */
+export function timesAr(n: number) {
+  if (n === 1) return "مرة واحدة";
+  if (n === 2) return "مرتين";
+  if (n >= 3 && n <= 10) return `${arNum(n)} مرات`;
+  return `${arNum(n)} مرة`;
+}
+
+/** A count of adhkar: ذكر واحد، ذكران، ٨ أذكار، ٢٠ ذكرًا. */
+export function adhkarAr(n: number) {
+  if (n === 1) return "ذكر واحد";
+  if (n === 2) return "ذكران";
+  if (n >= 3 && n <= 10) return `${arNum(n)} أذكار`;
+  return `${arNum(n)} ذكرًا`;
+}
