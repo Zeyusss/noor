@@ -95,9 +95,9 @@ export function WeekCard() {
     <section className="card mx-4 mt-3 p-4" aria-label={L("صلواتك في آخر ٧ أيام", "Your prayers, last 7 days")}>
       <h2 className="sec-h mb-1 text-sm font-bold text-ink">{L("صلواتك في آخر ٧ أيام", "Your prayers, last 7 days")}</h2>
       {/* the log keeps two months; say so, and say what has already gone, instead of dropping it in silence */}
-      <p className="mb-3 text-[11px] text-muted">{trimmed > 0
-        ? L(`السجل بيحفظ آخر ٦٠ يوم، واتمسح ${daysGenAr(trimmed)} أقدم.`, `The log keeps the last 60 days; ${trimmed} older day(s) have been removed.`)
-        : L("السجل بيحفظ آخر ٦٠ يوم. الأقدم من كده بيتمسح.", "The log keeps the last 60 days. Anything older is removed.")}</p>
+      <p className="mb-3 text-[13px] text-muted">{trimmed > 0
+        ? L(`السجل بيحفظ آخر شهرين، واتمسح ${daysGenAr(trimmed)} أقدم.`, `The log keeps the last two months; ${trimmed} older day(s) have been removed.`)
+        : L("السجل بيحفظ آخر شهرين. الأقدم من كده بيتمسح.", "The log keeps the last two months. Anything older is removed.")}</p>
       <div className="mb-3 grid grid-cols-5 gap-1.5">
         {FIVE.map((p) => {
           const on = todayDone.includes(p);
