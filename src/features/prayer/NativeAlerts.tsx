@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { arNum } from "../../shared/lib/bidi";
-import { alertsAr } from "../../shared/lib/arCount";
+import { alertsAr, minutesAr } from "../../shared/lib/arCount";
 import { useNavigate } from "react-router-dom";
 import type { Problem } from "./native";
 import { useL } from "../../shared/components/SubPage";
@@ -150,7 +150,7 @@ export function NativeReminders() {
 
 /** If the adhan is late or silent: exact alarms and battery settings, kept out of the main adhan settings. */
 export function AdhanTroubleshoot() {
-  const { L, nf } = useL();
+  const { L } = useL();
   const [st, setSt] = useState<{ notifications: string; exact: boolean } | null>(null);
   const [rows, setRows] = useState<FireRow[] | null>(null);
   const [fails, setFails] = useState<ArmFailure[]>([]);
@@ -196,7 +196,7 @@ export function AdhanTroubleshoot() {
                         <span className="font-semibold">{kindLabel(r.kind, L)}</span>
                         <span className="text-muted">{L("المفروض", "due")} {hhmm(r.due)}</span>
                         <span>{L("وصل", "fired")} {hhmm(r.fired)}</span>
-                        <span className={late >= 2 ? "font-bold text-[#9b2c2c]" : "text-green"}>{late >= 2 ? L(`متأخر ${nf(late)} دقيقة`, `${late} min late`) : L("في وقته", "on time")}</span>
+                        <span className={late >= 2 ? "font-bold text-[#9b2c2c]" : "text-green"}>{late >= 2 ? L(`متأخر ${minutesAr(late)}`, `${late} min late`) : L("في وقته", "on time")}</span>
                         {r.idle && <span className="text-muted">{L("والجهاز كان نايم", "phone was idle")}</span>}
                       </p>
                     );

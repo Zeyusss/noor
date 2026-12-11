@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adhkarAr, alertsAr, daysGenAr, pagesAr, timesAr } from "../src/shared/lib/arCount";
+import { adhkarAr, alertsAr, daysGenAr, minutesAr, pagesAr, timesAr } from "../src/shared/lib/arCount";
 
 // Arabic counts the noun, not only the digit: صفحة واحدة, صفحتين, ٣ صفحات, ٢٠ صفحة.
 // Before this, the khatma screen and its reminder said "حوالي ١ صفحة" and "حوالي ٢ صفحة", and the alert list said "٥ تنبيه".
@@ -44,4 +44,11 @@ test("a count of adhkar: ذكر واحد، ذكران، ٨ أذكار", () => {
   assert.equal(adhkarAr(2), "ذكران");
   assert.equal(adhkarAr(8), "٨ أذكار");
   assert.equal(adhkarAr(25), "٢٥ ذكرًا");
+});
+
+test("minutes late: دقيقة واحدة، دقيقتين، ٣ دقائق", () => {
+  assert.equal(minutesAr(1), "دقيقة واحدة");
+  assert.equal(minutesAr(2), "دقيقتين");
+  assert.equal(minutesAr(3), "٣ دقائق");
+  assert.equal(minutesAr(40), "٤٠ دقيقة");
 });

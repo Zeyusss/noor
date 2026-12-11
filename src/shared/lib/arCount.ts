@@ -42,3 +42,11 @@ export function adhkarAr(n: number) {
   if (n >= 3 && n <= 10) return `${arNum(n)} أذكار`;
   return `${arNum(n)} ذكرًا`;
 }
+
+/** Minutes late: دقيقة واحدة، دقيقتين، ٣ دقائق، ٢٠ دقيقة. */
+export function minutesAr(n: number) {
+  if (n === 1) return "دقيقة واحدة";
+  if (n === 2) return "دقيقتين";
+  if (n >= 3 && n <= 10) return `${arNum(n)} دقائق`;
+  return `${arNum(n)} دقيقة`;
+}
