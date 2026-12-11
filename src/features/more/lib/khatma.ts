@@ -64,6 +64,12 @@ export function planToday(p: Plan) {
   if (passed < 0) return -1;
   return Math.min(p.days - 1, passed);
 }
+/** Whether wiping this plan needs a warning first: a plan with a day marked done, or one that has already started, is work the
+ * user did, and one tap must not throw it away. A plan with neither has nothing to lose, so the screen can replace it at once. */
+export function warnBeforeWipe(p: Plan | null): boolean {
+  if (!p) return false;
+  return p.done.length > 0 || planToday(p) >= 0;
+}
 export const dayDate = (p: Plan, di: number) => { const d = new Date(p.start); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + di); return d; };
 export const endDate = (p: Plan) => dayDate(p, p.days - 1);
 /** Splits the Quran's ayahs evenly. Returns the first and last (surah, ayah) of day `di`, from the API's surah list. */

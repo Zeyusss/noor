@@ -5,7 +5,7 @@ import SubPage, { useL } from "../../shared/components/SubPage";
 import AsyncView from "../../shared/components/AsyncView";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { quranService, lastRead } from "../quran/quranService";
-import { khatma, planToday, portion, pagesOf, streaks, missedDays, endDate, dayDate, ramadanPlan, daysAr, daysCountAr, placeInPortion, type Plan } from "./lib/khatma";
+import { khatma, planToday, portion, pagesOf, streaks, missedDays, endDate, dayDate, ramadanPlan, daysAr, daysCountAr, placeInPortion, warnBeforeWipe, type Plan } from "./lib/khatma";
 import { hadj } from "./lib/hijri";
 import { isNative, askNotifications, openAppSettings, permissionState } from "../prayer/native";
 import { btn } from "./ui";
@@ -29,6 +29,8 @@ export function Khatma() {
   const [pick, setPick] = useState<number | "ramadan" | "custom">(30);
   const [custom, setCustom] = useState("45");
   const [sel, setSel] = useState<number | null>(null);
+  // a plan the user has worked on is never wiped or replaced by one tap: the two destructive actions ask first
+  const [confirm, setConfirm] = useState<"cancel" | "new" | null>(null);
   const fmtFull = (d: Date) => new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en", { weekday: "long", day: "numeric", month: "long" }).format(d);
   const fmt = (d: Date) => new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en", { day: "numeric", month: "long" }).format(d);
   return (
@@ -165,7 +167,17 @@ export function Khatma() {
                   <summary className="cursor-pointer text-sm font-bold text-brown">{L("ابدأ ختمة جديدة", "Start a new khatma")}</summary>
                   {setup()}
                 </details>
-                <button onClick={() => khatma.set(null)} className="min-h-11 rounded-full border border-line px-5 py-2 text-sm text-muted">{L("إلغاء الخطة", "Cancel the plan")}</button>
+                {confirm === "cancel" ? (
+                  <div role="alertdialog" aria-labelledby="kh-cancel-h" className="card p-4 text-center">
+                    <p id="kh-cancel-h" className="text-sm font-bold leading-7 text-ink">{L("إلغاء الخطة يمسح الأيام اللي علّمتها كاملة. مفيش رجوع بعد كده.", "Cancelling the plan deletes the days you marked done. There is no undo.")}</p>
+                    <div className="mt-3 flex flex-wrap justify-center gap-2">
+                      <button type="button" onClick={() => setConfirm(null)} className={btn}>{L("رجوع", "Back")}</button>
+                      <button type="button" onClick={() => khatma.set(null)} className="min-h-11 rounded-full border border-line px-5 py-2 text-sm text-muted">{L("نعم، ألغِ الخطة", "Yes, cancel the plan")}</button>
+                    </div>
+                  </div>
+                ) : (
+                  <button onClick={() => (warnBeforeWipe(plan) ? setConfirm("cancel") : khatma.set(null))} className="min-h-11 rounded-full border border-line px-5 py-2 text-sm text-muted">{L("إلغاء الخطة", "Cancel the plan")}</button>
+                )}
               </div>
             );
           }
@@ -200,7 +212,17 @@ export function Khatma() {
                   <p className="font-bold text-ink">{L(`${nf(days)} يوم = حوالي ${nf(pages)} صفحة في اليوم`, `${days} days = about ${pages} pages a day`)}</p>
                   <p className="mt-1 text-xs text-muted">{pick === "ramadan" ? L(`من ${fmt(rp.start)}${hijriNote(rp.start)}. الأيام محسوبة من التقويم الهجري في التطبيق.`, `From ${fmt(rp.start)}${hijriNote(rp.start)}. Days come from the in-app Hijri calendar.`) : L(`تبدأ اليوم وتنتهي ${fmt(new Date(Date.now() + (days - 1) * 864e5))}. القرآن (${nf(total)} آية) تُقسَّم بالتساوي.`, `Starts today, ends ${fmt(new Date(Date.now() + (days - 1) * 864e5))}. The Quran (${total} ayahs) is split evenly.`)}</p>
                 </div>
-                <button onClick={() => start(days, pick === "ramadan" ? "ramadan" : "days", pick === "ramadan" ? rp.start : undefined)} className={`${btn} w-full`}>{L("ابدأ الختمة", "Start the khatma")}</button>
+                {confirm === "new" ? (
+                  <div role="alertdialog" aria-labelledby="kh-new-h" className="card p-4 text-center">
+                    <p id="kh-new-h" className="text-sm font-bold leading-7 text-ink">{L("الخطة الجديدة هتبدّل الحالية، والأيام اللي علّمتها هتتمسح.", "The new plan replaces the current one, and the days you marked done are deleted.")}</p>
+                    <div className="mt-3 flex flex-wrap justify-center gap-2">
+                      <button type="button" onClick={() => setConfirm(null)} className={btn}>{L("رجوع", "Back")}</button>
+                      <button type="button" onClick={() => { setConfirm(null); start(days, pick === "ramadan" ? "ramadan" : "days", pick === "ramadan" ? rp.start : undefined); }} className="min-h-11 rounded-full border border-line px-5 py-2 text-sm text-muted">{L("نعم، ابدأ ختمة جديدة", "Yes, start a new khatma")}</button>
+                    </div>
+                  </div>
+                ) : (
+                  <button onClick={() => (warnBeforeWipe(plan) ? setConfirm("new") : start(days, pick === "ramadan" ? "ramadan" : "days", pick === "ramadan" ? rp.start : undefined))} className={`${btn} w-full`}>{L("ابدأ الختمة", "Start the khatma")}</button>
+                )}
                 {how(days)}
               </div>
             );
