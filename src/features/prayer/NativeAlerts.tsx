@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { arNum } from "../../shared/lib/bidi";
+import { alertsAr } from "../../shared/lib/arCount";
 import { useNavigate } from "react-router-dom";
 import type { Problem } from "./native";
 import { useL } from "../../shared/components/SubPage";
@@ -205,7 +206,7 @@ export function AdhanTroubleshoot() {
                       <span className="font-bold">{L("فشل حط التنبيه", "could not set the alert")}</span>
                       <span>{hhmm(f.at)}</span>
                       <span className="text-muted" dir="ltr">{f.error}</span>
-                      <span className="text-muted">{L(`${arNum(f.count)} تنبيه في القائمة`, `${f.count} alerts in the list`)}</span>
+                      <span className="text-muted">{L(`${alertsAr(f.count)} في القائمة`, `${f.count} alerts in the list`)}</span>
                     </p>
                   ))}
                 </div>

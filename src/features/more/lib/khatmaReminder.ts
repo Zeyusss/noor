@@ -1,5 +1,6 @@
 import { isNative } from "../../prayer/native";
 import { arNum } from "../../../shared/lib/bidi";
+import { pagesAr } from "../../../shared/lib/arCount";
 import { makeStore } from "../../../shared/lib/store";
 import { quranService } from "../../quran/quranService";
 import { dayDate, pagesOf, planToday, portion, type Plan } from "./khatma";
@@ -71,7 +72,7 @@ export async function syncKhatmaReminder(plan: Plan | null, names: string[] | nu
     if (d.getTime() <= now) continue;
     const pt = portion(counts, plan.days, di), nm = (n: number) => names[n - 1];
     items.push({ id: KH + di, schedule: { at: d, allowWhileIdle: true }, title: ar ? "ورد اليوم" : "Today's reading",
-      body: ar ? `${nm(pt.from.surah)} ${arNum(pt.from.ayah)} إلى ${nm(pt.to.surah)} ${arNum(pt.to.ayah)} · حوالي ${arNum(pagesOf(pt.count))} صفحة` : `${nm(pt.from.surah)} ${pt.from.ayah} to ${nm(pt.to.surah)} ${pt.to.ayah} · about ${pagesOf(pt.count)} pages`, smallIcon: "ic_stat_noor" });
+      body: ar ? `${nm(pt.from.surah)} ${arNum(pt.from.ayah)} إلى ${nm(pt.to.surah)} ${arNum(pt.to.ayah)} · حوالي ${pagesAr(pagesOf(pt.count))}` : `${nm(pt.from.surah)} ${pt.from.ayah} to ${nm(pt.to.surah)} ${pt.to.ayah} · about ${pagesOf(pt.count)} pages`, smallIcon: "ic_stat_noor" });
   }
   // schedule first, then drop only the ones this plan no longer uses: a failure in between leaves the old reminder in place
   const keep = new Set(items.map((i) => i.id));

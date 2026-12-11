@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ruled } from "../../shared/lib/ruled";
+import { pagesAr } from "../../shared/lib/arCount";
 import { Link } from "react-router-dom";
 import AsyncView from "../../shared/components/AsyncView";
 import { useL } from "../../shared/components/SubPage";
@@ -217,7 +218,7 @@ export function KhatmaCard() {
         <span className="min-w-0 flex-1">
           <span className="block text-xs text-muted">{L(`ورد اليوم · يوم ${nf(di + 1)} من ${nf(plan.days)}`, `Today's reading · day ${di + 1} of ${plan.days}`)}</span>
           <span className="block font-bold leading-6 text-ink">{name(pt.from.surah)} {nf(pt.from.ayah)} – {name(pt.to.surah)} {nf(pt.to.ayah)}</span>
-          <span className="block text-xs text-muted">{done ? L("أتممت ورد اليوم ✓", "Done for today ✓") : L(`حوالي ${nf(pagesOf(pt.count))} صفحة · المتبقي نحو ${nf(left)}`, `About ${pagesOf(pt.count)} pages · about ${left} left`)}</span>
+          <span className="block text-xs text-muted">{done ? L("أتممت ورد اليوم ✓", "Done for today ✓") : L(`حوالي ${pagesAr(pagesOf(pt.count))} · المتبقي نحو ${pagesAr(left)}`, `About ${pagesOf(pt.count)} pages · about ${left} left`)}</span>
         </span>
       </Link>
       <div className="mt-3 flex items-center justify-between gap-2">
