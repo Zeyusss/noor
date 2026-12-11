@@ -211,7 +211,7 @@ export function Khatma() {
                 </div>
                 {pick === "custom" && <input type="number" inputMode="numeric" min={1} max={365} value={custom} onChange={(e) => setCustom(e.target.value)} className="w-28 rounded-xl border border-gold/40 bg-card px-3 py-2 text-sm" aria-label={L("عدد الأيام", "Number of days")} />}
                 <div className="rounded-2xl border border-line bg-card p-3">
-                  <p className="font-bold text-ink">{L(`${nf(days)} يوم = حوالي ${pagesAr(pages)} في اليوم`, `${days} days = about ${pages} pages a day`)}</p>
+                  <p className="font-bold text-ink">{L(`${daysGenAr(days)} = حوالي ${pagesAr(pages)} في اليوم`, `${days} days = about ${pages} pages a day`)}</p>
                   <p className="mt-1 text-xs text-muted">{pick === "ramadan" ? L(`من ${fmt(rp.start)}${hijriNote(rp.start)}. الأيام محسوبة من التقويم الهجري في التطبيق.`, `From ${fmt(rp.start)}${hijriNote(rp.start)}. Days come from the in-app Hijri calendar.`) : L(`تبدأ اليوم وتنتهي ${fmt(new Date(Date.now() + (days - 1) * 864e5))}. القرآن (${nf(total)} آية) تُقسَّم بالتساوي.`, `Starts today, ends ${fmt(new Date(Date.now() + (days - 1) * 864e5))}. The Quran (${total} ayahs) is split evenly.`)}</p>
                 </div>
                 {confirm === "new" ? (
