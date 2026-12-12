@@ -1,13 +1,14 @@
 import { useState } from "react";
 import SubPage, { useL } from "../../shared/components/SubPage";
 import { field } from "./ui";
+import { groupNum } from "../../shared/lib/arCount";
 
 export function Zakat() {
-  const { L, nf } = useL();
+  const { L, lang } = useL();
   const [g, setG] = useState(""), [m, setM] = useState(""), [d, setD] = useState("");
   const gold = Number(g), money = Number(m), debt = Number(d) || 0;
   const nisab = gold * 85 * (24 / 21), net = money - debt;
-  const fmt = (n: number) => nf(Math.round(n).toLocaleString("en"));
+  const fmt = (n: number) => groupNum(n, lang);
   return (
     <SubPage title={L("حاسبة الزكاة", "Zakat calculator")} sub={L("زكاة المال ٢٫٥٪ إذا بلغ النصاب وحال عليه الحول", "Zakat on wealth is 2.5% once it reaches the nisab and a lunar year has passed")}>
       <div className="mx-4 space-y-3">

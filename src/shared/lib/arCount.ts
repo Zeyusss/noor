@@ -50,3 +50,10 @@ export function minutesAr(n: number) {
   if (n >= 3 && n <= 10) return `${arNum(n)} دقائق`;
   return `${arNum(n)} دقيقة`;
 }
+
+/** A whole number with its thousands separator in the reader's language: ٤٨٥٬٧١٤ in Arabic, 485,714 in English.
+ * Formatting in English and swapping the digits afterwards leaves the Latin comma inside Arabic-Indic digits, which is how
+ * the zakat screen read "٤٨٥,٧١٤" - the same defect the compass frame had with "١,٢٨٧ كم". */
+export function groupNum(n: number, lang: "ar" | "en") {
+  return Math.round(n).toLocaleString(lang === "ar" ? "ar-EG" : "en");
+}

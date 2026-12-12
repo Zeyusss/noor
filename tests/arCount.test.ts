@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adhkarAr, alertsAr, daysGenAr, minutesAr, pagesAr, timesAr } from "../src/shared/lib/arCount";
+import { adhkarAr, alertsAr, daysGenAr, groupNum, minutesAr, pagesAr, timesAr } from "../src/shared/lib/arCount";
 
 // Arabic counts the noun, not only the digit: صفحة واحدة, صفحتين, ٣ صفحات, ٢٠ صفحة.
 // Before this, the khatma screen and its reminder said "حوالي ١ صفحة" and "حوالي ٢ صفحة", and the alert list said "٥ تنبيه".
@@ -51,4 +51,11 @@ test("minutes late: دقيقة واحدة، دقيقتين، ٣ دقائق", () 
   assert.equal(minutesAr(2), "دقيقتين");
   assert.equal(minutesAr(3), "٣ دقائق");
   assert.equal(minutesAr(40), "٤٠ دقيقة");
+});
+
+test("a grouped number uses the reader's separator, not a Latin comma inside Arabic digits", () => {
+  assert.equal(groupNum(485714, "ar"), "٤٨٥٬٧١٤");
+  assert.equal(groupNum(15000, "ar"), "١٥٬٠٠٠");
+  assert.equal(groupNum(485714, "en"), "485,714");
+  assert.equal(groupNum(7, "ar"), "٧");
 });
