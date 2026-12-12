@@ -114,7 +114,7 @@ export default function Home() {
             {last ? (
               <>
                 <span className="block text-xs leading-5 text-ink">{last.name}</span>
-                <span className="block text-xs leading-5 text-muted">{t("ayahWord")} {last.ayah.toLocaleString(lang === "ar" ? "ar-EG" : "en")}</span>
+                <span className="block text-xs leading-5 text-muted">{t("ayahWord")} {last.ayah.toLocaleString(lang === "ar" ? "ar-EG" : "en", { useGrouping: lang !== "ar" })}</span>
               </>
             ) : <span className="block text-xs leading-5 text-muted">{lang === "ar" ? "ابدأ القراءة" : "Start reading"}</span>}
           </span>
@@ -122,7 +122,7 @@ export default function Home() {
         <Link to="/memorized" className="card flex flex-col items-start gap-1 p-3">
           <span className="flex items-center gap-2"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-beige text-brown"><IconCheck className="size-4" /></span><span className="text-sm font-bold text-ink">{t("memHome")}</span></span>
           <span className="min-w-0 w-full">
-            <span className="block text-xs leading-5 text-muted">{memCount ? `${memCount.toLocaleString(lang === "ar" ? "ar-EG" : "en")} ${t("memHomeCount")}` : t("memHomeSub")}</span>
+            <span className="block text-xs leading-5 text-muted">{memCount ? `${memCount.toLocaleString(lang === "ar" ? "ar-EG" : "en", { useGrouping: lang !== "ar" })} ${t("memHomeCount")}` : t("memHomeSub")}</span>
           </span>
         </Link>
       </div>

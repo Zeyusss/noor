@@ -18,7 +18,7 @@ const estimated = (i: Item) => sizeIsEstimate(i.kind, isApp);
 function fmtBytes(b: number, lang: string) {
   const loc = lang === "ar" ? "ar-EG" : "en";
   const [v, u] = b >= 1e9 ? [b / 1e9, lang === "ar" ? "ج.ب" : "GB"] : b >= 1e6 ? [b / 1e6, lang === "ar" ? "م.ب" : "MB"] : [Math.max(b / 1e3, 1), lang === "ar" ? "ك.ب" : "KB"];
-  return `${v.toLocaleString(loc, { maximumFractionDigits: v < 10 ? 1 : 0 })} ${u}`;
+  return `${v.toLocaleString(loc, { maximumFractionDigits: v < 10 ? 1 : 0, useGrouping: lang !== "ar" })} ${u}`;
 }
 
 export default function Downloads() {
@@ -33,7 +33,7 @@ export default function Downloads() {
 
   const used = items.reduce((n, i) => n + i.bytes, 0);
   const pct = quota ? (used / quota) * 100 : 0;
-  const nf = (n: number, d = 0) => n.toLocaleString(lang === "ar" ? "ar-EG" : "en", { maximumFractionDigits: d });
+  const nf = (n: number, d = 0) => n.toLocaleString(lang === "ar" ? "ar-EG" : "en", { maximumFractionDigits: d, useGrouping: lang !== "ar" });
   const pctText = used && pct < 0.1 ? `< ${nf(0.1, 1)}%` : `${nf(pct, pct < 10 ? 1 : 0)}%`;
   const kindTab = (k: string) => (k === "full" ? "audio" : k);
   const shown = items.filter((i) => tab === "all" || kindTab(i.kind) === tab);
@@ -120,7 +120,7 @@ export default function Downloads() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-bold text-ink">{nameOf(i)}</span>
-              <span className="block text-xs text-muted">{i.kind === "text" ? t("kindText") : i.kind === "full" ? t("kindFull") : t("kindAudio")}{i.editionName ? ` (${i.editionName})` : ""} · {ayahCount(i.count, lang, (n) => n.toLocaleString(lang === "ar" ? "ar-EG" : "en"))} · {estimated(i) ? "≈ " : ""}{fmtBytes(i.bytes, lang)}</span>
+              <span className="block text-xs text-muted">{i.kind === "text" ? t("kindText") : i.kind === "full" ? t("kindFull") : t("kindAudio")}{i.editionName ? ` (${i.editionName})` : ""} · {ayahCount(i.count, lang, (n) => n.toLocaleString(lang === "ar" ? "ar-EG" : "en", { useGrouping: lang !== "ar" }))} · {estimated(i) ? "≈ " : ""}{fmtBytes(i.bytes, lang)}</span>
             </span>
             <button onClick={() => offline.remove(i)} aria-label={`${t("deleteLbl")} ${nameOf(i)}`} className="grid size-11 place-items-center rounded-full border border-gold/40 text-brown"><IconTrash /></button>
           </li>

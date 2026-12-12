@@ -9,7 +9,7 @@ export default function MemorizePanel({ surah, count, hide, setHide }: { surah: 
   const p = usePlayer();
   const [from, setFrom] = useState(1); const [to, setTo] = useState(Math.min(count, 3));
   const [each, setEach] = useState(3); const [rounds, setRounds] = useState(1);
-  const nf = (n: number) => n.toLocaleString(lang === "ar" ? "ar-EG" : "en");
+  const nf = (n: number) => n.toLocaleString(lang === "ar" ? "ar-EG" : "en", { useGrouping: lang !== "ar" });
   const active = p.loop && p.loop.surah === surah ? p.loop : null;
   const nums = Array.from({ length: count }, (_, i) => i + 1);
   return (

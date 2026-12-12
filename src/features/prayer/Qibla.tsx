@@ -92,7 +92,7 @@ export default function Qibla() {
             </div>
             <div className="card p-3 text-center">
               <p className="text-xs text-muted">{t("distCard")}</p>
-              <p className="text-xl font-bold text-ink" dir="ltr">{Math.round(distanceKm(ready.lat, ready.lon)).toLocaleString(lang === "ar" ? "ar-EG" : "en-US")}</p>
+              <p className="text-xl font-bold text-ink" dir="ltr">{nf(distanceKm(ready.lat, ready.lon))}</p>
               <p className="text-xs text-brown">{t("km")}</p>
             </div>
           </div>

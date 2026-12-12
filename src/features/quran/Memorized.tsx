@@ -14,7 +14,7 @@ export default function Memorized() {
   const { t, lang } = useI18n();
   const mem = useMemorized();
   const [state, retry] = useAsync(() => quranService.listSurahs(), []);
-  const nf = (n: number) => n.toLocaleString(lang === "ar" ? "ar-EG" : "en");
+  const nf = (n: number) => n.toLocaleString(lang === "ar" ? "ar-EG" : "en", { useGrouping: lang !== "ar" });
   const total = memorized.total();
   return (
     <main className="flex-1 pb-8">

@@ -52,7 +52,7 @@ export default function Search() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [word, edition, tick]);
 
-  const nf = (n: number) => n.toLocaleString(lang === "ar" ? "ar-EG" : "en");
+  const nf = (n: number) => n.toLocaleString(lang === "ar" ? "ar-EG" : "en", { useGrouping: lang !== "ar" });
   return (
     <main className="flex-1 pb-8">
       <header className="relative px-4 pb-3 pt-5 text-center">

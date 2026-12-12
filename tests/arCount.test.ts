@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { adhkarAr, alertsAr, daysGenAr, groupNum, minutesAr, pagesAr, timesAr } from "../src/shared/lib/arCount";
+import { ayahCount } from "../src/shared/lib/plural";
 
 // Arabic counts the noun, not only the digit: صفحة واحدة, صفحتين, ٣ صفحات, ٢٠ صفحة.
 // Before this, the khatma screen and its reminder said "حوالي ١ صفحة" and "حوالي ٢ صفحة", and the alert list said "٥ تنبيه".
@@ -58,4 +59,10 @@ test("Arabic money carries no thousands separator, English keeps its grouping", 
   assert.equal(groupNum(15000, "ar"), "١٥٠٠٠");
   assert.equal(groupNum(7, "ar"), "٧");
   assert.equal(groupNum(485714, "en"), "485,714");
+});
+
+test("a count of four digits is not grouped in Arabic either", () => {
+  assert.equal(ayahCount(6236, "ar"), "٦٢٣٦ آية");
+  assert.equal(ayahCount(6236, "en"), "6,236 verses");
+  assert.ok(!/\u066C/.test(ayahCount(6236, "ar")), "no Arabic thousands separator anywhere in an Arabic count");
 });
