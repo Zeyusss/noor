@@ -12,6 +12,13 @@
 //   NOOR_MATRIX=1 node scripts/visual-check.mjs   every route x light/dark x normal/large text
 // The NOOR_* variables exist so the check itself can be pointed at a dead port or at a page that is not the app:
 // a check nobody has seen fail is not evidence that it can fail.
+//
+// The mutation, run on 2026-12-12:
+//   NOOR_NO_SERVER=1 NOOR_PORT=4999 NOOR_CDP=9499 node scripts/visual-check.mjs 320 dark  -> FAIL, exit 1
+//   node scripts/visual-check.mjs 320 dark                                              -> 26 of 26 screens ok, 0 issues, exit 0
+// The first run found a defect in the check itself: with no server started, `process.kill(-0)` signalled this script's own
+// process group, so the dead-port case killed its harness and hung instead of failing. stopServer() now kills only a server
+// this script started.
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 
@@ -25,6 +32,10 @@ const MATRIX = process.env.NOOR_MATRIX === "1";
 const ROOT = new URL("..", import.meta.url).pathname;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Only kill a server this script started. With NOOR_NO_SERVER=1 there is no server, and `process.kill(-0)` signals the whole
+// process group - the script and the shell that ran it - so the dead-port test killed its own harness instead of failing.
+const stopServer = () => { if (!NO_SERVER && srv.pid) { try { process.kill(-srv.pid); } catch { /* already gone */ } } };
+
 const combos = MATRIX
   ? [{ theme: "light", scale: "1", font: 2 }, { theme: "light", scale: "1.3", font: 4 }, { theme: "dark", scale: "1", font: 2 }, { theme: "dark", scale: "1.3", font: 4 }]
   : [{ theme: THEME, scale: process.env.NOOR_SCALE || "1", font: Number(process.env.NOOR_FONT || 2) }];
@@ -34,12 +45,12 @@ if (!existsSync(ROOT + "dist/index.html")) { console.log("FAIL: no dist/ - run `
 const srv = NO_SERVER ? { pid: 0 } : spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort"], { cwd: ROOT, stdio: "ignore", detached: true });
 let up = false;
 for (let i = 0; i < 40; i++) { try { if ((await fetch(`http://127.0.0.1:${PORT}${BASE}/`)).ok) { up = true; break; } } catch { /* not yet */ } await sleep(500); }
-if (!up) { console.log("FAIL: the preview server did not answer - the check did not run"); try { process.kill(-srv.pid); } catch { } process.exit(1); }
+if (!up) { console.log("FAIL: the preview server did not answer - the check did not run"); stopServer(); process.exit(1); }
 
 const chrome = spawn("google-chrome", ["--headless=new", "--no-sandbox", "--disable-gpu", "--remote-debugging-port=" + CDP, "--user-data-dir=/tmp/noor-visual-" + process.pid, "about:blank"], { stdio: "ignore" });
 let target = null;
 for (let i = 0; i < 40; i++) { try { target = await (await fetch(`http://127.0.0.1:${CDP}/json/new?about:blank`, { method: "PUT" })).json(); break; } catch { await sleep(500); } }
-if (!target) { console.log("FAIL: the browser did not start - the check did not run"); try { process.kill(-srv.pid); } catch { } process.exit(1); }
+if (!target) { console.log("FAIL: the browser did not start - the check did not run"); stopServer(); process.exit(1); }
 
 const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
@@ -97,5 +108,5 @@ for (const combo of combos) {
 }
 console.log(`console errors: ${errors.length ? errors.join(" ; ") : "none"}`);
 console.log(`issues: ${issues} of ${runs}`);
-ws.close(); chrome.kill(); try { process.kill(-srv.pid); } catch { }
+ws.close(); chrome.kill(); stopServer();
 process.exit(issues || errors.length ? 1 : 0);
