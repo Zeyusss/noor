@@ -51,9 +51,11 @@ export function minutesAr(n: number) {
   return `${arNum(n)} دقيقة`;
 }
 
-/** A whole number with its thousands separator in the reader's language: ٤٨٥٬٧١٤ in Arabic, 485,714 in English.
- * Formatting in English and swapping the digits afterwards leaves the Latin comma inside Arabic-Indic digits, which is how
- * the zakat screen read "٤٨٥,٧١٤" - the same defect the compass frame had with "١,٢٨٧ كم". */
+/** A whole number as the reader's language writes it: ٤٨٥٧١٤ in Arabic, 485,714 in English.
+ * Arabic takes no thousands separator at all: the app's font draws U+066C (the Arabic separator) the same shape as a comma,
+ * and a comma beside the real decimal separator on the same screen (٢٫٥٪ on the zakat screen) reads as a decimal point. A
+ * rule that cannot be misread beats a rule that is right only in the characters. English keeps its grouping.
+ * Formatting in English and swapping the digits afterwards is what put a Latin comma inside Arabic-Indic digits before. */
 export function groupNum(n: number, lang: "ar" | "en") {
-  return Math.round(n).toLocaleString(lang === "ar" ? "ar-EG" : "en");
+  return Math.round(n).toLocaleString(lang === "ar" ? "ar-EG" : "en", { useGrouping: lang !== "ar" });
 }

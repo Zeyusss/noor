@@ -53,9 +53,9 @@ test("minutes late: دقيقة واحدة، دقيقتين، ٣ دقائق", () 
   assert.equal(minutesAr(40), "٤٠ دقيقة");
 });
 
-test("a grouped number uses the reader's separator, not a Latin comma inside Arabic digits", () => {
-  assert.equal(groupNum(485714, "ar"), "٤٨٥٬٧١٤");
-  assert.equal(groupNum(15000, "ar"), "١٥٬٠٠٠");
-  assert.equal(groupNum(485714, "en"), "485,714");
+test("Arabic money carries no thousands separator, English keeps its grouping", () => {
+  assert.equal(groupNum(485714, "ar"), "٤٨٥٧١٤");
+  assert.equal(groupNum(15000, "ar"), "١٥٠٠٠");
   assert.equal(groupNum(7, "ar"), "٧");
+  assert.equal(groupNum(485714, "en"), "485,714");
 });
