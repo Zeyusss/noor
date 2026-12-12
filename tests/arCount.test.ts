@@ -54,6 +54,11 @@ test("minutes late: دقيقة واحدة، دقيقتين، ٣ دقائق", () 
   assert.equal(minutesAr(40), "٤٠ دقيقة");
 });
 
+// What this file protects: the formatters themselves - groupNum and ayahCount never put a separator inside an Arabic
+// number. What it cannot protect: a screen. A screen that formats a number some other way (n.toString(), a fresh
+// toLocaleString, a template string) passes every test here and still shows "١٬٢٨٧" to a reader. The screen rule is
+// guarded by scripts/check-grouping.mjs, which walks the built screens in a browser and exits 1 on any separator
+// between two digits - proved by mutating one screen and watching it fail.
 test("Arabic money carries no thousands separator, English keeps its grouping", () => {
   assert.equal(groupNum(485714, "ar"), "٤٨٥٧١٤");
   assert.equal(groupNum(15000, "ar"), "١٥٠٠٠");
