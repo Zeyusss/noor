@@ -24,6 +24,9 @@ import { existsSync } from "node:fs";
 
 const WIDTH = Number(process.argv[2] || 320);
 const THEME = process.argv[3] === "light" ? "light" : "dark";
+// NOOR_LANG=en runs the same matrix on the English UI, which is a supported language and had only ever been measured
+// with the old fixed-sleep check.
+const LANG = process.env.NOOR_LANG === "en" ? "en" : "ar";
 const PORT = Number(process.env.NOOR_PORT || 4300 + (WIDTH % 50));
 const CDP = Number(process.env.NOOR_CDP || 9400 + (WIDTH % 50));
 const BASE = process.env.NOOR_BASE || "/noor";
@@ -73,7 +76,7 @@ let issues = 0, runs = 0;
 for (const combo of combos) {
   await go("/", 2400);
   const settings = JSON.stringify({ translation: null, reciter: { id: "ar.alafasy", name: "مشاري العفاسي", englishName: "Alafasy", lang: "ar", dir: "rtl" }, fullReciter: { id: "ar.alafasy", name: "مشاري العفاسي", englishName: "Alafasy", lang: "ar", dir: "rtl" }, fontStep: combo.font });
-  await ev(`localStorage.setItem('qk.onboard',JSON.stringify({done:true,step:0}));localStorage.setItem('qk.lang','ar');localStorage.setItem('qk.theme',JSON.stringify('${combo.theme}'));localStorage.setItem('qk.textScale','${combo.scale}');localStorage.setItem('qk.settings',${JSON.stringify(settings)});'ok'`);
+  await ev(`localStorage.setItem('qk.onboard',JSON.stringify({done:true,step:0}));localStorage.setItem('qk.lang','${LANG}');localStorage.setItem('qk.theme',JSON.stringify('${combo.theme}'));localStorage.setItem('qk.textScale','${combo.scale}');localStorage.setItem('qk.settings',${JSON.stringify(settings)});'ok'`);
   for (const route of routes) {
     await go(route);
     const raw = await ev(`(() => {
