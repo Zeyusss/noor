@@ -28,7 +28,7 @@ export default function AdhkarCard() {
     <section className="card mx-4 mt-3 p-4" style={{ borderColor: "color-mix(in srgb, var(--gold) 60%, transparent)" }} aria-label={title}>
       <div className="flex items-baseline justify-between">
         <h2 className="text-sm font-bold text-brown">{title}</h2>
-        <span className="text-[11px] text-muted">{hint}</span>
+        <span className="text-[13px] text-muted">{hint}</span>
       </div>
       <AsyncView state={state} retry={retry}>
         {(cats) => {

@@ -196,7 +196,7 @@ export function Khatma() {
                   <li>{L("إن كان مكانك داخل ورد اليوم، يُظهر الشريط كم قرأت منه. وعندما تصل إلى آخر آية فيه يُعلَّم اليوم كمكتمل تلقائيًا.", "If your place is inside today's run, the bar shows how much of it you have read. When you reach its last ayah the day is marked done by itself.")}</li>
                   <li>{L("كل يوم يمر دون أن يُعلَّم يُحسب فائتًا، والسلسلة تعدّ الأيام المتتالية التي أتممتها.", "A day that passes unmarked counts as missed, and the streak counts the days you finished in a row.")}</li>
                 </ol>
-                <p className="mt-2 text-[11px] text-muted">{L("عدد الصفحات تقديري: الآيات تُقسَّم بالتساوي، والصفحات لا.", "Page counts are approximate: the ayahs are split evenly, the pages are not.")}</p>
+                <p className="mt-2 text-[13px] leading-6 text-muted">{L("عدد الصفحات تقديري: الآيات تُقسَّم بالتساوي، والصفحات لا.", "Page counts are approximate: the ayahs are split evenly, the pages are not.")}</p>
               </div>
             );
           }

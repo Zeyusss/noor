@@ -25,7 +25,7 @@ Ordered by what needs what.
 
 | # | Item | What it is |
 |---|------|------------|
-| 15 | Two captions at 11px: "عدد الصفحات تقديري" on the khatma screen and "تذكير بعد الصلاة" on the home card. Raise them to 12-13px, the way the prayer-log line was raised in 2.23.59. Contrast is already fine (lowest measured 6.3:1), so this is size, not colour. The same row asks whether the five 11px tab-bar labels move too; that part is still a cosmetic call and can wait longer. |
+| 15 | **Shipped in 2.23.63:** the two captions were raised from 11px to 13px ("عدد الصفحات تقديري" on the khatma screen and "تذكير بعد الصلاة" on the home adhkar card). Still open in the same row: whether the five 11px tab-bar labels move too. That part is a cosmetic call and waits. |
 
 ## Recorded, not for this list
 
